@@ -1,0 +1,75 @@
+---
+title: Make a first request
+description: Send one multipart request through Mesh's inference listener and read the response.
+---
+
+# Make a first request
+
+Requests go to Mesh's public inference listener (default port `9337`), not to
+the plugin's private loopback port. Mesh admits the request by workload and
+forwards it to a node serving the model, so bindings and model IDs are
+identical for local and remote requests. Configure the model once on the
+serving node; a connected mesh client can invoke its task by ID.
+
+## The two required fields
+
+Every request is `multipart/form-data` with two fields on every task:
+
+- `model` — the exact string configured in `[[models]]`, including the
+  `@revision`. A name that is not configured is a `400`, and selecting a model
+  that does not serve the endpoint's task is a `400` too.
+- `file` — the input. Uploads are capped at 100 MiB by default; set
+  `ONNX_MAX_BYTES` or the plugin's `--max-bytes` flag to change it.
+
+Let curl set the multipart `Content-Type` and boundary.
+
+## OCR an image
+
+The shortest useful example. Images need no Pdfium:
+
+```sh
+curl --fail-with-body -H 'Accept: application/json' \
+  -F 'model=datalab-to/indra-ocr@bd02167fdf2005a19962cc15188f8496a2c87d3b' -F 'file=@scan.png' \
+  http://localhost:9337/mesh/v1/documents/ocr
+```
+
+JSON returns the model ID, 1-based inclusive `page_from`/`page_to` bounds, and
+a `pages` array with `page_index`, `text`, `markdown`, `source`, `rotation`,
+`vertical`, `lines` (text, pixel bounding box, confidence), and ordered layout
+`blocks`. This response shape is illustrative, not measured inference output:
+
+```json
+{"model":"datalab-to/indra-ocr@bd02167fdf2005a19962cc15188f8496a2c87d3b","page_from":1,"page_to":1,"pages":[{"page_index":0,"text":"Example text","markdown":"Example text","source":"ocr","rotation":0,"vertical":false,"lines":[{"text":"Example text","bbox":[10,20,150,40],"confidence":0.95}],"blocks":[]}]}
+```
+
+## Choose a representation
+
+JSON is the default for every task. OCR also supports `text/plain`,
+`text/markdown`, and `application/x-ndjson` (canonical route only, streamed);
+transcription also supports `text/plain`; depth also supports `image/png`. An
+absent or empty `Accept` means no preference rather than an error; a type the
+endpoint cannot produce is `406`, and responses carry `Vary: Accept`. Quality
+weights and more specific media ranges apply; `q=0` excludes a representation;
+equal weights prefer JSON, then plain text, then Markdown.
+
+`response_format` is not an accepted form field on the `/mesh/v1/` task
+routes. The OpenAI-shaped transcription route is the exception: it accepts
+`response_format=json|text` because that is how an OpenAI client names the
+body there.
+
+## When it fails
+
+Errors are JSON objects with `error.message` that name what was asked, the
+limit, and the remedy. A cold model's first request also pays acquisition and
+loading; the OCR deadline covers that, and a `408`-style timeout names the
+budget and suggests `pages` for chunking. The
+[common failures table](/http-requests/#common-failures) lists every status.
+
+## Next
+
+- [HTTP Requests](/http-requests/) — every endpoint, field, default, and
+  the worked claim-intake pipeline.
+- [Model guides](/models/) — use cases, constraints, and adapter limits per
+  model.
+- [Configuration](/configuration/) — request defaults, lifecycle, variants,
+  and local assets.

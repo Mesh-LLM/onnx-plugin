@@ -10,6 +10,8 @@ Start with the [model documentation](docs/README.md), including a configuration 
 - [Depth estimation](docs/DEPTH.md)
 - [End-to-end HTTP example](docs/HTTP_EXAMPLES.md#worked-example-one-claim-submission-four-models): one submission through all four models
 
+The same guides are published as a browsable site in [docs-site](docs-site/) (Nextra, the same docs framework Skippy uses): `npm run dev` from that directory serves it locally and `npm run build` produces the static output.
+
 For example, with the plugin installed and the companion Mesh managed-model change:
 
 ```toml
