@@ -1,0 +1,167 @@
+---
+title: Mesh ONNX plugin
+description: Managed ONNX OCR, transcription, similarity, and depth models for Mesh.
+---
+
+# Introducing the ONNX plugin
+
+The `onnx` plugin runs Indra OCR, CLIP ViT-B/32 image/text similarity, Whisper
+Tiny transcription, and Depth Anything V2 Small depth estimation for
+[Mesh](https://meshllm.cloud), using native Rust and ONNX Runtime.
+
+Mesh owns model configuration and asset acquisition; the plugin owns
+preprocessing and inference, with independent on-demand loading and idle
+eviction. Configure models once in `~/.mesh-llm/config.toml`; Mesh downloads
+the selected compatible asset bundle into its shared Hugging Face cache, and
+the plugin creates sessions on first use and drops them after the configured
+idle timeout, so later requests reuse cached weights.
+
+## Supported models
+
+| Model | Guide | HTTP task |
+| --- | --- | --- |
+| Indra OCR v1.1.0 | [Indra](/models/indra/) | `/mesh/v1/documents/ocr` |
+| CLIP ViT-B/32 | [CLIP](/models/clip/) | `/mesh/v1/images/similarity` |
+| Whisper Tiny | [Whisper](/models/whisper/) | `/v1/audio/transcriptions` |
+| Depth Anything V2 Small | [Depth](/models/depth/) | `/mesh/v1/images/depth` |
+
+Each guide starts with the use cases its task is actually good for and the
+constraint that bounds it. The
+[end-to-end example](/http-requests/#worked-example-one-claim-submission-four-models)
+runs all four on a single submission, and the
+[HTTP request reference](/http-requests/) covers every endpoint's fields in
+one place. v0.2 adds the long-document controls to the canonical OCR route —
+`pages` ranges, `pages_only` metadata, NDJSON streaming and page-scaled
+`deadline_secs` — with the legacy `/v1/documents/ocr` alias unchanged; see
+[the Indra guide](/models/indra/) and
+[the migrating note](#migrating-from-v01-to-v02).
+
+## Configure and run
+
+With the plugin installed and the companion Mesh managed-model change:
+
+```toml
+[[plugin]]
+name = "onnx"
+command = "/absolute/path/to/mesh-onnx"
+
+[[models]]
+model = "datalab-to/indra-ocr@bd02167fdf2005a19962cc15188f8496a2c87d3b"
+provider = "onnx"
+[models.options]
+cpu_threads = 4
+math = true
+[models.lifecycle]
+load = "on_demand"
+idle_timeout_secs = 300
+prefetch = true
+```
+
+Run `mesh-llm serve`, then invoke OCR through Mesh's inference listener:
+
+```sh
+curl --fail-with-body -H 'Accept: application/json' \
+  -F 'model=datalab-to/indra-ocr@bd02167fdf2005a19962cc15188f8496a2c87d3b' -F 'file=@scan.png' \
+  http://localhost:9337/mesh/v1/documents/ocr
+```
+
+Multipart fields are `model`, `file` and the task's own options. The maximum
+file size defaults to 100 MiB and is configurable with `ONNX_MAX_BYTES` or the
+plugin's `--max-bytes` flag; the effective cap is reported per model as
+`max_upload_bytes` in `GET /v1/models`. PDF pages render at 200 DPI, capped at
+4,096 pixels per dimension, and are recognized one at a time. Use `Accept` to
+select `application/json` (the default), `text/plain`, or `text/markdown` for
+OCR — or `application/x-ndjson` on the canonical `/mesh/v1/documents/ocr`
+route to stream one event per line as pages complete. OCR also accepts a
+`pages` range (`3`, `1-10`, `1-`), `pages_only=true` metadata requests, and a
+page-scaled `deadline_secs` budget. Quality weights and more specific media
+ranges apply; `q=0` excludes a representation; equal weights prefer JSON, then
+plain text, then Markdown. An unacceptable header returns `406` before the
+document is read, and OCR responses, including errors, carry `Vary: Accept`.
+JSON returns the model ID, 1-based inclusive `page_from`/`page_to` bounds, and
+page-indexed `text`, `markdown`, `lines` with boxes and confidence, and
+ordered layout `blocks`; errors use `error.message`.
+
+For direct clients of older provider versions, `/v1/documents/ocr` remains an
+alias. Only on that legacy path, and only when `Accept` is absent, multipart
+`response_format=json|text|markdown` selects the output. Any supplied `Accept`
+overrides the body field, including `*/*`; an unacceptable header never falls
+back to it. On the canonical `/mesh/v1/documents/ocr` path the field is
+rejected, and the OpenAI-shaped `/v1/audio/transcriptions` route accepts
+`response_format=json|text` as its protocol defines. The legacy alias keeps
+v0.1 behavior exactly: it never streams, and the v0.2 fields (`pages`,
+`pages_only`, `stream`, `deadline_secs`) are rejected there with a pointer to
+the canonical route. Use the canonical path through current Mesh hosts; the
+provider alias does not add an alias to Mesh ingress.
+
+Images need no Pdfium. PDF uploads require a platform Pdfium library; see
+[the Indra guide](/models/indra/). See
+[configuration](/configuration/) for local directories, source overrides,
+variants, request defaults and lifecycle semantics. Model-specific options are
+validated before downloads; one task does not inherit another task's controls.
+
+## Migrating from v0.1 to v0.2
+
+v0.2 makes long documents chunkable, memory-bounded and streamable on the
+canonical `/mesh/v1/documents/ocr` route. The legacy `/v1/documents/ocr`
+alias is unchanged for old clients.
+
+- **Upload cap.** The hardcoded 64 MiB limit is replaced by a configurable
+  cap: `ONNX_MAX_BYTES` (bytes) or `--max-bytes`, default 100 MiB. Over-cap
+  uploads fail with `413` and a message naming the limit. `GET /v1/models`
+  reports the effective cap per model as `max_upload_bytes`.
+- **Page ranges.** New multipart field `pages` selects pages: `3` (one page),
+  `1-10` (inclusive range), `1-` (to the end). It is mutually exclusive with
+  `max_pages`, and a range beyond the document is a `400` naming the real page
+  count. Aggregate JSON responses gain 1-based inclusive
+  `page_from`/`page_to` so chunked callers can reassemble.
+- **Metadata mode.** `pages_only=true` decodes the document without the model
+  engine and returns
+  `{"model","kind":"ocr","pages","page_sizes":[…]}` — page count and rendered
+  sizes. It works on a cold model and never enters model admission. An
+  encrypted PDF without `password` fails with a `401`-style error naming the
+  field.
+- **Streaming.** `Accept: application/x-ndjson` (or multipart `stream=true`)
+  on the canonical route returns `Content-Type: application/x-ndjson` with one
+  JSON object per line: a `meta` event first, a `page` event per completed
+  page in page order, and a `done` event last. Once streaming starts
+  (including first-page processing), failures are delivered as an `error`
+  event with HTTP 200 when possible. Clients must require a terminal `done` or
+  `error` event; a stream that ends without one is incomplete. Failures before
+  streaming starts use HTTP error statuses. The legacy alias never streams.
+- **Bounded memory.** Uploads are spooled to a named temp file (prefix
+  `mesh-onnx-`, deleted on completion or drop) instead of a whole-body buffer,
+  and PDF rasterization and recognition process one page at a time.
+  Non-streaming responses retain completed page results and therefore grow
+  with the selected document; streaming bounds queued results through
+  backpressure.
+- **Deadlines.** The flat 120-second OCR deadline is replaced by a per-request
+  budget: multipart `deadline_secs` (30–900), defaulting to
+  `min(60 + 2 * selected_pages, 600)`. A timeout is a `408`-style error naming
+  the budget and suggesting `pages` for chunking. Transcription, similarity
+  and depth keep the flat 120-second budget.
+
+## Migrating the OCR-only plugin
+
+The managed provider uses plugin name `onnx`, executable `mesh-onnx` and
+Pdfium variable `ONNX_PDFIUM_LIBRARY`. Update existing
+`onnx-ocr` / `mesh-onnx-ocr` configurations and `ONNX_OCR_PDFIUM_LIBRARY` when
+installing it. Model selections belong under `[[models]]` with
+`provider = "onnx"`; the Indra selection now pins the immutable commit shown
+above.
+
+## Licenses
+
+Indra code is Apache-2.0; its model weights use
+[modified OpenRAIL-M terms](https://huggingface.co/datalab-to/indra-ocr/blob/v1.1.0/LICENSE).
+Other model licenses and artifact provenance must be checked at their pinned
+source revisions before packaging or redistribution.
+
+## Learn
+
+- [Install and run the plugin](/getting-started/)
+- [Pick a model and read its guide](/models/)
+- [Send requests over Mesh HTTP](/http-requests/)
+- [Evaluate the Apple Neural Engine backend](/neural-engine/)
+- [Review every configuration field](/configuration/)
+- [Validate an installation](/validating/)
