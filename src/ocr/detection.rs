@@ -1,8 +1,9 @@
 //! Indra LineNet input and four-connected component decoding.
 
+use crate::execution::Graph as Session;
 use anyhow::{Context, Result};
 use image::{GrayImage, imageops::FilterType};
-use ort::{inputs, session::Session, value::Tensor};
+use ort::{inputs, value::Tensor};
 
 const STRIDE: f32 = 2.0;
 

@@ -1,5 +1,6 @@
 //! Explicit compatible model bundles. A model selection never downloads a repository snapshot.
 
+use crate::execution::Device;
 use anyhow::{Result, bail};
 use mesh_llm_plugin::models::{AssetPlan, ManagedModelConfig};
 use serde::Deserialize;
@@ -39,6 +40,7 @@ pub struct Recipe {
     pub threads: usize,
     pub math: bool,
     pub int8: bool,
+    pub device: Device,
 }
 
 #[derive(Deserialize)]
@@ -55,6 +57,8 @@ struct IndraOptions {
     threads: usize,
     #[serde(default)]
     math: bool,
+    #[serde(default)]
+    device: Device,
 }
 
 fn default_threads() -> usize {
@@ -94,16 +98,17 @@ impl Recipe {
             _ => bail!("unsupported model variant: {}", config.variant),
         };
         let values = serde_json::to_value(&config.options)?;
-        let (threads, math) = if kind == Kind::Indra {
+        let (threads, math, device) = if kind == Kind::Indra {
             let options: IndraOptions = serde_json::from_value(values)?;
             crate::ocr::validate_load_options(options.threads, options.math)?;
-            (options.threads, options.math)
+            options.device.validate()?;
+            (options.threads, options.math, options.device)
         } else {
             let options: RuntimeOptions = serde_json::from_value(values)?;
             if !(1..=256).contains(&options.threads) {
                 bail!("threads must be between 1 and 256");
             }
-            (options.threads, false)
+            (options.threads, false, Device::Cpu)
         };
         let mut asset_files = files(kind, int8);
         if math {
@@ -135,6 +140,7 @@ impl Recipe {
             threads,
             math,
             int8,
+            device,
         })
     }
 }
@@ -247,5 +253,32 @@ mod tests {
         config.variant = "fp32".into();
         config.options.insert("temperature".into(), 1.into());
         assert!(Recipe::for_model(&config).is_err());
+    }
+
+    #[test]
+    fn indra_device_is_explicit_and_validated_before_acquisition() {
+        let mut config = config("datalab-to/indra-ocr@bd02167fdf2005a19962cc15188f8496a2c87d3b");
+        assert_eq!(Recipe::for_model(&config).unwrap().device, Device::Cpu);
+        config.options.insert("device".into(), "ane".into());
+        let recipe = Recipe::for_model(&config);
+        if cfg!(all(feature = "coreml", target_os = "macos")) {
+            assert_eq!(recipe.unwrap().device, Device::Ane);
+        } else {
+            assert!(
+                recipe
+                    .unwrap_err()
+                    .to_string()
+                    .contains("--features coreml")
+            );
+        }
+        config.options.insert("device".into(), "gpu".into());
+        assert!(Recipe::for_model(&config).is_err());
+        config.model =
+            "Xenova/clip-vit-base-patch32@6b7c523703ae26e39be4b03774966f8571c7f523".into();
+        config.options.insert("device".into(), "ane".into());
+        assert!(
+            Recipe::for_model(&config).is_err(),
+            "ANE qualification is currently Indra only"
+        );
     }
 }

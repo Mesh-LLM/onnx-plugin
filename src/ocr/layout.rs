@@ -1,7 +1,8 @@
 //! Indra OrderNet features, pairwise reading order, and layout output.
 
+use crate::execution::Graph as Session;
 use anyhow::Result;
-use ort::{inputs, session::Session, value::Tensor};
+use ort::{inputs, value::Tensor};
 use serde::Serialize;
 use unicode_width::UnicodeWidthChar;
 

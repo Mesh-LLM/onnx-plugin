@@ -203,9 +203,13 @@ impl Model {
 fn load_engine(recipe: &Recipe, directory: &Path) -> Result<Engine> {
     let kind = match recipe.kind {
         Kind::Indra => {
-            return Ok(Engine::Indra(Box::new(ocr::Engine::load_with_options(
+            return Ok(Engine::Indra(Box::new(ocr::Engine::load_with_execution(
                 directory,
-                recipe.threads,
+                &crate::execution::SessionOptions {
+                    threads: recipe.threads,
+                    device: recipe.device,
+                    diagnostics: None,
+                },
                 recipe.math,
             )?)));
         }

@@ -2,12 +2,14 @@
 
 use std::{collections::BTreeMap, path::Path};
 
+use crate::execution::Graph as Session;
 use anyhow::{Context, Result, bail};
 use image::{GrayImage, imageops::FilterType};
-use ort::{inputs, session::Session, value::Tensor};
+use ort::{inputs, value::Tensor};
 use unicode_normalization::UnicodeNormalization;
 
-use super::{Line, session_with_threads};
+use super::Line;
+use crate::execution::SessionOptions;
 
 const PAD_X: f32 = 0.3;
 const PAD_Y: f32 = 0.2;
@@ -64,14 +66,15 @@ pub struct Recognizers {
 }
 
 impl Recognizers {
-    pub fn load(model_dir: &Path, metadata: &serde_json::Value, threads: usize) -> Result<Self> {
-        let base = session_with_threads(model_dir.join("rec.onnx"), threads)?;
+    pub fn load(
+        model_dir: &Path,
+        metadata: &serde_json::Value,
+        options: &SessionOptions,
+    ) -> Result<Self> {
+        let base = options.load(&model_dir.join("rec.onnx"))?;
         let vocab = Vocab::from_meta(metadata, "vocab")?;
         let script = if model_dir.join("script.onnx").is_file() {
-            Some(session_with_threads(
-                model_dir.join("script.onnx"),
-                threads,
-            )?)
+            Some(options.load(&model_dir.join("script.onnx"))?)
         } else {
             None
         };
@@ -92,7 +95,7 @@ impl Recognizers {
                     groups.insert(
                         name.to_owned(),
                         (
-                            session_with_threads(path, threads)?,
+                            options.load(&path)?,
                             Vocab::from_meta(metadata, &format!("vocab_{name}"))?,
                         ),
                     );
