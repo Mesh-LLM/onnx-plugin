@@ -1,4 +1,5 @@
-//! Complete native task timers. JSON serialization and input file decoding are excluded.
+//! Complete native task timers. File reads, image decoding and JSON snapshots are excluded.
+//! Whisper WAV decoding and feature extraction are included.
 
 use std::{path::PathBuf, sync::atomic::AtomicBool, time::Instant};
 
@@ -240,7 +241,7 @@ fn main() -> Result<()> {
         "peak_rss_bytes":peak_rss_bytes(),
         "memory_limits":"Process high-water RSS includes model, runtime, input and benchmark snapshot allocations; unavailable on unsupported platforms.",
         "runtime":ort::info(),
-        "timer":"engine-timed complete native task; file decoding, session loading, snapshot construction and JSON serialization excluded",
+        "timer":"engine-timed complete native task; file reads, image decoding, session loading and JSON snapshots excluded; Whisper WAV decoding and feature extraction included",
         "workload":match args.task {
             Task::Indra=>"one scan.png OCR page, math disabled",
             Task::Clip=>"scan.png image embedding plus four text labels and complete cosine ranking; no embedding/result reuse",

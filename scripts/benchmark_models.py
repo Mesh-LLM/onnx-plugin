@@ -207,7 +207,7 @@ def main():
             "rounds": args.rounds, "warmups": args.warmups, "iterations": args.iterations,
             "cpu_threads_by_device": {"cpu": args.cpu_threads, "ane": args.ane_cpu_threads},
             "thread_settings": args.thread_settings,
-            "timer": "engine-timed complete native task; file decoding, session load and JSON snapshot/serialization excluded",
+            "timer": "engine-timed complete native task; file reads, image decoding, session load and JSON snapshots excluded; Whisper WAV decoding and feature extraction included",
             "memory": "Process peak RSS, including native runtime/model and benchmark input/snapshot allocations; platform support in each record",
             "quality_contract": "Exact complete OCR/Whisper content, exact CLIP labels/scores, exact depth dimensions/values; finite and repeat-exact. Numeric deviations and discrete agreement are retained separately; no speed claim from changed-output rows.",
             "decision_rule": "median paired round ratio CPU/ANE, seeded10000 paired bootstrapCI95; >1.02 lower bound for improved, <1/1.02 upper bound for regressed; quality and independent hardware proof required for speed claim",
