@@ -1,0 +1,910 @@
+{
+  "models": {
+    "indra": {
+      "task": "indra",
+      "quality_exact": true,
+      "quality_comparisons": [
+        {
+          "exact": true,
+          "device": "cpu",
+          "round": 1,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "device": "cpu",
+          "round": 2,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "device": "cpu",
+          "round": 3,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "device": "cpu",
+          "round": 4,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "device": "cpu",
+          "round": 5,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "device": "cpu",
+          "round": 6,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "device": "ane",
+          "round": 1,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "device": "ane",
+          "round": 2,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "device": "ane",
+          "round": 3,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "device": "ane",
+          "round": 4,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "device": "ane",
+          "round": 5,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "device": "ane",
+          "round": 6,
+          "repeat_exact": true,
+          "finite": true
+        }
+      ],
+      "status": "measured",
+      "configurations": {
+        "cpu": {
+          "cpu_threads": 8,
+          "completed_rounds": 6,
+          "round_medians_ms": [
+            154.61420900000002,
+            167.850541,
+            170.695375,
+            158.02325,
+            155.696625,
+            157.551
+          ],
+          "median_ms": 157.787125,
+          "pooled_p95_ms": 186.39025,
+          "sequential_requests_per_second": 6.337652707722509,
+          "median_load_ms": 84.12252050000001,
+          "fresh_process_load_plus_first_ms": [
+            265.922333,
+            337.992667,
+            294.246916,
+            262.09612500000003,
+            260.277624,
+            260.085334
+          ],
+          "median_peak_rss_bytes": 433364992.0,
+          "max_peak_rss_bytes": 439468032
+        },
+        "ane": {
+          "cpu_threads": 4,
+          "completed_rounds": 6,
+          "round_medians_ms": [
+            108.739125,
+            179.19020799999998,
+            112.964083,
+            109.565,
+            110.676,
+            109.577709
+          ],
+          "median_ms": 110.12685450000001,
+          "pooled_p95_ms": 191.30937500000002,
+          "sequential_requests_per_second": 9.080437324213232,
+          "median_load_ms": 110.509,
+          "fresh_process_load_plus_first_ms": [
+            10070.964792,
+            1177.191376,
+            1148.231542,
+            995.093458,
+            972.821667,
+            953.016751
+          ],
+          "median_peak_rss_bytes": 555802624.0,
+          "max_peak_rss_bytes": 574504960
+        }
+      },
+      "diagnostics": {},
+      "cpu_over_ane_ratio": 1.432776099130299,
+      "paired_round_bootstrap_ci95": [
+        1.1268618217029973,
+        1.4984670658549055
+      ],
+      "timing_verdict": "improved",
+      "quality_verdict": "PASS (exact declared outputs)",
+      "speed_claim": "UNPROVEN until quality and separate ANE hardware/placement evidence qualify this configuration"
+    },
+    "clip": {
+      "task": "clip",
+      "quality_exact": false,
+      "quality_comparisons": [
+        {
+          "exact": true,
+          "label_order_exact": true,
+          "score_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 4,
+            "max_abs": 0.0,
+            "rmse": 0.0,
+            "reference_range": 0.09499834477901459,
+            "range_normalized_rmse": 0.0
+          },
+          "device": "cpu",
+          "round": 1,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "label_order_exact": true,
+          "score_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 4,
+            "max_abs": 0.0,
+            "rmse": 0.0,
+            "reference_range": 0.09499834477901459,
+            "range_normalized_rmse": 0.0
+          },
+          "device": "cpu",
+          "round": 2,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "label_order_exact": true,
+          "score_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 4,
+            "max_abs": 0.0,
+            "rmse": 0.0,
+            "reference_range": 0.09499834477901459,
+            "range_normalized_rmse": 0.0
+          },
+          "device": "cpu",
+          "round": 3,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "label_order_exact": true,
+          "score_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 4,
+            "max_abs": 0.0,
+            "rmse": 0.0,
+            "reference_range": 0.09499834477901459,
+            "range_normalized_rmse": 0.0
+          },
+          "device": "cpu",
+          "round": 4,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "label_order_exact": true,
+          "score_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 4,
+            "max_abs": 0.0,
+            "rmse": 0.0,
+            "reference_range": 0.09499834477901459,
+            "range_normalized_rmse": 0.0
+          },
+          "device": "cpu",
+          "round": 5,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "label_order_exact": true,
+          "score_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 4,
+            "max_abs": 0.0,
+            "rmse": 0.0,
+            "reference_range": 0.09499834477901459,
+            "range_normalized_rmse": 0.0
+          },
+          "device": "cpu",
+          "round": 6,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": false,
+          "label_order_exact": true,
+          "score_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 4,
+            "max_abs": 0.0014745593070983887,
+            "rmse": 0.0010348018718390243,
+            "reference_range": 0.09499834477901459,
+            "range_normalized_rmse": 0.010892841072612194
+          },
+          "device": "ane",
+          "round": 1,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": false,
+          "label_order_exact": true,
+          "score_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 4,
+            "max_abs": 0.0014745593070983887,
+            "rmse": 0.0010348018718390243,
+            "reference_range": 0.09499834477901459,
+            "range_normalized_rmse": 0.010892841072612194
+          },
+          "device": "ane",
+          "round": 2,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": false,
+          "label_order_exact": true,
+          "score_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 4,
+            "max_abs": 0.0014745593070983887,
+            "rmse": 0.0010348018718390243,
+            "reference_range": 0.09499834477901459,
+            "range_normalized_rmse": 0.010892841072612194
+          },
+          "device": "ane",
+          "round": 3,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": false,
+          "label_order_exact": true,
+          "score_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 4,
+            "max_abs": 0.0014745593070983887,
+            "rmse": 0.0010348018718390243,
+            "reference_range": 0.09499834477901459,
+            "range_normalized_rmse": 0.010892841072612194
+          },
+          "device": "ane",
+          "round": 4,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": false,
+          "label_order_exact": true,
+          "score_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 4,
+            "max_abs": 0.0014745593070983887,
+            "rmse": 0.0010348018718390243,
+            "reference_range": 0.09499834477901459,
+            "range_normalized_rmse": 0.010892841072612194
+          },
+          "device": "ane",
+          "round": 5,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": false,
+          "label_order_exact": true,
+          "score_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 4,
+            "max_abs": 0.0014745593070983887,
+            "rmse": 0.0010348018718390243,
+            "reference_range": 0.09499834477901459,
+            "range_normalized_rmse": 0.010892841072612194
+          },
+          "device": "ane",
+          "round": 6,
+          "repeat_exact": true,
+          "finite": true
+        }
+      ],
+      "status": "measured",
+      "configurations": {
+        "cpu": {
+          "cpu_threads": 4,
+          "completed_rounds": 6,
+          "round_medians_ms": [
+            50.791208,
+            50.050875000000005,
+            50.106834000000006,
+            52.431917,
+            50.870332999999995,
+            52.837625
+          ],
+          "median_ms": 50.8307705,
+          "pooled_p95_ms": 59.765625,
+          "sequential_requests_per_second": 19.673122995450168,
+          "median_load_ms": 292.36475,
+          "fresh_process_load_plus_first_ms": [
+            337.55070900000004,
+            353.882875,
+            353.51125,
+            462.75154100000003,
+            351.816833,
+            349.908666
+          ],
+          "median_peak_rss_bytes": 1029300224.0,
+          "max_peak_rss_bytes": 1078591488
+        },
+        "ane": {
+          "cpu_threads": 2,
+          "completed_rounds": 6,
+          "round_medians_ms": [
+            90.398125,
+            88.681625,
+            92.7955,
+            94.920958,
+            91.451083,
+            90.631042
+          ],
+          "median_ms": 91.0410625,
+          "pooled_p95_ms": 95.08158399999999,
+          "sequential_requests_per_second": 10.984054585259262,
+          "median_load_ms": 592.5823335,
+          "fresh_process_load_plus_first_ms": [
+            8561.767625,
+            1640.5034179999998,
+            1601.151958,
+            1723.181459,
+            1636.652876,
+            1617.362457
+          ],
+          "median_peak_rss_bytes": 1854644224.0,
+          "max_peak_rss_bytes": 2403483648
+        }
+      },
+      "diagnostics": {},
+      "cpu_over_ane_ratio": 0.5583279577827862,
+      "paired_round_bootstrap_ci95": [
+        0.5436580545392826,
+        0.5807587537170764
+      ],
+      "timing_verdict": "regressed",
+      "quality_verdict": "FAIL (output differences; timings retained)",
+      "speed_claim": "UNPROVEN until quality and separate ANE hardware/placement evidence qualify this configuration"
+    },
+    "whisper": {
+      "task": "whisper",
+      "quality_exact": true,
+      "quality_comparisons": [
+        {
+          "exact": true,
+          "text_exact": true,
+          "language_exact": true,
+          "generated_tokens_exact": true,
+          "device": "cpu",
+          "round": 1,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "text_exact": true,
+          "language_exact": true,
+          "generated_tokens_exact": true,
+          "device": "cpu",
+          "round": 2,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "text_exact": true,
+          "language_exact": true,
+          "generated_tokens_exact": true,
+          "device": "cpu",
+          "round": 3,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "text_exact": true,
+          "language_exact": true,
+          "generated_tokens_exact": true,
+          "device": "cpu",
+          "round": 4,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "text_exact": true,
+          "language_exact": true,
+          "generated_tokens_exact": true,
+          "device": "cpu",
+          "round": 5,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "text_exact": true,
+          "language_exact": true,
+          "generated_tokens_exact": true,
+          "device": "cpu",
+          "round": 6,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "text_exact": true,
+          "language_exact": true,
+          "generated_tokens_exact": true,
+          "device": "ane",
+          "round": 1,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "text_exact": true,
+          "language_exact": true,
+          "generated_tokens_exact": true,
+          "device": "ane",
+          "round": 2,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "text_exact": true,
+          "language_exact": true,
+          "generated_tokens_exact": true,
+          "device": "ane",
+          "round": 3,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "text_exact": true,
+          "language_exact": true,
+          "generated_tokens_exact": true,
+          "device": "ane",
+          "round": 4,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "text_exact": true,
+          "language_exact": true,
+          "generated_tokens_exact": true,
+          "device": "ane",
+          "round": 5,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "text_exact": true,
+          "language_exact": true,
+          "generated_tokens_exact": true,
+          "device": "ane",
+          "round": 6,
+          "repeat_exact": true,
+          "finite": true
+        }
+      ],
+      "status": "measured",
+      "configurations": {
+        "cpu": {
+          "cpu_threads": 12,
+          "completed_rounds": 6,
+          "round_medians_ms": [
+            184.889667,
+            181.835708,
+            188.054417,
+            182.480583,
+            189.147791,
+            182.147792
+          ],
+          "median_ms": 183.685125,
+          "pooled_p95_ms": 211.932292,
+          "sequential_requests_per_second": 5.444098970997243,
+          "median_load_ms": 234.376937,
+          "fresh_process_load_plus_first_ms": [
+            431.46133199999997,
+            424.40362400000004,
+            431.230959,
+            473.063876,
+            399.246417,
+            413.502333
+          ],
+          "median_peak_rss_bytes": 847831040.0,
+          "max_peak_rss_bytes": 849215488,
+          "audio_seconds": 6.2930625,
+          "real_time_factor": 0.029188511158120548
+        },
+        "ane": {
+          "cpu_threads": 8,
+          "completed_rounds": 6,
+          "round_medians_ms": [
+            274.101084,
+            271.052917,
+            273.310791,
+            278.740125,
+            274.62125,
+            279.91783300000003
+          ],
+          "median_ms": 274.361167,
+          "pooled_p95_ms": 294.425083,
+          "sequential_requests_per_second": 3.6448306840741784,
+          "median_load_ms": 289.923229,
+          "fresh_process_load_plus_first_ms": [
+            2874.414166,
+            851.251625,
+            1008.756499,
+            896.0715,
+            856.078874,
+            837.6687079999999
+          ],
+          "median_peak_rss_bytes": 1791844352.0,
+          "max_peak_rss_bytes": 1797767168,
+          "audio_seconds": 6.2930625,
+          "real_time_factor": 0.04359740062966164
+        }
+      },
+      "diagnostics": {},
+      "cpu_over_ane_ratio": 0.669501179808001,
+      "paired_round_bootstrap_ci95": [
+        0.652686263175007,
+        0.6880607103434858
+      ],
+      "timing_verdict": "regressed",
+      "quality_verdict": "PASS (exact declared outputs)",
+      "speed_claim": "UNPROVEN until quality and separate ANE hardware/placement evidence qualify this configuration"
+    },
+    "depth": {
+      "task": "depth",
+      "quality_exact": false,
+      "quality_comparisons": [
+        {
+          "exact": true,
+          "structure_exact": true,
+          "value_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 377104,
+            "max_abs": 0.0,
+            "rmse": 0.0,
+            "reference_range": 1.4289047718048096,
+            "range_normalized_rmse": 0.0
+          },
+          "device": "cpu",
+          "round": 1,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "structure_exact": true,
+          "value_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 377104,
+            "max_abs": 0.0,
+            "rmse": 0.0,
+            "reference_range": 1.4289047718048096,
+            "range_normalized_rmse": 0.0
+          },
+          "device": "cpu",
+          "round": 2,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "structure_exact": true,
+          "value_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 377104,
+            "max_abs": 0.0,
+            "rmse": 0.0,
+            "reference_range": 1.4289047718048096,
+            "range_normalized_rmse": 0.0
+          },
+          "device": "cpu",
+          "round": 3,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "structure_exact": true,
+          "value_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 377104,
+            "max_abs": 0.0,
+            "rmse": 0.0,
+            "reference_range": 1.4289047718048096,
+            "range_normalized_rmse": 0.0
+          },
+          "device": "cpu",
+          "round": 4,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "structure_exact": true,
+          "value_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 377104,
+            "max_abs": 0.0,
+            "rmse": 0.0,
+            "reference_range": 1.4289047718048096,
+            "range_normalized_rmse": 0.0
+          },
+          "device": "cpu",
+          "round": 5,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": true,
+          "structure_exact": true,
+          "value_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 377104,
+            "max_abs": 0.0,
+            "rmse": 0.0,
+            "reference_range": 1.4289047718048096,
+            "range_normalized_rmse": 0.0
+          },
+          "device": "cpu",
+          "round": 6,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": false,
+          "structure_exact": true,
+          "value_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 377104,
+            "max_abs": 0.020567893981933594,
+            "rmse": 0.005423313584325596,
+            "reference_range": 1.4289047718048096,
+            "range_normalized_rmse": 0.00379543388148642
+          },
+          "device": "ane",
+          "round": 1,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": false,
+          "structure_exact": true,
+          "value_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 377104,
+            "max_abs": 0.020567893981933594,
+            "rmse": 0.005423313584325596,
+            "reference_range": 1.4289047718048096,
+            "range_normalized_rmse": 0.00379543388148642
+          },
+          "device": "ane",
+          "round": 2,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": false,
+          "structure_exact": true,
+          "value_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 377104,
+            "max_abs": 0.020567893981933594,
+            "rmse": 0.005423313584325596,
+            "reference_range": 1.4289047718048096,
+            "range_normalized_rmse": 0.00379543388148642
+          },
+          "device": "ane",
+          "round": 3,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": false,
+          "structure_exact": true,
+          "value_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 377104,
+            "max_abs": 0.020567893981933594,
+            "rmse": 0.005423313584325596,
+            "reference_range": 1.4289047718048096,
+            "range_normalized_rmse": 0.00379543388148642
+          },
+          "device": "ane",
+          "round": 4,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": false,
+          "structure_exact": true,
+          "value_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 377104,
+            "max_abs": 0.020567893981933594,
+            "rmse": 0.005423313584325596,
+            "reference_range": 1.4289047718048096,
+            "range_normalized_rmse": 0.00379543388148642
+          },
+          "device": "ane",
+          "round": 5,
+          "repeat_exact": true,
+          "finite": true
+        },
+        {
+          "exact": false,
+          "structure_exact": true,
+          "value_errors": {
+            "compatible": true,
+            "finite": true,
+            "count": 377104,
+            "max_abs": 0.020567893981933594,
+            "rmse": 0.005423313584325596,
+            "reference_range": 1.4289047718048096,
+            "range_normalized_rmse": 0.00379543388148642
+          },
+          "device": "ane",
+          "round": 6,
+          "repeat_exact": true,
+          "finite": true
+        }
+      ],
+      "status": "measured",
+      "configurations": {
+        "cpu": {
+          "cpu_threads": 18,
+          "completed_rounds": 6,
+          "round_medians_ms": [
+            215.97254199999998,
+            227.172167,
+            217.72720800000002,
+            217.98345799999998,
+            306.384375,
+            336.019875
+          ],
+          "median_ms": 222.5778125,
+          "pooled_p95_ms": 385.09425000000005,
+          "sequential_requests_per_second": 4.492810800717165,
+          "median_load_ms": 45.6008125,
+          "fresh_process_load_plus_first_ms": [
+            325.337792,
+            329.397083,
+            352.613082,
+            338.251751,
+            346.728291,
+            417.533125
+          ],
+          "median_peak_rss_bytes": 1509883904.0,
+          "max_peak_rss_bytes": 1515536384
+        },
+        "ane": {
+          "cpu_threads": 18,
+          "completed_rounds": 6,
+          "round_medians_ms": [
+            182.02974999999998,
+            183.020458,
+            184.17025,
+            184.701542,
+            231.58445799999998,
+            252.459042
+          ],
+          "median_ms": 184.435896,
+          "pooled_p95_ms": 276.46333400000003,
+          "sequential_requests_per_second": 5.42193803748485,
+          "median_load_ms": 136.254125,
+          "fresh_process_load_plus_first_ms": [
+            7888.338750999999,
+            638.913292,
+            663.5396249999999,
+            677.544125,
+            865.5513760000001,
+            845.9767919999999
+          ],
+          "median_peak_rss_bytes": 1220722688.0,
+          "max_peak_rss_bytes": 1251639296
+        }
+      },
+      "diagnostics": {},
+      "cpu_over_ane_ratio": 1.206803107893921,
+      "paired_round_bootstrap_ci95": [
+        1.1801929515022673,
+        1.3271622281881692
+      ],
+      "timing_verdict": "improved",
+      "quality_verdict": "FAIL (output differences; timings retained)",
+      "speed_claim": "UNPROVEN until quality and separate ANE hardware/placement evidence qualify this configuration"
+    }
+  },
+  "binary_unchanged": true,
+  "sources_unchanged": true,
+  "limits": [
+    "one fixture per task, no task-accuracy corpus",
+    "native timers, not serving/client latency or concurrent throughput",
+    "pooled p95 is descriptive across dependent requests, only medians get round-level bootstrap",
+    "uncontrolled local desktop background load and clocks",
+    "CPU and Core ML may differ internally in precision",
+    "hardware ANE execution must be proved in a separate capture"
+  ]
+}

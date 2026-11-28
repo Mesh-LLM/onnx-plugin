@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "$REPO/scripts/trace_models.py", line 71, in <module>
+    main()
+  File "$REPO/scripts/trace_models.py", line 47, in main
+    recorder.wait(timeout=240)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 1189, in wait
+    return self._wait(timeout=timeout)
+  File "/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/subprocess.py", line 1909, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '['xcrun', 'xctrace', 'record', '--template', 'Core ML', '--all-processes', '--time-limit', '8s', '--output', '$REPO/build/generic-ane/evidence/clip/hardware-ane/hardware.trace']' timed out after 240 seconds

@@ -1,0 +1,30 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.15s
+     Running unittests src/lib.rs (target/debug/deps/mesh_onnx-5330dce0f9243d10)
+
+running 23 tests
+test adapters::clip::tests::cosine_is_normalized_and_rejects_invalid_vectors ... ok
+test adapters::clip::tests::token_limit_is_explicit_and_truncation_preserves_eos ... ok
+test adapters::depth::tests::rejects_invalid_shapes_and_unbounded_output ... ok
+test adapters::pixels::tests::rejects_empty_images ... ok
+test adapters::depth::tests::preview_is_display_only_and_constant_maps_are_valid ... ok
+test adapters::depth::tests::resize_preserves_grid_alignment_and_center_value ... ok
+test adapters::depth::tests::preview_normalizes_extreme_and_sub_epsilon_finite_ranges ... ok
+test adapters::pixels::tests::crop_preserves_center_and_chw_channel_order ... ok
+test adapters::tests::depth_graph_names_track_the_published_export ... ok
+test adapters::tests::embedding_output_requires_one_vector_not_just_matching_element_count ... ok
+test adapters::whisper::audio::tests::mixed_radix_fft_matches_direct_dft ... ok
+test adapters::whisper::audio::tests::extensible_wav_accepts_pcm_and_float_guids_but_rejects_unknown_formats ... ok
+test adapters::whisper::audio::tests::floating_wav_clips_finite_samples_before_mixing_and_rejects_nonfinite_values ... ok
+test adapters::whisper::tests::greedy_decode_obeys_suppression_and_timestamp_boundary ... ok
+test adapters::whisper::audio::tests::stereo_pcm_is_mixed_and_bad_headers_are_rejected ... ok
+test adapters::whisper::tests::pre_cancelled_requests_fail_without_touching_sessions ... ok
+test adapters::whisper::tests::language_detection_uses_only_declared_language_tokens ... ok
+test adapters::whisper::audio::tests::feature_extraction_rejects_oversize_and_observes_cancellation ... ok
+test adapters::whisper::audio::tests::slaney_filter_bank_is_nonnegative_and_covers_speech ... ok
+test adapters::pixels::tests::thin_images_do_not_expand_the_long_axis_before_cropping ... ok
+test adapters::clip::tests::clip_runs_native_dual_encoders ... ok
+test adapters::depth::tests::depth_runs_native_graph_and_external_data ... ok
+test adapters::whisper::tests::whisper_transcribes_with_request_local_decoder_state ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 85 filtered out; finished in 3.85s
+

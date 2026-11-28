@@ -1,0 +1,121 @@
+{
+  "task": "whisper",
+  "binary_sha256": "06237e0d9e01c90b88bd33422d93137f19bfbc6d85b1188bec7dc735fdebc20f",
+  "compute_units": "CPUAndNeuralEngine",
+  "executed_coreml_partitions": [
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "0"
+    ],
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "1"
+    ],
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "10"
+    ],
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "11"
+    ],
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "12"
+    ],
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "13"
+    ],
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "14"
+    ],
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "15"
+    ],
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "16"
+    ],
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "17"
+    ],
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "18"
+    ],
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "2"
+    ],
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "3"
+    ],
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "4"
+    ],
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "5"
+    ],
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "6"
+    ],
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "7"
+    ],
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "8"
+    ],
+    [
+      "encoder_model__fc2a8453871fbef2",
+      "9"
+    ]
+  ],
+  "unmatched_executed_partitions": [],
+  "executed_preferred_device_counts": {
+    "ane": 274,
+    "cpu": 18
+  },
+  "plan_counts_by_graph": {
+    "encoder_model__fc2a8453871fbef2": {
+      "ane": 274,
+      "cpu": 18
+    }
+  },
+  "provider_events": {
+    "CPUExecutionProvider": 27194,
+    "CoreMLExecutionProvider": 38
+  },
+  "cpu_provider_events": {
+    "CPUExecutionProvider": 20652
+  },
+  "cpu_only": true,
+  "gpu_ops": 0,
+  "unexpected_providers": [],
+  "traces": {
+    "decoder_model_merged__a80a5c7992781f8a_2026-11-29_10-37-43.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 27158
+      },
+      "sha256": "ffee160d1cc1c81e628660e320de100b68e69a683510f6e89eed06483cb9222a"
+    },
+    "encoder_model__fc2a8453871fbef2_2026-11-29_10-37-43.json": {
+      "provider_events": {
+        "CoreMLExecutionProvider": 38,
+        "CPUExecutionProvider": 36
+      },
+      "sha256": "87b12ca358a28af5ee97ae811d64daf65b5163b375f05e4d08e4bd28fd208aa2"
+    }
+  },
+  "placement_sha256": "dbcd3439307a4b91ce7b5c07246a08961e5929783f62e13fe6b6da48d118fa49",
+  "limit": "Preferred devices in plans of executed partitions, not actual hardware execution or utilization."
+}

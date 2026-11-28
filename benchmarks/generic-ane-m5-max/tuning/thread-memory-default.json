@@ -1,0 +1,178 @@
+[
+  {
+    "task": "clip",
+    "device": "cpu",
+    "threads": 1,
+    "median_ms": 55.363666,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "clip",
+    "device": "ane",
+    "threads": 1,
+    "median_ms": 91.473458,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "clip",
+    "device": "cpu",
+    "threads": 2,
+    "median_ms": 51.714000000000006,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "clip",
+    "device": "ane",
+    "threads": 2,
+    "median_ms": 87.690625,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "clip",
+    "device": "cpu",
+    "threads": 4,
+    "median_ms": 51.223709,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "clip",
+    "device": "ane",
+    "threads": 4,
+    "median_ms": 88.183209,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "clip",
+    "device": "cpu",
+    "threads": 8,
+    "median_ms": 52.540417,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "clip",
+    "device": "ane",
+    "threads": 8,
+    "median_ms": 91.744791,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "cpu",
+    "threads": 4,
+    "median_ms": 208.702875,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "ane",
+    "threads": 4,
+    "median_ms": 275.984708,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "cpu",
+    "threads": 8,
+    "median_ms": 194.49745800000002,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "ane",
+    "threads": 8,
+    "median_ms": 275.422791,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "cpu",
+    "threads": 12,
+    "median_ms": 188.43775,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "ane",
+    "threads": 12,
+    "median_ms": 305.428625,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "cpu",
+    "threads": 18,
+    "median_ms": 193.860417,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "ane",
+    "threads": 18,
+    "median_ms": 282.5155,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "depth",
+    "device": "cpu",
+    "threads": 8,
+    "median_ms": 277.748667,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "depth",
+    "device": "ane",
+    "threads": 8,
+    "median_ms": 238.61966700000002,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "depth",
+    "device": "cpu",
+    "threads": 12,
+    "median_ms": 228.930791,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "depth",
+    "device": "ane",
+    "threads": 12,
+    "median_ms": 195.749667,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "depth",
+    "device": "cpu",
+    "threads": 18,
+    "median_ms": 223.274209,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "depth",
+    "device": "ane",
+    "threads": 18,
+    "median_ms": 186.034584,
+    "repeat_exact": true,
+    "finite": true
+  }
+]

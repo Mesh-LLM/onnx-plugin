@@ -1,0 +1,137 @@
+   Compiling mesh-onnx v0.2.1 ($REPO)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.74s
+     Running unittests src/lib.rs (target/debug/deps/mesh_onnx-2cfcc6351a28da58)
+
+running 99 tests
+test adapters::clip::tests::clip_runs_native_dual_encoders ... ignored, requires a pinned CLIP bundle; set ONNX_CLIP_MODEL_DIR and/or ONNX_CLIP_INT8_MODEL_DIR
+test adapters::depth::tests::depth_runs_native_graph_and_external_data ... ignored, requires a pinned Depth bundle; set ONNX_DEPTH_MODEL_DIR and/or ONNX_DEPTH_INT8_MODEL_DIR
+test adapters::depth::tests::resize_preserves_grid_alignment_and_center_value ... ok
+test adapters::depth::tests::rejects_invalid_shapes_and_unbounded_output ... ok
+test adapters::pixels::tests::rejects_empty_images ... ok
+test adapters::whisper::tests::pre_cancelled_requests_fail_without_touching_sessions ... ok
+test adapters::whisper::tests::whisper_transcribes_with_request_local_decoder_state ... ignored, requires a Whisper bundle and a short 16 kHz WAV; set ONNX_WHISPER_MODEL_DIR and/or ONNX_WHISPER_INT8_MODEL_DIR, plus ONNX_WHISPER_WAV
+test adapters::depth::tests::preview_is_display_only_and_constant_maps_are_valid ... ok
+test adapters::clip::tests::cosine_is_normalized_and_rejects_invalid_vectors ... ok
+test adapters::depth::tests::preview_normalizes_extreme_and_sub_epsilon_finite_ranges ... ok
+test adapters::tests::depth_graph_names_track_the_published_export ... ok
+test adapters::clip::tests::token_limit_is_explicit_and_truncation_preserves_eos ... ok
+test adapters::whisper::audio::tests::mixed_radix_fft_matches_direct_dft ... ok
+test adapters::tests::embedding_output_requires_one_vector_not_just_matching_element_count ... ok
+test ocr::document::tests::invalid_extracted_boxes_are_never_admitted ... ok
+test adapters::whisper::audio::tests::floating_wav_clips_finite_samples_before_mixing_and_rejects_nonfinite_values ... ok
+test adapters::whisper::audio::tests::feature_extraction_rejects_oversize_and_observes_cancellation ... ok
+test adapters::whisper::audio::tests::slaney_filter_bank_is_nonnegative_and_covers_speech ... ok
+test ocr::document::tests::text_quality_accepts_unicode_without_a_latin_bias ... ok
+test adapters::whisper::audio::tests::extensible_wav_accepts_pcm_and_float_guids_but_rejects_unknown_formats ... ok
+test adapters::whisper::audio::tests::stereo_pcm_is_mixed_and_bad_headers_are_rejected ... ok
+test ocr::math::tests::real_math_graphs_decode_an_equation_and_reject_truncated_output ... ignored, requires ONNX_OCR_MODEL_DIR with the pinned five math assets
+test adapters::whisper::tests::greedy_decode_obeys_suppression_and_timestamp_boundary ... ok
+test ocr::tests::indra_sample_runs_through_native_ort ... ignored, requires Indra v1.1.0 model assets
+test ocr::layout::tests::pairwise_decoder_follows_order_logits ... ok
+test ocr::layout::tests::pairwise_decoder_preserves_last_tied_insertion ... ok
+test ocr::layout::tests::pairwise_decoder_keeps_order_without_an_improvement ... ok
+test ocr::layout::tests::pairwise_decoder_preserves_original_rounding_near_threshold ... ok
+test adapters::pixels::tests::crop_preserves_center_and_chw_channel_order ... ok
+test pdf::tests::duplicate_glyph_crops_are_removed_only_inside_matching_text ... ok
+test ocr::layout::tests::furniture_affects_markdown_without_removing_structured_blocks ... ok
+test pdf::tests::deadline_override_bounds_and_defaults ... ok
+test pdf::tests::ink_gaps_inside_words_do_not_invent_spaces ... ok
+test pdf::tests::real_clipped_image_does_not_duplicate_differently_spelled_pdf_text ... ignored, requires PDFIUM_LIBRARY and ONNX_OCR_MODEL_DIR; verifies clipped image bounds cannot duplicate authoritative text
+test pdf::tests::real_encrypted_pdf_metadata_requires_a_password ... ignored, requires PDFIUM_LIBRARY; encrypted PDFs name the missing password in metadata mode
+test pdf::tests::real_encrypted_pdf_requires_the_correct_password ... ignored, requires PDFIUM_LIBRARY; opens a real password-protected PDF
+test ocr::math::tests::latex_tokens_preserve_spacing_and_close_partial_math ... ok
+test pdf::tests::real_hybrid_pdf_adds_image_words_without_reordering_text_columns ... ignored, requires PDFIUM_LIBRARY and ONNX_OCR_MODEL_DIR; real hybrid and blank-image OCR
+test pdf::tests::real_nested_form_extracts_image_bounds_instead_of_surrounding_text ... ignored, requires PDFIUM_LIBRARY; inspects image bounds inside two transformed PDF forms
+test execution::tests::explicit_device_and_thread_requests_are_validated ... ok
+test pdf::tests::real_pdf_ocrs_a_scanned_document_end_to_end ... ignored, requires ONNX_OCR_MODEL_DIR and PDFIUM_LIBRARY; renders and recognizes a real scan
+test ocr::math::tests::decoder_probability_is_stable_and_invalid_outputs_fail ... ok
+test pdf::tests::image_text_insertion_preserves_column_reading_order ... ok
+test pdf::tests::real_pdf_page_range_and_metadata_use_the_document_page_count ... ignored, requires PDFIUM_LIBRARY; page ranges and metadata inspect a real PDF without weights
+test pdf::tests::real_pdf_text_mode_needs_no_model_and_dpi_scales_coordinates ... ignored, requires PDFIUM_LIBRARY pointing to a native Pdfium library; no model weights needed
+test ocr::tests::load_options_fail_before_reading_assets ... ok
+test pdf::tests::real_text_dimensions_match_rotated_and_capped_bitmaps_without_rendering ... ignored, requires PDFIUM_LIBRARY; compares text geometry dimensions against actual capped rendering
+test pdf::tests::real_text_mode_ignores_images_and_groups_styled_segments ... ignored, requires PDFIUM_LIBRARY; exercises image-containing PDFs without ONNX sessions
+test pdf::tests::object_traversal_checks_cancellation_and_bounds_visits_without_images ... ok
+test pdf::tests::page_range_out_of_bounds_names_the_real_page_count ... ok
+test ocr::document::tests::hybrid_pages_are_marked_and_empty_text_pages_are_representable ... ok
+test ocr::layout::tests::assembled_pages_omit_furniture_from_default_markdown_but_keep_structure ... ok
+test ocr::document::tests::text_page_preserves_extracted_reading_order_and_geometry ... ok
+test pdf::tests::rotated_region_boxes_map_back_to_page_pixels ... ok
+test pdf::tests::styled_segments_join_without_merging_distant_columns_or_rows ... ok
+test adapters::whisper::tests::language_detection_uses_only_declared_language_tokens ... ok
+test pdf::tests::page_ranges_parse_and_name_their_bounds ... ok
+test recipes::tests::depth_plans_the_names_the_repository_actually_publishes ... ok
+test pdf::tests::text_mode_rejects_raster_inputs_before_loading_an_engine ... ok
+test recipes::tests::depth_requires_graph_and_external_data_for_each_variant ... ok
+test recipes::tests::every_other_task_keeps_the_int8_file_convention ... ok
+test representation::tests::an_empty_header_means_no_preference ... ok
+test representation::tests::defaults_and_quality_values_choose_a_supported_representation ... ok
+test pdf::tests::malformed_input_is_typed_and_cancellation_precedes_parsing ... ok
+test representation::tests::image_output_is_negotiated_without_affecting_text_tasks ... ok
+test representation::tests::exact_exclusions_override_wildcards ... ok
+test representation::tests::media_parameters_constrain_the_representation_and_precedence ... ok
+test pdf::tests::processing_bounds_and_secret_serialization ... ok
+test representation::tests::openai_response_format_names_the_same_representations ... ok
+test representation::tests::rejects_invalid_quality ... ok
+test requests::tests::isolates_task_schemas_and_rejects_unknown_options ... ok
+test recipes::tests::indra_device_is_explicit_and_validated_before_acquisition ... ok
+test requests::tests::deadline_default_scales_with_pages_and_caps ... ok
+test requests::tests::pages_and_max_pages_stay_exclusive_across_defaults_and_requests ... ok
+test recipes::tests::rejects_unsupported_revisions_variants_and_model_knobs_before_acquisition ... ok
+test server::tests::ndjson_events_carry_the_contract_shapes ... ok
+test requests::tests::validates_defaults_and_bounded_request_overrides ... ok
+test requests::tests::ocr_v2_fields_parse_validate_and_stay_task_local ... ok
+test recipes::tests::cpu_threads_is_canonical_and_legacy_threads_is_unambiguous ... ok
+test server::tests::human_bytes_picks_the_largest_whole_unit ... ok
+test residency::tests::admission_is_bounded_and_released_when_waiter_is_cancelled ... ok
+test registry::tests::concurrent_failed_loads_share_the_cause_and_prefetch_marks_failure ... ok
+test residency::tests::cancelled_waiter_does_not_keep_activity_alive ... ok
+test residency::tests::serializes_loads_and_keeps_active_engines_resident ... ok
+test server::tests::ndjson_body_streams_events_in_order_one_json_object_per_line ... ok
+test adapters::pixels::tests::thin_images_do_not_expand_the_long_axis_before_cropping ... ok
+test server::tests::stalled_stream_send_stops_at_deadline ... ok
+test server::tests::unloaded_models_remain_discoverable_without_loading_weights ... ok
+test server::tests::upload_over_the_cap_is_413_with_the_limit_named ... ok
+test server::tests::legacy_alias_ignores_v2_selectors_in_model_defaults ... ok
+test server::tests::depth_offers_an_image_body_and_ocr_refuses_it ... ok
+test server::tests::repeated_accept_headers_are_combined_before_negotiation ... ok
+test server::tests::rejects_bad_formats_fields_and_cross_task_routing_before_loading ... ok
+test server::tests::legacy_ocr_alias_honors_response_format_only_without_accept ... ok
+test server::tests::transcription_accepts_openais_response_format_field ... ok
+test server::tests::ndjson_selects_streaming_only_on_the_canonical_route ... ok
+test server::tests::legacy_alias_rejects_v2_fields_and_pages_validation_fires_first ... ok
+test pdf::tests::image_metadata_needs_no_engine_or_pdfium ... ok
+test server::tests::pages_only_answers_image_metadata_on_a_cold_model ... ok
+
+test result: ok. 84 passed; 0 failed; 15 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running unittests src/main.rs (target/debug/deps/mesh_onnx-54a74c53d4091be2)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/generic_execution.rs (target/debug/deps/generic_execution-b5858728c5b3e22e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/managed_hot_load_live.rs (target/debug/deps/managed_hot_load_live-670d90ce18dae33e)
+
+running 6 tests
+test a_client_discovers_every_model_kind_and_calls_it_across_the_mesh ... ignored, requires MESH_ONNX_TEST_HOST, PDFIUM_LIBRARY and all seven pinned model bundles
+test concurrent_failed_loads_share_the_original_asset_error ... ignored, requires MESH_ONNX_TEST_HOST and PDFIUM_LIBRARY
+test four_families_precisions_cold_concurrent_idle_reload_and_remote_routing ... ignored, requires MESH_ONNX_TEST_HOST, PDFIUM_LIBRARY and all seven pinned model bundles
+test host_asset_service_prefetches_without_sessions_and_reloads_offline ... ignored, requires internet, MESH_ONNX_TEST_HOST, PDFIUM_LIBRARY and persistent MESH_ONNX_TEST_HF_CACHE
+test startup_and_prefetch_policies_and_zero_disables_eviction ... ignored, requires MESH_ONNX_TEST_HOST, PDFIUM_LIBRARY and ONNX_CLIP_MODEL_DIR
+test support::startup_tests::retries_only_address_in_use_startup_failures_and_stops_at_the_bound ... ok
+
+test result: ok. 1 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests mesh_onnx
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

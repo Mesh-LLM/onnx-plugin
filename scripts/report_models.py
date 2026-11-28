@@ -72,6 +72,9 @@ def evidence(task, directory, plan, configurations):
         threads = configurations.get(device, {}).get("cpu_threads")
         if threads is not None and report.get("cpu_threads") != threads:
             invalid.append(f"{device} CPU thread mismatch")
+    modes = [reports[device].get("recording_mode", "coreml") for device in ("cpu", "ane")]
+    if modes[0] != modes[1]:
+        invalid.append("CPU/ANE recording mode mismatch")
     preferred = placement.get("executed_preferred_device_counts", {})
     placement_valid = (
         placement.get("task") == task
@@ -130,7 +133,9 @@ def first_use(config):
     return f"{number(values[0] / 1000, 3)} / {number(cached / 1000 if cached is not None else None, 3)}"
 
 
-def verdict(row, proof):
+def verdict(row, proof, integrity=True):
+    if not integrity:
+        return "UNQUALIFIED: source/executable integrity failed; timings remain diagnostic."
     if row.get("status") != "measured":
         return "INCOMPLETE: failed configurations retain their exact errors and any runnable timings."
     if not row.get("quality_exact"):
@@ -152,12 +157,15 @@ def render(comparison, evidence_dir):
     plan, _ = read_optional(comparison / "plan.json")
     plan = plan or {}
     models = summary.get("models", {})
+    integrity = summary.get("binary_unchanged") is True and summary.get("sources_unchanged") is True
     lines = [
         "# Native ONNX CPU / ANE comparison", "",
         "All latency numbers below are **engine-timed complete native requests**, not HTTP/client latency. “ANE requested” permits CPU fallback; hardware evidence is reported separately. Ratios are CPU median / ANE-requested median, so values above one favor the ANE-requested path.", "",
         "| Model | CPU threads CPU / ANE | CPU p50 / p95 ms | ANE requested p50 / p95 ms | CPU / ANE ratio [95% CI] | Peak RSS MiB CPU / ANE | Strict quality | ANE predictions CPU / ANE | Hardware |",
         "|---|---:|---:|---:|---:|---:|---|---:|---|",
     ]
+    if not integrity:
+        lines[2:2] = ["**UNQUALIFIED RUN:** source/executable integrity was not established; all timing values below remain diagnostic.", ""]
     proofs = {}
     for task in TASKS:
         row = models.get(task)
@@ -202,7 +210,7 @@ def render(comparison, evidence_dir):
             lines.append(f"- **{NAMES[task]}:** NOT RUN.")
             continue
         proof = proofs[task]
-        lines.append(f"- **{NAMES[task]}:** {quality_details(task, row.get('quality_comparisons', []))} {verdict(row, proof)}")
+        lines.append(f"- **{NAMES[task]}:** {quality_details(task, row.get('quality_comparisons', []))} {verdict(row, proof, integrity)}")
         if proof["notes"]:
             lines.append(f"  Evidence notes: {'; '.join(proof['notes'])}.")
     lines.extend([

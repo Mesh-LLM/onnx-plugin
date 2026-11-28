@@ -1,0 +1,1560 @@
+{
+  "compute_units" : "CPUAndNeuralEngine",
+  "models" : [
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/0_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "initializer_\/layers.1\/activation_fn\/Constant_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/conv1\/Conv_Conv_expand",
+          "operation" : "expand_dims",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/conv1\/Conv",
+          "operation" : "convolution",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/conv1\/Conv_Conv_squeeze",
+          "operation" : "squeeze",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/Div",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        }
+      ]
+    },
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/10_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "initializer_\/layers.3\/self_attn\/Constant_2_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.3\/final_layer_norm\/Constant_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_layers.2.self_attn_layer_norm.bias",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layer_norm\/Constant_1_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_layers.2.self_attn_layer_norm.weight",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.2\/activation_fn\/Constant_1_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.3\/activation_fn\/Constant_2_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/activation_fn\/Add",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/activation_fn\/Mul",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/activation_fn\/Mul_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_input_reshape_token_50",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/fc2\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_53",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/Add_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn_layer_norm\/ReduceMean",
+          "operation" : "reduce",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn_layer_norm\/Sub",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn_layer_norm\/Pow",
+          "operation" : "elementwise",
+          "preferred_device" : "cpu"
+        },
+        {
+          "name" : "\/layers.2\/self_attn_layer_norm\/ReduceMean_1",
+          "operation" : "reduce",
+          "preferred_device" : "cpu"
+        },
+        {
+          "name" : "\/layers.2\/self_attn_layer_norm\/Add",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn_layer_norm\/Sqrt",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn_layer_norm\/Div",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn_layer_norm\/Mul",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn_layer_norm\/Add_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_input_reshape_token_56",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn\/q_proj\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_59",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn\/Mul",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn\/Reshape_2",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn\/Transpose_2",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn\/Reshape_3",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_input_reshape_token_62",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn\/v_proj\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_65_new_reshape",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn\/Transpose_1",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn\/Reshape_5",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        }
+      ]
+    },
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/11_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "\/layers.2\/self_attn\/Reshape",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn\/Transpose",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn\/Reshape_4",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn\/Transpose_3",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        }
+      ]
+    },
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/12_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "\/layers.2\/self_attn\/Softmax",
+          "operation" : "softmax_nd",
+          "preferred_device" : "ane"
+        }
+      ]
+    },
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/13_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "initializer_\/layers.3\/final_layer_norm\/Constant_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layer_norm\/Constant_1_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_layers.2.final_layer_norm.weight",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_layers.2.final_layer_norm.bias",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.1\/activation_fn\/Constant_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn\/Reshape_6",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn\/Transpose_4",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn\/Reshape_7_new_reshape",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/self_attn\/out_proj\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_71",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/Add",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/final_layer_norm\/ReduceMean",
+          "operation" : "reduce",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/final_layer_norm\/Sub",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/final_layer_norm\/Pow",
+          "operation" : "elementwise",
+          "preferred_device" : "cpu"
+        },
+        {
+          "name" : "\/layers.2\/final_layer_norm\/ReduceMean_1",
+          "operation" : "reduce",
+          "preferred_device" : "cpu"
+        },
+        {
+          "name" : "\/layers.2\/final_layer_norm\/Add",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/final_layer_norm\/Sqrt",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/final_layer_norm\/Div",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/final_layer_norm\/Mul",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/final_layer_norm\/Add_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_input_reshape_token_74",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/fc1\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_77",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/activation_fn\/Div",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        }
+      ]
+    },
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/14_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "initializer_\/layers.3\/self_attn\/Constant_2_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_layers.3.self_attn_layer_norm.weight",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.3\/activation_fn\/Constant_2_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layer_norm\/Constant_1_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.2\/activation_fn\/Constant_1_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_layers.3.self_attn_layer_norm.bias",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.3\/final_layer_norm\/Constant_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/activation_fn\/Add",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/activation_fn\/Mul",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/activation_fn\/Mul_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_input_reshape_token_80",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/fc2\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_83",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.2\/Add_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn_layer_norm\/ReduceMean",
+          "operation" : "reduce",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn_layer_norm\/Sub",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn_layer_norm\/Pow",
+          "operation" : "elementwise",
+          "preferred_device" : "cpu"
+        },
+        {
+          "name" : "\/layers.3\/self_attn_layer_norm\/ReduceMean_1",
+          "operation" : "reduce",
+          "preferred_device" : "cpu"
+        },
+        {
+          "name" : "\/layers.3\/self_attn_layer_norm\/Add",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn_layer_norm\/Sqrt",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn_layer_norm\/Div",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn_layer_norm\/Mul",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn_layer_norm\/Add_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_input_reshape_token_86",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn\/q_proj\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_89",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn\/Mul",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn\/Reshape_2",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn\/Transpose_2",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn\/Reshape_3",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_input_reshape_token_92",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn\/v_proj\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_95_new_reshape",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn\/Transpose_1",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn\/Reshape_5",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        }
+      ]
+    },
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/15_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "\/layers.3\/self_attn\/Reshape",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn\/Transpose",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn\/Reshape_4",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn\/Transpose_3",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        }
+      ]
+    },
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/16_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "\/layers.3\/self_attn\/Softmax",
+          "operation" : "softmax_nd",
+          "preferred_device" : "ane"
+        }
+      ]
+    },
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/17_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "initializer_layers.3.final_layer_norm.bias",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layer_norm\/Constant_1_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_layers.3.final_layer_norm.weight",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.3\/final_layer_norm\/Constant_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.1\/activation_fn\/Constant_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn\/Reshape_6",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn\/Transpose_4",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn\/Reshape_7_new_reshape",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/self_attn\/out_proj\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_101",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/Add",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/final_layer_norm\/ReduceMean",
+          "operation" : "reduce",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/final_layer_norm\/Sub",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/final_layer_norm\/Pow",
+          "operation" : "elementwise",
+          "preferred_device" : "cpu"
+        },
+        {
+          "name" : "\/layers.3\/final_layer_norm\/ReduceMean_1",
+          "operation" : "reduce",
+          "preferred_device" : "cpu"
+        },
+        {
+          "name" : "\/layers.3\/final_layer_norm\/Add",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/final_layer_norm\/Sqrt",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/final_layer_norm\/Div",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/final_layer_norm\/Mul",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/final_layer_norm\/Add_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_input_reshape_token_104",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/fc1\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_107",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/activation_fn\/Div",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        }
+      ]
+    },
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/18_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "initializer_layer_norm.weight",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layer_norm\/Constant_1_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.3\/activation_fn\/Constant_2_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.2\/activation_fn\/Constant_1_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_layer_norm.bias",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.3\/final_layer_norm\/Constant_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/activation_fn\/Add",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/activation_fn\/Mul",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/activation_fn\/Mul_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_input_reshape_token_110",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/fc2\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_113",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.3\/Add_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layer_norm\/ReduceMean",
+          "operation" : "reduce",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layer_norm\/Sub",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layer_norm\/Pow",
+          "operation" : "elementwise",
+          "preferred_device" : "cpu"
+        },
+        {
+          "name" : "\/layer_norm\/ReduceMean_1",
+          "operation" : "reduce",
+          "preferred_device" : "cpu"
+        },
+        {
+          "name" : "\/layer_norm\/Add",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layer_norm\/Sqrt",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layer_norm\/Div",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layer_norm\/Mul",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layer_norm\/Add_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        }
+      ]
+    },
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/1_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "initializer_\/layers.3\/activation_fn\/Constant_2_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.1\/activation_fn\/Constant_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.2\/activation_fn\/Constant_1_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/Add",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/Mul",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/Mul_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/conv2\/Conv_Conv_expand",
+          "operation" : "expand_dims",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/conv2\/Conv",
+          "operation" : "convolution",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/conv2\/Conv_Conv_squeeze",
+          "operation" : "squeeze",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/Div_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        }
+      ]
+    },
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/2_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "initializer_\/layers.3\/self_attn\/Constant_2_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_layers.0.self_attn_layer_norm.weight",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.3\/final_layer_norm\/Constant_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.3\/activation_fn\/Constant_2_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.2\/activation_fn\/Constant_1_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_layers.0.self_attn_layer_norm.bias",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_embed_positions.weight",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layer_norm\/Constant_1_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/Add_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/Mul_2",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/Mul_3",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/Transpose",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/Add_2",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn_layer_norm\/ReduceMean",
+          "operation" : "reduce",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn_layer_norm\/Sub",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn_layer_norm\/Pow",
+          "operation" : "elementwise",
+          "preferred_device" : "cpu"
+        },
+        {
+          "name" : "\/layers.0\/self_attn_layer_norm\/ReduceMean_1",
+          "operation" : "reduce",
+          "preferred_device" : "cpu"
+        },
+        {
+          "name" : "\/layers.0\/self_attn_layer_norm\/Add",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn_layer_norm\/Sqrt",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn_layer_norm\/Div",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn_layer_norm\/Mul",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn_layer_norm\/Add_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_input_reshape",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn\/q_proj\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn\/Mul",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn\/Reshape_2",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn\/Transpose_2",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn\/Reshape_3",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_input_reshape_token_2",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn\/v_proj\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_5_new_reshape",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn\/Transpose_1",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn\/Reshape_5",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        }
+      ]
+    },
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/3_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "\/layers.0\/self_attn\/Reshape",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn\/Transpose",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn\/Reshape_4",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn\/Transpose_3",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        }
+      ]
+    },
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/4_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "\/layers.0\/self_attn\/Softmax",
+          "operation" : "softmax_nd",
+          "preferred_device" : "ane"
+        }
+      ]
+    },
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/5_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "initializer_\/layers.1\/activation_fn\/Constant_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_layers.0.final_layer_norm.weight",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_layers.0.final_layer_norm.bias",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.3\/final_layer_norm\/Constant_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layer_norm\/Constant_1_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn\/Reshape_6",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn\/Transpose_4",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn\/Reshape_7_new_reshape",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/self_attn\/out_proj\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_11",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/Add",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/final_layer_norm\/ReduceMean",
+          "operation" : "reduce",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/final_layer_norm\/Sub",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/final_layer_norm\/Pow",
+          "operation" : "elementwise",
+          "preferred_device" : "cpu"
+        },
+        {
+          "name" : "\/layers.0\/final_layer_norm\/ReduceMean_1",
+          "operation" : "reduce",
+          "preferred_device" : "cpu"
+        },
+        {
+          "name" : "\/layers.0\/final_layer_norm\/Add",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/final_layer_norm\/Sqrt",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/final_layer_norm\/Div",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/final_layer_norm\/Mul",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/final_layer_norm\/Add_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_input_reshape_token_14",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/fc1\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_17",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/activation_fn\/Div",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        }
+      ]
+    },
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/6_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "initializer_\/layers.3\/self_attn\/Constant_2_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.3\/activation_fn\/Constant_2_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_layers.1.self_attn_layer_norm.bias",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layer_norm\/Constant_1_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.3\/final_layer_norm\/Constant_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_layers.1.self_attn_layer_norm.weight",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.2\/activation_fn\/Constant_1_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/activation_fn\/Add",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/activation_fn\/Mul",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/activation_fn\/Mul_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_input_reshape_token_20",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/fc2\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_23",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.0\/Add_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn_layer_norm\/ReduceMean",
+          "operation" : "reduce",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn_layer_norm\/Sub",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn_layer_norm\/Pow",
+          "operation" : "elementwise",
+          "preferred_device" : "cpu"
+        },
+        {
+          "name" : "\/layers.1\/self_attn_layer_norm\/ReduceMean_1",
+          "operation" : "reduce",
+          "preferred_device" : "cpu"
+        },
+        {
+          "name" : "\/layers.1\/self_attn_layer_norm\/Add",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn_layer_norm\/Sqrt",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn_layer_norm\/Div",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn_layer_norm\/Mul",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn_layer_norm\/Add_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_input_reshape_token_26",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn\/q_proj\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_29",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn\/Mul",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn\/Reshape_2",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn\/Transpose_2",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn\/Reshape_3",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_input_reshape_token_32",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn\/v_proj\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_35_new_reshape",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn\/Transpose_1",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn\/Reshape_5",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        }
+      ]
+    },
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/7_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "\/layers.1\/self_attn\/Reshape",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn\/Transpose",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn\/Reshape_4",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn\/Transpose_3",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        }
+      ]
+    },
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/8_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "\/layers.1\/self_attn\/Softmax",
+          "operation" : "softmax_nd",
+          "preferred_device" : "ane"
+        }
+      ]
+    },
+    {
+      "model" : "encoder_model__fc2a8453871fbef2\/2072151738967364226\/9_dynamic_nn\/compiled_model.mlmodelc",
+      "operations" : [
+        {
+          "name" : "initializer_\/layers.1\/activation_fn\/Constant_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layers.3\/final_layer_norm\/Constant_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_layers.1.final_layer_norm.bias",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_layers.1.final_layer_norm.weight",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "initializer_\/layer_norm\/Constant_1_output_0",
+          "operation" : "load_constant",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn\/Reshape_6",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn\/Transpose_4",
+          "operation" : "transpose",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn\/Reshape_7_new_reshape",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/self_attn\/out_proj\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_41",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/Add",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/final_layer_norm\/ReduceMean",
+          "operation" : "reduce",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/final_layer_norm\/Sub",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/final_layer_norm\/Pow",
+          "operation" : "elementwise",
+          "preferred_device" : "cpu"
+        },
+        {
+          "name" : "\/layers.1\/final_layer_norm\/ReduceMean_1",
+          "operation" : "reduce",
+          "preferred_device" : "cpu"
+        },
+        {
+          "name" : "\/layers.1\/final_layer_norm\/Add",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/final_layer_norm\/Sqrt",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/final_layer_norm\/Div",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/final_layer_norm\/Mul",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/final_layer_norm\/Add_1",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_input_reshape_token_44",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/fc1\/MatMul\/MatMulAddFusion",
+          "operation" : "inner_product",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "gemm_output_reshape_token_47",
+          "operation" : "reshape",
+          "preferred_device" : "ane"
+        },
+        {
+          "name" : "\/layers.1\/activation_fn\/Div",
+          "operation" : "elementwise",
+          "preferred_device" : "ane"
+        }
+      ]
+    }
+  ]
+}

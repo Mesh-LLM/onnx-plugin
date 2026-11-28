@@ -23,6 +23,7 @@ def main():
     p.add_argument('--out', type=Path, required=True)
     p.add_argument('--binary', type=Path, default=Path('target/release/examples/models_bench'))
     p.add_argument('--iterations', type=int, default=60)
+    p.add_argument('--recording-mode', choices=['neural-engine','coreml'], default='neural-engine')
     args = p.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
     ready = (args.out/'ready').resolve()
@@ -38,7 +39,8 @@ def main():
                 if child.poll() is not None: raise RuntimeError('engine failed before warmup; see engine.log')
                 if time.monotonic()>deadline: raise RuntimeError('engine warmup timeout')
                 time.sleep(.1)
-            recorder = subprocess.Popen(['xcrun','xctrace','record','--template','Core ML','--all-processes','--time-limit','8s','--output',str(trace)],stdout=record_log,stderr=subprocess.STDOUT)
+            instrument = ['--instrument','Neural Engine'] if args.recording_mode == 'neural-engine' else ['--template','Core ML']
+            recorder = subprocess.Popen(['xcrun','xctrace','record',*instrument,'--all-processes','--time-limit','8s','--output',str(trace)],stdout=record_log,stderr=subprocess.STDOUT)
             time.sleep(3)
             if recorder.poll() is not None: raise RuntimeError('recorder exited before workload release')
             start.write_text('start\n')
@@ -61,7 +63,7 @@ def main():
         subprocess.run(['xcrun','xctrace','export','--input',str(trace),'--xpath',f'/trace-toc/run[@number="1"]/data/table[@schema="{schema}"]','--output',str(xml.resolve())],check=True,capture_output=True,timeout=180)
         reports[schema] = summarize(xml)
     if sha(args.binary)!=binary_hash: raise RuntimeError('benchmark executable changed')
-    result = {'task':args.task,'device':args.device,'cpu_threads':args.cpu_threads,'binary_sha256':binary_hash,'script_sha256':sha(Path(__file__)),'image_sha256':sha(Path('tests/fixtures/scan.png')),'audio_sha256':sha(Path('tests/fixtures/speech.wav')),'schemas':reports,'capture':'8 seconds after warmup; workload released 3 seconds after recorder process launch','limits':'System-wide activity, corroborate with matching CPU control and executed-partition compute plans. Instrumented times excluded from latency claims.'}
+    result = {'task':args.task,'device':args.device,'cpu_threads':args.cpu_threads,'binary_sha256':binary_hash,'script_sha256':sha(Path(__file__)),'image_sha256':sha(Path('tests/fixtures/scan.png')),'audio_sha256':sha(Path('tests/fixtures/speech.wav')),'schemas':reports,'recording_mode':args.recording_mode,'capture':'8 seconds after warmup; workload released 3 seconds after recorder process launch','limits':'System-wide activity, corroborate with matching CPU control and executed-partition compute plans. Instrumented times excluded from latency claims.'}
     (args.out/'hardware-summary.json').write_text(json.dumps(result,indent=2)+'\n')
     print(json.dumps({k:v for k,v in result.items() if k!='schemas'}),flush=True)
     print({s:{k:v for k,v in r.items() if k!='intervals'} for s,r in reports.items()},flush=True)

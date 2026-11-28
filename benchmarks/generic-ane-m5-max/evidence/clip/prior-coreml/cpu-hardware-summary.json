@@ -1,0 +1,727 @@
+{
+  "task": "clip",
+  "device": "cpu",
+  "cpu_threads": 4,
+  "binary_sha256": "06237e0d9e01c90b88bd33422d93137f19bfbc6d85b1188bec7dc735fdebc20f",
+  "script_sha256": "a83ecd565151656479e71f5894dfe8fc54d74cfe0548f63583653580d0328097",
+  "image_sha256": "5580833d8920e9f0e74605b1045bc226944cd137a3e3426ba766782e7aa9e171",
+  "audio_sha256": "04c98a9645e686da3591bda25d16548b652407f5e422fce56c8957cc1d0d1cd8",
+  "schemas": {
+    "ane-hw-intervals": {
+      "labels": {
+        "Neural Engine Load: cached": 3,
+        "Neural Engine Prediction": 137
+      },
+      "duration_ms_by_label": {
+        "Neural Engine Load: cached": 94.684584,
+        "Neural Engine Prediction": 482.9555029999997
+      },
+      "prediction_intervals": 137,
+      "intervals": [
+        {
+          "start_ns": 2940607875,
+          "duration_ns": 8754125,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3055659291,
+          "duration_ns": 65691959,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5107348083,
+          "duration_ns": 3607625,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5112187625,
+          "duration_ns": 3629458,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5116842000,
+          "duration_ns": 3632250,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5121487083,
+          "duration_ns": 3630042,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5126893625,
+          "duration_ns": 4221500,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5131961458,
+          "duration_ns": 4266250,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5137080250,
+          "duration_ns": 4265416,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5142324333,
+          "duration_ns": 4243375,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5149128541,
+          "duration_ns": 5070334,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5155083625,
+          "duration_ns": 5056750,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5193795750,
+          "duration_ns": 9421583,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5203814250,
+          "duration_ns": 10526583,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5215216666,
+          "duration_ns": 9689042,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5225579791,
+          "duration_ns": 9411334,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5236339750,
+          "duration_ns": 10349750,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5247232166,
+          "duration_ns": 10156042,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5258119541,
+          "duration_ns": 10559917,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5269337166,
+          "duration_ns": 11484000,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5282250500,
+          "duration_ns": 12227041,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5295670500,
+          "duration_ns": 21973000,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5322974333,
+          "duration_ns": 3629292,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5339178208,
+          "duration_ns": 537250,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5340470708,
+          "duration_ns": 515583,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5341589083,
+          "duration_ns": 585333,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5342797875,
+          "duration_ns": 510083,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5344764041,
+          "duration_ns": 766542,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5346114916,
+          "duration_ns": 639209,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5347392958,
+          "duration_ns": 616208,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5348578875,
+          "duration_ns": 613125,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5350143208,
+          "duration_ns": 857583,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5351536416,
+          "duration_ns": 856750,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5355122625,
+          "duration_ns": 450416,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5356251875,
+          "duration_ns": 448333,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5357363250,
+          "duration_ns": 813333,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5358897583,
+          "duration_ns": 612333,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5360257125,
+          "duration_ns": 435458,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5361292291,
+          "duration_ns": 471667,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5362335333,
+          "duration_ns": 472542,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5364253125,
+          "duration_ns": 20111958,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5385328208,
+          "duration_ns": 2739917,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5395240166,
+          "duration_ns": 460042,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5396247541,
+          "duration_ns": 728834,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5397533583,
+          "duration_ns": 571750,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5398967458,
+          "duration_ns": 464625,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5399991375,
+          "duration_ns": 466125,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5401013583,
+          "duration_ns": 449083,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5402040958,
+          "duration_ns": 452708,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5406361583,
+          "duration_ns": 19693958,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5426512500,
+          "duration_ns": 2936833,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5431975708,
+          "duration_ns": 455417,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5432991583,
+          "duration_ns": 457458,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5433999958,
+          "duration_ns": 442125,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5434967583,
+          "duration_ns": 450417,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5435899041,
+          "duration_ns": 478792,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5436928041,
+          "duration_ns": 446750,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5437975166,
+          "duration_ns": 444292,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5439883041,
+          "duration_ns": 18779250,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5459135125,
+          "duration_ns": 2812625,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5465048833,
+          "duration_ns": 446583,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5466140750,
+          "duration_ns": 440875,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5467157041,
+          "duration_ns": 442875,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5468173458,
+          "duration_ns": 439167,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5469186375,
+          "duration_ns": 653041,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5470510833,
+          "duration_ns": 458042,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5471526333,
+          "duration_ns": 438167,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5473666583,
+          "duration_ns": 18919708,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5493112375,
+          "duration_ns": 2767333,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5499541250,
+          "duration_ns": 447500,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5500663291,
+          "duration_ns": 453375,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5501816041,
+          "duration_ns": 441709,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5502881583,
+          "duration_ns": 448583,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5504013208,
+          "duration_ns": 437708,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5505091416,
+          "duration_ns": 453375,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5506260000,
+          "duration_ns": 476458,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5509194375,
+          "duration_ns": 19287375,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5529165708,
+          "duration_ns": 2747583,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5536720291,
+          "duration_ns": 449292,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5537838916,
+          "duration_ns": 453917,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5538876291,
+          "duration_ns": 450709,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5539966458,
+          "duration_ns": 1074167,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5541682708,
+          "duration_ns": 727500,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5543119250,
+          "duration_ns": 453875,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5544337958,
+          "duration_ns": 424875,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5547554250,
+          "duration_ns": 19367875,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5567541875,
+          "duration_ns": 2708416,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5574604208,
+          "duration_ns": 995042,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5576728291,
+          "duration_ns": 442667,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5578168041,
+          "duration_ns": 469792,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5579766666,
+          "duration_ns": 428584,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5581066666,
+          "duration_ns": 430042,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5582210166,
+          "duration_ns": 454459,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5583309333,
+          "duration_ns": 445583,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5585823041,
+          "duration_ns": 19204375,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5605567291,
+          "duration_ns": 3013875,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5613264000,
+          "duration_ns": 432958,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5614763750,
+          "duration_ns": 624375,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5615845666,
+          "duration_ns": 455042,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5617220000,
+          "duration_ns": 451958,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5618547083,
+          "duration_ns": 465083,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5619875375,
+          "duration_ns": 461083,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5621159791,
+          "duration_ns": 455042,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5624055541,
+          "duration_ns": 19821042,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5644697166,
+          "duration_ns": 2731084,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5650494541,
+          "duration_ns": 443209,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5651939750,
+          "duration_ns": 445750,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5653214750,
+          "duration_ns": 443916,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5654475166,
+          "duration_ns": 454542,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5655688958,
+          "duration_ns": 440083,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5656752750,
+          "duration_ns": 445458,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5657801041,
+          "duration_ns": 451959,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5660228458,
+          "duration_ns": 18779792,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5679395083,
+          "duration_ns": 2730917,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5686061208,
+          "duration_ns": 443958,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5687474000,
+          "duration_ns": 445000,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5689004750,
+          "duration_ns": 447416,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5690406750,
+          "duration_ns": 469125,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5691785583,
+          "duration_ns": 465667,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5693246750,
+          "duration_ns": 433875,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5694667791,
+          "duration_ns": 455625,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5697764250,
+          "duration_ns": 18520583,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5716919958,
+          "duration_ns": 2877542,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5724245041,
+          "duration_ns": 472917,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5725716125,
+          "duration_ns": 481041,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5727278041,
+          "duration_ns": 472000,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5728675500,
+          "duration_ns": 471625,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5729974625,
+          "duration_ns": 463875,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5731398791,
+          "duration_ns": 474084,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5733003875,
+          "duration_ns": 492708,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5736177041,
+          "duration_ns": 19065875,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5755795750,
+          "duration_ns": 3271875,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5887363000,
+          "duration_ns": 20238500,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5992967166,
+          "duration_ns": 6001334,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 5999663708,
+          "duration_ns": 3780000,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 6004087666,
+          "duration_ns": 3778917,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 6008611458,
+          "duration_ns": 6020625,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 6015799708,
+          "duration_ns": 4465417,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 6020997750,
+          "duration_ns": 4376458,
+          "label": "Neural Engine Prediction"
+        },
+        {
+          "start_ns": 6031214291,
+          "duration_ns": 6484875,
+          "label": "Neural Engine Prediction"
+        }
+      ],
+      "xml_sha256": "7ae58a818a4c5ee0bc71ad25e90aab758e3e21a5442a560cae5afec1fa32ad46"
+    }
+  },
+  "capture": "8 seconds after warmup; workload released 3 seconds after recorder process launch",
+  "limits": "System-wide activity, corroborate with matching CPU control and executed-partition compute plans. Instrumented times excluded from latency claims."
+}

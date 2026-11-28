@@ -182,3 +182,5 @@ There is no Skippy dependency or shared crate yet.
 The [initial comparison](../benchmarks/indra-m5-max/README.md) preserves the slower
 NeuralNetwork-format experiment. See the [optimized comparison](../benchmarks/indra-ane-optimized-m5-max/README.md)
 for repeated latency, broader fixture checks, startup costs and hardware evidence.
+
+See the [four-model CPU/ANE comparison](../benchmarks/generic-ane-m5-max/README.md) for key metrics, quality differences and hardware evidence.

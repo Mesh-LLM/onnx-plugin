@@ -42,3 +42,5 @@ Path rule, already in force for the four shipped tasks: an endpoint that has an 
 | Normals / point clouds | `/mesh/v1/images/normals` | Marigold normals, Depth Anything variants | Measure a real object from photos rather than estimating relative depth, and feed 3D or AR inspection. |
 
 The cheapest useful step is the first row: text embeddings reuse an endpoint, a workload class and a response shape that already exist, and they are the half of retrieval the shipped four cannot do.
+
+See the [four-model CPU/ANE comparison](../benchmarks/generic-ane-m5-max/README.md) for key metrics, quality differences and hardware evidence.

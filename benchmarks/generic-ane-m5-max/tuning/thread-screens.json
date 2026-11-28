@@ -1,0 +1,322 @@
+[
+  {
+    "task": "indra",
+    "device": "cpu",
+    "threads": 1,
+    "median_ms": 309.71524999999997,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "indra",
+    "device": "ane",
+    "threads": 1,
+    "median_ms": 142.180417,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "indra",
+    "device": "cpu",
+    "threads": 2,
+    "median_ms": 197.609916,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "indra",
+    "device": "ane",
+    "threads": 2,
+    "median_ms": 119.808583,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "indra",
+    "device": "cpu",
+    "threads": 4,
+    "median_ms": 168.81370800000002,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "indra",
+    "device": "ane",
+    "threads": 4,
+    "median_ms": 113.49383300000001,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "indra",
+    "device": "cpu",
+    "threads": 8,
+    "median_ms": 160.012083,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "indra",
+    "device": "ane",
+    "threads": 8,
+    "median_ms": 118.1615,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "clip",
+    "device": "cpu",
+    "threads": 1,
+    "median_ms": 55.71,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "clip",
+    "device": "ane",
+    "threads": 1,
+    "median_ms": 90.060875,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "clip",
+    "device": "cpu",
+    "threads": 2,
+    "median_ms": 50.85525,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "clip",
+    "device": "ane",
+    "threads": 2,
+    "median_ms": 91.09349999999999,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "clip",
+    "device": "cpu",
+    "threads": 4,
+    "median_ms": 51.018208,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "clip",
+    "device": "ane",
+    "threads": 4,
+    "median_ms": 91.00987500000001,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "clip",
+    "device": "cpu",
+    "threads": 8,
+    "median_ms": 53.088,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "clip",
+    "device": "ane",
+    "threads": 8,
+    "median_ms": 91.803334,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "cpu",
+    "threads": 1,
+    "median_ms": 238.01583300000001,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "ane",
+    "threads": 1,
+    "median_ms": 290.18641699999995,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "cpu",
+    "threads": 2,
+    "median_ms": 230.250834,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "ane",
+    "threads": 2,
+    "median_ms": 277.0645,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "cpu",
+    "threads": 4,
+    "median_ms": 201.813291,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "ane",
+    "threads": 4,
+    "median_ms": 273.680542,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "cpu",
+    "threads": 8,
+    "median_ms": 188.44675,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "ane",
+    "threads": 8,
+    "median_ms": 271.921625,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "depth",
+    "device": "cpu",
+    "threads": 1,
+    "median_ms": 933.8466669999999,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "depth",
+    "device": "ane",
+    "threads": 1,
+    "median_ms": 854.6452909999999,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "depth",
+    "device": "cpu",
+    "threads": 2,
+    "median_ms": 640.5090409999999,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "depth",
+    "device": "ane",
+    "threads": 2,
+    "median_ms": 604.580708,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "depth",
+    "device": "cpu",
+    "threads": 4,
+    "median_ms": 397.099666,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "depth",
+    "device": "ane",
+    "threads": 4,
+    "median_ms": 351.408,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "depth",
+    "device": "cpu",
+    "threads": 8,
+    "median_ms": 275.322584,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "depth",
+    "device": "ane",
+    "threads": 8,
+    "median_ms": 241.17866600000002,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "cpu",
+    "threads": 12,
+    "median_ms": 184.052958,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "ane",
+    "threads": 12,
+    "median_ms": 275.699042,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "cpu",
+    "threads": 18,
+    "median_ms": 183.52725,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "whisper",
+    "device": "ane",
+    "threads": 18,
+    "median_ms": 300.595459,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "depth",
+    "device": "cpu",
+    "threads": 12,
+    "median_ms": 224.248125,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "depth",
+    "device": "ane",
+    "threads": 12,
+    "median_ms": 188.26816699999998,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "depth",
+    "device": "cpu",
+    "threads": 18,
+    "median_ms": 215.12924999999998,
+    "repeat_exact": true,
+    "finite": true
+  },
+  {
+    "task": "depth",
+    "device": "ane",
+    "threads": 18,
+    "median_ms": 177.672417,
+    "repeat_exact": true,
+    "finite": true
+  }
+]

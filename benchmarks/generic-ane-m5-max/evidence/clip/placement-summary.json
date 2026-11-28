@@ -1,0 +1,258 @@
+{
+  "task": "clip",
+  "binary_sha256": "06237e0d9e01c90b88bd33422d93137f19bfbc6d85b1188bec7dc735fdebc20f",
+  "compute_units": "CPUAndNeuralEngine",
+  "executed_coreml_partitions": [
+    [
+      "text_model__848094f139d0875d",
+      "0"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "1"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "10"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "11"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "12"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "13"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "14"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "15"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "16"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "17"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "18"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "19"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "2"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "20"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "21"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "22"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "23"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "24"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "3"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "4"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "5"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "6"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "7"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "8"
+    ],
+    [
+      "text_model__848094f139d0875d",
+      "9"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "0"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "1"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "10"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "11"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "12"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "13"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "14"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "15"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "16"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "17"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "18"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "19"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "2"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "20"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "21"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "22"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "23"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "24"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "25"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "26"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "3"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "4"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "5"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "6"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "7"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "8"
+    ],
+    [
+      "vision_model__251d4f0f75d7ae00",
+      "9"
+    ]
+  ],
+  "unmatched_executed_partitions": [],
+  "executed_preferred_device_counts": {
+    "cpu": 448,
+    "ane": 1141
+  },
+  "plan_counts_by_graph": {
+    "text_model__848094f139d0875d": {
+      "cpu": 201,
+      "ane": 600
+    },
+    "vision_model__251d4f0f75d7ae00": {
+      "ane": 541,
+      "cpu": 247
+    }
+  },
+  "provider_events": {
+    "CPUExecutionProvider": 268,
+    "CoreMLExecutionProvider": 254
+  },
+  "cpu_provider_events": {
+    "CPUExecutionProvider": 6832
+  },
+  "cpu_only": true,
+  "gpu_ops": 0,
+  "unexpected_providers": [],
+  "traces": {
+    "text_model__848094f139d0875d_2026-11-29_10-30-10.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 216,
+        "CoreMLExecutionProvider": 200
+      },
+      "sha256": "dbd9793bd4e4b8e35528928ea10c570914a394fb95d73505f71201a63b5cd2d5"
+    },
+    "vision_model__251d4f0f75d7ae00_2026-11-29_10-30-06.json": {
+      "provider_events": {
+        "CoreMLExecutionProvider": 54,
+        "CPUExecutionProvider": 52
+      },
+      "sha256": "054f3cc9890484facc8e20db38d79eb21c6106e1f81da1db42b5a3e12c3a9518"
+    }
+  },
+  "placement_sha256": "071255bff3e8eda5b4fb0ecd50fabf777fd6a6c70eeb1ac16b5b39d2c6e21124",
+  "limit": "Preferred devices in plans of executed partitions, not actual hardware execution or utilization."
+}

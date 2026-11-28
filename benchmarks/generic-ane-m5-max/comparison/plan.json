@@ -1,0 +1,272 @@
+{
+  "created_utc": "2026-11-28T23:24:56.797152+00:00",
+  "tasks": [
+    "indra",
+    "clip",
+    "whisper",
+    "depth"
+  ],
+  "order": [
+    [
+      "cpu",
+      "ane"
+    ],
+    [
+      "ane",
+      "cpu"
+    ],
+    [
+      "cpu",
+      "ane"
+    ],
+    [
+      "ane",
+      "cpu"
+    ],
+    [
+      "cpu",
+      "ane"
+    ],
+    [
+      "ane",
+      "cpu"
+    ]
+  ],
+  "rounds": 6,
+  "warmups": 2,
+  "iterations": 5,
+  "cpu_threads_by_device": {
+    "cpu": 4,
+    "ane": 4
+  },
+  "thread_settings": {
+    "indra": {
+      "cpu": 8,
+      "ane": 4
+    },
+    "clip": {
+      "cpu": 4,
+      "ane": 2
+    },
+    "whisper": {
+      "cpu": 12,
+      "ane": 8
+    },
+    "depth": {
+      "cpu": 18,
+      "ane": 18
+    }
+  },
+  "timer": "engine-timed complete native task; file reads, image decoding, session load and JSON snapshots excluded; Whisper WAV decoding and feature extraction included",
+  "memory": "Process peak RSS, including native runtime/model and benchmark input/snapshot allocations; platform support in each record",
+  "quality_contract": "Exact complete OCR/Whisper content, exact CLIP labels/scores, exact depth dimensions/values; finite and repeat-exact. Numeric deviations and discrete agreement are retained separately; no speed claim from changed-output rows.",
+  "decision_rule": "median paired round ratio CPU/ANE, seeded10000 paired bootstrapCI95; >1.02 lower bound for improved, <1/1.02 upper bound for regressed; quality and independent hardware proof required for speed claim",
+  "precision": "Original FP32 files, Indra's adapter-specific FP16 recognition; generic Core ML may use FP16 internally. Cross-precision comparison with declared-output quality checks.",
+  "cache": "Plugin cache directory shared across rounds; first process can compile, later processes reuse disk caches. Warmups and first-use cost retained. OS caches are not flushed.",
+  "hardware": {
+    "machine": "arm64",
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "chip": "Apple M5 Max"
+  },
+  "binary_sha256": "06237e0d9e01c90b88bd33422d93137f19bfbc6d85b1188bec7dc735fdebc20f",
+  "image_sha256": "5580833d8920e9f0e74605b1045bc226944cd137a3e3426ba766782e7aa9e171",
+  "audio_sha256": "04c98a9645e686da3591bda25d16548b652407f5e422fce56c8957cc1d0d1cd8",
+  "source_commit": "637bf0aad127e28adc48770a2626a11aac7ed4b8",
+  "source_files_sha256": {
+    "scripts/benchmark_models.py": "648a891e90b7079b90e05264a5e3cd1614271d40235deba30489b647a3e6c6e7",
+    "Cargo.lock": "3359a058c793948815483303da976d333feb361c5a47cb404f97559f16f7afbc",
+    "Cargo.toml": "e2a8556f91894ea8ea222bb756d78b8282d58cdd80daaf097de677f62da54753",
+    "examples/indra_bench.rs": "218201fe0f4e2cc540bb7d2dd075a62286653f43732b4381209941c30be76ce2",
+    "examples/indra_quality.rs": "ff7a1e2521cb8b309d3278db9fdd3e6e2d201cbbe7ab63cbcebdb9e1fe49c65e",
+    "examples/models_bench.rs": "60e7b994396e4701073ce6590b29fc8aace42089bdd3482bc356ed49f53f9f00",
+    "scripts/fetch_benchmark_models.py": "d9ec2b7e2324186a5030dcd9defb42795398f6702d9b66e73e7e328ca63f8e47",
+    "src/adapters/clip.rs": "49c5490b31594ba550e68fc5d0e6122025efbb59a3acbe8455293914b761eee3",
+    "src/adapters/depth.rs": "f1bbcdee8513e72ff14222a7d91631a41c3c5050f56685b1e62e6356e6ab5cc4",
+    "src/adapters/mod.rs": "4074833200a0804e500bd38426a15660947fc24d6d2cd552c14a92469ee70800",
+    "src/adapters/pixels.rs": "776ecad6e58599927cde0f42b53d38e8827f4d5014c5509a1dd15a4b3d637ea2",
+    "src/adapters/whisper/audio.rs": "2c7f3fb1862c5f348e3f7604e4f372f77cc7cec84b469c5434e8422c8b806609",
+    "src/adapters/whisper/mod.rs": "f991982e13690b32bdb347cebb4c010632a3f4998e2e2a352e848ddac4961b41",
+    "src/execution/cache.rs": "c8eba7890996eb5f4b9a3a0f8a003fdd6b977c14bf70b421adac5d0df5a11d7b",
+    "src/execution/graph.rs": "d2c762d54498dc7eb650052c8e802d6c983f290c0505ba4420913fad517be87f",
+    "src/execution.rs": "0f0df7c547517d4afda95abe1689fbeb2da23fcfae29d3692b103b9de4b8d235",
+    "src/lib.rs": "7dc945568ef30f48998900b5dd45b574db38f1d8a07f80407ef9c6b40cc8e045",
+    "src/main.rs": "0b9143ab113e1666d09db5d06b0737166f45156273958992863a68d63c1266b8",
+    "src/ocr/detection.rs": "1639b38cde19132dbd4469604f99fab6864365d7c6be31440bb7bf36474c667c",
+    "src/ocr/document.rs": "d66d331e9f41beb86008d60e71ac9e7523254523f1b727c320aff8868de397d0",
+    "src/ocr/layout.rs": "40565c3e55a530074ec82b340d99fa54ace5c9edab74ff98f5e6a5da3babcdf5",
+    "src/ocr/math.rs": "3fad3abd3f589f762714f9813d036123e48a07ed46374090602ff56210ccecd7",
+    "src/ocr/mod.rs": "a7961ed52431917bde5646ae9c14d759c30ddae8e5d87629b95171b321d62a9b",
+    "src/ocr/orientation.rs": "8b152af967f9d28fa8fe14552a22b14d2aa157a3a4b52a78df9cb6e48dd8bd99",
+    "src/ocr/prepare/tensor.rs": "48f53c7a2b046bf69957a7c78df62525cea9a9c4de7a9d7d32342c29d393de52",
+    "src/ocr/prepare/transform.rs": "35f9f584d39fd7c2c7fa3517a93aac52d51b3da6ea768f8e8b6c15f9cf6e5515",
+    "src/ocr/prepare.rs": "0f43bcf11884f4f5a7d86b3820c7ed034396002cbb153b7e860259e3106a8714",
+    "src/ocr/recognition.rs": "5676c28a09f0de946318468cb0d625231232bd9a663b6cf117c27874d594cc24",
+    "src/pdf.rs": "b6d739c5478dda293fd5aec899f9e1015cdf2c8b839fbbdd8da4a2ab45b9ad1d",
+    "src/recipes.rs": "17ee4146f51e01ecfc111ab722af770b591310d7d6919fde47227deaa23565a5",
+    "src/registry.rs": "f9b85f58b17fabe5c62fa0ae80381174a5c53cab6a73b8e70d6a777d48d91e40",
+    "src/representation.rs": "77d874959c6e1176335316332f4cbc4e56d6acc60e92e8c88a30b18ce7fcdd4a",
+    "src/requests.rs": "01ae5b2bd07e920b2a02aec218a7be6deacba7ef04242116195febcb5e7f4b44",
+    "src/residency.rs": "a38bf04891efe05b50e09f6263baf4612c1d97b04224b79b7bc7c61787134ad7",
+    "src/server.rs": "042af72309359741791f7f04036f07e2fec10128bfeae7f6968ebac7616f1aee"
+  },
+  "assets": {
+    "indra": {
+      "task": "indra",
+      "repo": "datalab-to/indra-ocr",
+      "revision": "bd02167fdf2005a19962cc15188f8496a2c87d3b",
+      "files": [
+        {
+          "file": "meta.json",
+          "bytes": 211869,
+          "sha256": "4ce4c94b46f5d644033c02e718322014ff4081270f385038c571912b56696339"
+        },
+        {
+          "file": "det.onnx",
+          "bytes": 389948,
+          "sha256": "f2bd4cba23e9c328cf7ec824634e423e191a2c6aacbbf35c62bd79dd70f62f59"
+        },
+        {
+          "file": "rec.onnx",
+          "bytes": 5042161,
+          "sha256": "475972a2710be4a3cbfeb2bc7f3624ffd563de07de42476fc7a290d4e1ece484"
+        },
+        {
+          "file": "script.onnx",
+          "bytes": 191630,
+          "sha256": "b6ce4e926e19c243faaf37bd46880398bf2cb4ae56a29e1177a3b017c1280e36"
+        },
+        {
+          "file": "order.onnx",
+          "bytes": 2973138,
+          "sha256": "a42db2e8b536ad3d84045a4b7f9b0a72667cf8be4aa02d63f7b38004719fb180"
+        },
+        {
+          "file": "orient.onnx",
+          "bytes": 371802,
+          "sha256": "20eaf670f55a7cf9facfe1bdd6c7b8e40be75bbf4d48a3df43f66aa3bbd874fd"
+        },
+        {
+          "file": "rec_cjk.onnx",
+          "bytes": 10176018,
+          "sha256": "4a035516a17e62cdf33a4fe2d88077654cb8841cff024685cdef4e351694ef50"
+        },
+        {
+          "file": "rec_rtl.onnx",
+          "bytes": 4812710,
+          "sha256": "468796bd684486a8388c30c8b4ed2a26e3eeb1f8ff02831c24c2e12c79a2a834"
+        },
+        {
+          "file": "rec_world.onnx",
+          "bytes": 5627990,
+          "sha256": "c8d1e59f21b04966f179d2d2d8e22b230d22110b3f89855bbbf2624a58c40043"
+        }
+      ]
+    },
+    "clip": {
+      "task": "clip",
+      "repo": "Xenova/clip-vit-base-patch32",
+      "revision": "6b7c523703ae26e39be4b03774966f8571c7f523",
+      "files": [
+        {
+          "file": "onnx/vision_model.onnx",
+          "bytes": 351685709,
+          "sha256": "fd6e1402a588279d1723c7534d4bcba5bc0b14b47dfab0e46f8c47b8270d7d40"
+        },
+        {
+          "file": "onnx/text_model.onnx",
+          "bytes": 254058553,
+          "sha256": "3f6571f5bad13a97c469c1622e1cfc4d9aef78b79fdbfcff804ca357bfada8cc"
+        },
+        {
+          "file": "tokenizer.json",
+          "bytes": 2224119,
+          "sha256": "f7f3b7af117d467b58374797691a6438d3e6b9e9cef800dfd5dced7f697a90cd"
+        },
+        {
+          "file": "config.json",
+          "bytes": 4524,
+          "sha256": "493ef57ff783e42d1530c91b53469b7fdf8db8a9c1408e86998fcb7899a4f495"
+        },
+        {
+          "file": "preprocessor_config.json",
+          "bytes": 520,
+          "sha256": "6f638fb9401a6d6296feff533ee7efe657b787c49f954f82f5906b36ef2a1b1f"
+        },
+        {
+          "file": "tokenizer_config.json",
+          "bytes": 775,
+          "sha256": "60ba2912bc6344c94bc16bbdec27fa1209409167b6f2fdf3cfe9e65462ea3967"
+        }
+      ]
+    },
+    "whisper": {
+      "task": "whisper",
+      "repo": "onnx-community/whisper-tiny",
+      "revision": "ff4177021cc41f7db950912b73ea4fdf7d01d8e7",
+      "files": [
+        {
+          "file": "onnx/encoder_model.onnx",
+          "bytes": 32904992,
+          "sha256": "6642befb640f950d4a8cbbd17834d59e7e75f575b81ccf213e06b050623ab1dd"
+        },
+        {
+          "file": "onnx/decoder_model_merged.onnx",
+          "bytes": 118553827,
+          "sha256": "8d20f4157407006e871d63ca0a3c54dddd7db33dfc4ee076960f1f8b2763ce3e"
+        },
+        {
+          "file": "tokenizer.json",
+          "bytes": 2480466,
+          "sha256": "27fc476bfe7f17299480be2273fc0608e4d5a99aba2ab5dec5374b4482d1a566"
+        },
+        {
+          "file": "config.json",
+          "bytes": 2243,
+          "sha256": "46aeea0a406afbeb563fc8e59ca10609203df4299af6a83f73752fef369efd2d"
+        },
+        {
+          "file": "preprocessor_config.json",
+          "bytes": 339,
+          "sha256": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d"
+        },
+        {
+          "file": "tokenizer_config.json",
+          "bytes": 282683,
+          "sha256": "2a4c4281cf9f51ac6ccc406fdc711a087afe6530f671fa7b80953edc498275ce"
+        },
+        {
+          "file": "generation_config.json",
+          "bytes": 3772,
+          "sha256": "f5c67e5a4f7102f8cb4d058bc95da276bbc19eeec997267c3bb0f25ef68facd1"
+        }
+      ]
+    },
+    "depth": {
+      "task": "depth",
+      "repo": "onnx-community/depth-anything-v2-small-ONNX",
+      "revision": "c3b67641fd837b2368757101311e5d21e511441e",
+      "files": [
+        {
+          "file": "onnx/model.onnx",
+          "bytes": 127382,
+          "sha256": "345f249eda90f33e0548890f2fe1e89662c1dbb5a8b7c10a50492558f65e85a3"
+        },
+        {
+          "file": "onnx/model.onnx_data",
+          "bytes": 98798080,
+          "sha256": "c4fba31e921953367d8c5348b92296b2bf41f9cef9745ffaca01e2b1653e6d08"
+        },
+        {
+          "file": "config.json",
+          "bytes": 1021,
+          "sha256": "10ec34accb1e6c0d324898746e0752c14ac5a5243e65812bec57d88064176495"
+        },
+        {
+          "file": "preprocessor_config.json",
+          "bytes": 461,
+          "sha256": "03576db3c13dd0471fdf5f5e1428befcb95de063fe699879150b293dc9e0a2c6"
+        }
+      ]
+    }
+  }
+}

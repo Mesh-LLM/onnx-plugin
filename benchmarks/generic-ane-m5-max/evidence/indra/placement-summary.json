@@ -1,0 +1,574 @@
+{
+  "task": "indra",
+  "binary_sha256": "06237e0d9e01c90b88bd33422d93137f19bfbc6d85b1188bec7dc735fdebc20f",
+  "compute_units": "CPUAndNeuralEngine",
+  "executed_coreml_partitions": [
+    [
+      "rec__5685ec0dee2e74d8",
+      "0"
+    ],
+    [
+      "rec__5685ec0dee2e74d8",
+      "1"
+    ],
+    [
+      "rec__5685ec0dee2e74d8",
+      "2"
+    ],
+    [
+      "rec__62cdeb7b23ea419d",
+      "0"
+    ],
+    [
+      "rec__62cdeb7b23ea419d",
+      "1"
+    ],
+    [
+      "rec__62cdeb7b23ea419d",
+      "2"
+    ],
+    [
+      "rec__7047ea1d63ec07b1",
+      "0"
+    ],
+    [
+      "rec__7047ea1d63ec07b1",
+      "1"
+    ],
+    [
+      "rec__7047ea1d63ec07b1",
+      "2"
+    ],
+    [
+      "rec__75fa7827d5cfd18e",
+      "0"
+    ],
+    [
+      "rec__75fa7827d5cfd18e",
+      "1"
+    ],
+    [
+      "rec__75fa7827d5cfd18e",
+      "2"
+    ],
+    [
+      "rec__7923d18a20c4c2e3",
+      "0"
+    ],
+    [
+      "rec__7923d18a20c4c2e3",
+      "1"
+    ],
+    [
+      "rec__7923d18a20c4c2e3",
+      "2"
+    ],
+    [
+      "rec__9d733f39beb68ab5",
+      "0"
+    ],
+    [
+      "rec__9d733f39beb68ab5",
+      "1"
+    ],
+    [
+      "rec__9d733f39beb68ab5",
+      "2"
+    ],
+    [
+      "rec__d214ac006f625345",
+      "0"
+    ],
+    [
+      "rec__d214ac006f625345",
+      "1"
+    ],
+    [
+      "rec__d214ac006f625345",
+      "2"
+    ],
+    [
+      "rec_cjk__0875b9684b252ba8",
+      "0"
+    ],
+    [
+      "rec_cjk__0875b9684b252ba8",
+      "1"
+    ],
+    [
+      "rec_cjk__0875b9684b252ba8",
+      "2"
+    ],
+    [
+      "rec_cjk__11549ffdd896f171",
+      "0"
+    ],
+    [
+      "rec_cjk__11549ffdd896f171",
+      "1"
+    ],
+    [
+      "rec_cjk__11549ffdd896f171",
+      "2"
+    ],
+    [
+      "rec_cjk__1b14a2451d3e6bfe",
+      "0"
+    ],
+    [
+      "rec_cjk__1b14a2451d3e6bfe",
+      "1"
+    ],
+    [
+      "rec_cjk__1b14a2451d3e6bfe",
+      "2"
+    ],
+    [
+      "rec_cjk__3605bf8ab06f08f2",
+      "0"
+    ],
+    [
+      "rec_cjk__3605bf8ab06f08f2",
+      "1"
+    ],
+    [
+      "rec_cjk__3605bf8ab06f08f2",
+      "2"
+    ],
+    [
+      "rec_cjk__46dfc06c0ebcacd1",
+      "0"
+    ],
+    [
+      "rec_cjk__46dfc06c0ebcacd1",
+      "1"
+    ],
+    [
+      "rec_cjk__46dfc06c0ebcacd1",
+      "2"
+    ],
+    [
+      "rec_cjk__63efb78e99ea124e",
+      "0"
+    ],
+    [
+      "rec_cjk__63efb78e99ea124e",
+      "1"
+    ],
+    [
+      "rec_cjk__63efb78e99ea124e",
+      "2"
+    ],
+    [
+      "rec_cjk__6959c40b0a28b8e9",
+      "0"
+    ],
+    [
+      "rec_cjk__6959c40b0a28b8e9",
+      "1"
+    ],
+    [
+      "rec_cjk__6959c40b0a28b8e9",
+      "2"
+    ],
+    [
+      "rec_cjk__6b054834735d0fad",
+      "0"
+    ],
+    [
+      "rec_cjk__6b054834735d0fad",
+      "1"
+    ],
+    [
+      "rec_cjk__6b054834735d0fad",
+      "2"
+    ],
+    [
+      "rec_cjk__7339731ae4c049ad",
+      "0"
+    ],
+    [
+      "rec_cjk__7339731ae4c049ad",
+      "1"
+    ],
+    [
+      "rec_cjk__7339731ae4c049ad",
+      "2"
+    ],
+    [
+      "rec_cjk__c8f90f306500fab0",
+      "0"
+    ],
+    [
+      "rec_cjk__c8f90f306500fab0",
+      "1"
+    ],
+    [
+      "rec_cjk__c8f90f306500fab0",
+      "2"
+    ],
+    [
+      "rec_cjk__cfdcb3416aa76263",
+      "0"
+    ],
+    [
+      "rec_cjk__cfdcb3416aa76263",
+      "1"
+    ],
+    [
+      "rec_cjk__cfdcb3416aa76263",
+      "2"
+    ],
+    [
+      "rec_cjk__daae81d0bc9ce0aa",
+      "0"
+    ],
+    [
+      "rec_cjk__daae81d0bc9ce0aa",
+      "1"
+    ],
+    [
+      "rec_cjk__daae81d0bc9ce0aa",
+      "2"
+    ],
+    [
+      "rec_cjk__e36fa7f003fbb18a",
+      "0"
+    ],
+    [
+      "rec_cjk__e36fa7f003fbb18a",
+      "1"
+    ],
+    [
+      "rec_cjk__e36fa7f003fbb18a",
+      "2"
+    ],
+    [
+      "rec_cjk__effa968ab417189f",
+      "0"
+    ],
+    [
+      "rec_cjk__effa968ab417189f",
+      "1"
+    ],
+    [
+      "rec_cjk__effa968ab417189f",
+      "2"
+    ],
+    [
+      "rec_cjk__f2aedfb68524d741",
+      "0"
+    ],
+    [
+      "rec_cjk__f2aedfb68524d741",
+      "1"
+    ],
+    [
+      "rec_cjk__f2aedfb68524d741",
+      "2"
+    ]
+  ],
+  "unmatched_executed_partitions": [],
+  "executed_preferred_device_counts": {
+    "unknown": 9343,
+    "cpu": 1707,
+    "ane": 2730
+  },
+  "plan_counts_by_graph": {
+    "rec__5685ec0dee2e74d8": {
+      "unknown": 454,
+      "cpu": 34,
+      "ane": 182
+    },
+    "rec__62cdeb7b23ea419d": {
+      "unknown": 454,
+      "cpu": 216
+    },
+    "rec__7047ea1d63ec07b1": {
+      "unknown": 454,
+      "cpu": 216
+    },
+    "rec__75fa7827d5cfd18e": {
+      "unknown": 454,
+      "cpu": 34,
+      "ane": 182
+    },
+    "rec__7923d18a20c4c2e3": {
+      "unknown": 454,
+      "cpu": 216
+    },
+    "rec__9d733f39beb68ab5": {
+      "unknown": 454,
+      "cpu": 216
+    },
+    "rec__d214ac006f625345": {
+      "unknown": 454,
+      "cpu": 34,
+      "ane": 182
+    },
+    "rec_cjk__0875b9684b252ba8": {
+      "unknown": 411,
+      "cpu": 195
+    },
+    "rec_cjk__11549ffdd896f171": {
+      "unknown": 411,
+      "cpu": 13,
+      "ane": 182
+    },
+    "rec_cjk__1b14a2451d3e6bfe": {
+      "unknown": 411,
+      "cpu": 13,
+      "ane": 182
+    },
+    "rec_cjk__3605bf8ab06f08f2": {
+      "unknown": 411,
+      "cpu": 195
+    },
+    "rec_cjk__46dfc06c0ebcacd1": {
+      "unknown": 411,
+      "cpu": 13,
+      "ane": 182
+    },
+    "rec_cjk__63efb78e99ea124e": {
+      "unknown": 411,
+      "cpu": 13,
+      "ane": 182
+    },
+    "rec_cjk__6959c40b0a28b8e9": {
+      "unknown": 411,
+      "cpu": 13,
+      "ane": 182
+    },
+    "rec_cjk__6b054834735d0fad": {
+      "unknown": 411,
+      "cpu": 13,
+      "ane": 182
+    },
+    "rec_cjk__7339731ae4c049ad": {
+      "unknown": 411,
+      "cpu": 13,
+      "ane": 182
+    },
+    "rec_cjk__c8f90f306500fab0": {
+      "unknown": 411,
+      "cpu": 13,
+      "ane": 182
+    },
+    "rec_cjk__cfdcb3416aa76263": {
+      "unknown": 411,
+      "cpu": 13,
+      "ane": 182
+    },
+    "rec_cjk__daae81d0bc9ce0aa": {
+      "unknown": 411,
+      "cpu": 13,
+      "ane": 182
+    },
+    "rec_cjk__e36fa7f003fbb18a": {
+      "unknown": 411,
+      "cpu": 195
+    },
+    "rec_cjk__effa968ab417189f": {
+      "unknown": 411,
+      "cpu": 13,
+      "ane": 182
+    },
+    "rec_cjk__f2aedfb68524d741": {
+      "unknown": 411,
+      "cpu": 13,
+      "ane": 182
+    }
+  },
+  "provider_events": {
+    "CPUExecutionProvider": 4166,
+    "CoreMLExecutionProvider": 222
+  },
+  "cpu_provider_events": {
+    "CPUExecutionProvider": 15686
+  },
+  "cpu_only": true,
+  "gpu_ops": 0,
+  "unexpected_providers": [],
+  "traces": {
+    "det__93b524c1147bd6cf_2026-11-29_10-27-58.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 306
+      },
+      "sha256": "236d2dadf74a33a4c9404651db184d862ebb840d9b0d096e95eca201bd064e50"
+    },
+    "order__6b1d640ddc61590d_2026-11-29_10-27-58.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 492
+      },
+      "sha256": "4579eb6300537630afdde0e434f062e9a85fb3df5acc1c98a34148cd68d89690"
+    },
+    "orient__30e3cb304d4d7f46_2026-11-29_10-27-58.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 142
+      },
+      "sha256": "aa3d2292c7598c312307bafa8ed6f5e5995746e5819835e47c61a9ee9cdfe6cc"
+    },
+    "rec__5685ec0dee2e74d8_2026-11-29_10-28-00.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 38,
+        "CoreMLExecutionProvider": 6
+      },
+      "sha256": "7b878325ff0cff181508c502326568074c78ee40d454ba0de06d44d7575b1808"
+    },
+    "rec__62cdeb7b23ea419d_2026-11-29_10-28-06.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 38,
+        "CoreMLExecutionProvider": 6
+      },
+      "sha256": "68cbe2a607f98b572d00424f12a39b3f5293fb1e33999503df3ab97066b268ca"
+    },
+    "rec__7047ea1d63ec07b1_2026-11-29_10-27-58.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 38,
+        "CoreMLExecutionProvider": 6
+      },
+      "sha256": "508978eec86695e4697daabf02caa83ca85ca19a676e37273e8599c3f861c43a"
+    },
+    "rec__75fa7827d5cfd18e_2026-11-29_10-28-01.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 38,
+        "CoreMLExecutionProvider": 6
+      },
+      "sha256": "21c7c81f74fdcce1e7ad643f768edfa08c75ef724f378c93c01edbf30bde76ee"
+    },
+    "rec__7923d18a20c4c2e3_2026-11-29_10-28-01.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 38,
+        "CoreMLExecutionProvider": 6
+      },
+      "sha256": "1a9cc649f6e4903c077cd00c965f6b996e83306ba8c2357241bbdb34beec6f57"
+    },
+    "rec__9d733f39beb68ab5_2026-11-29_10-28-00.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 38,
+        "CoreMLExecutionProvider": 6
+      },
+      "sha256": "b16e94142ee1f92444bb5ccbf7a3eb5833cc42a1169efc3e5886b5ccef727442"
+    },
+    "rec__d214ac006f625345_2026-11-29_10-27-59.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 38,
+        "CoreMLExecutionProvider": 6
+      },
+      "sha256": "fdd8847c624e22c1290753e53780bf65910ec7ba8a6f38be3a564049f8519e1e"
+    },
+    "rec_cjk__0875b9684b252ba8_2026-11-29_10-28-02.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 38,
+        "CoreMLExecutionProvider": 6
+      },
+      "sha256": "834255bf5f20defa71be4aed4f870fbc0d0dd8ad8e73531a4e5b28a4dfb476a6"
+    },
+    "rec_cjk__11549ffdd896f171_2026-11-29_10-28-07.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 38,
+        "CoreMLExecutionProvider": 6
+      },
+      "sha256": "6dbb0a9170a9b6ea66c80841282f9797cbe7acf53751a83393d4562efdcfc712"
+    },
+    "rec_cjk__1b14a2451d3e6bfe_2026-11-29_10-27-59.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 38,
+        "CoreMLExecutionProvider": 6
+      },
+      "sha256": "0ac9ed5357cb7dc660b13f250d7605e92e8a73c719c83750806378e9b5d09a7b"
+    },
+    "rec_cjk__3605bf8ab06f08f2_2026-11-29_10-28-07.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 38,
+        "CoreMLExecutionProvider": 6
+      },
+      "sha256": "8092f4363c0be5098eed7414b262e3df6916effe8c8315cc1d08971d5f058d72"
+    },
+    "rec_cjk__46dfc06c0ebcacd1_2026-11-29_10-28-05.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 38,
+        "CoreMLExecutionProvider": 6
+      },
+      "sha256": "7152c059ce21841ff0b528b55b55f5e4e61dcc944828a05d4bcc1d4246c145f6"
+    },
+    "rec_cjk__63efb78e99ea124e_2026-11-29_10-28-04.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 380,
+        "CoreMLExecutionProvider": 60
+      },
+      "sha256": "4c4a5e1cba9be8ce238cc6442576b535cb65641a04d6f48b41fd8192354032b8"
+    },
+    "rec_cjk__6959c40b0a28b8e9_2026-11-29_10-28-05.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 38,
+        "CoreMLExecutionProvider": 6
+      },
+      "sha256": "d0279483b5e79c0110a6cb992c3cf34f558955229325298b5c7e915798f7dc86"
+    },
+    "rec_cjk__6b054834735d0fad_2026-11-29_10-28-06.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 38,
+        "CoreMLExecutionProvider": 6
+      },
+      "sha256": "eda361fab90edf5a69567db3573122fbe700fc01c75d25e34b22b92b4ecb4f74"
+    },
+    "rec_cjk__7339731ae4c049ad_2026-11-29_10-27-58.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 76,
+        "CoreMLExecutionProvider": 12
+      },
+      "sha256": "6876c37a7fd4abf9bde156e30546080527ba2f03b47c1173741e91a904218180"
+    },
+    "rec_cjk__c8f90f306500fab0_2026-11-29_10-28-03.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 38,
+        "CoreMLExecutionProvider": 6
+      },
+      "sha256": "e8c6cdd46287aefec768013abb7e6eea37c53c987532b0bf8014b60722c0c10d"
+    },
+    "rec_cjk__cfdcb3416aa76263_2026-11-29_10-28-03.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 38,
+        "CoreMLExecutionProvider": 6
+      },
+      "sha256": "e2aefc813578166be6eb144c54bf183af984bc986e5262b242fb275b58b6f4a4"
+    },
+    "rec_cjk__daae81d0bc9ce0aa_2026-11-29_10-28-04.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 190,
+        "CoreMLExecutionProvider": 30
+      },
+      "sha256": "85c8ac3d1b69680930a0b1fe642717b343515bd1a5060b8f76a460ae227f1b06"
+    },
+    "rec_cjk__e36fa7f003fbb18a_2026-11-29_10-28-07.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 38,
+        "CoreMLExecutionProvider": 6
+      },
+      "sha256": "52251819d905a2ab12b18bb42e0d49876c031654ead55452465ec705ca21cc75"
+    },
+    "rec_cjk__effa968ab417189f_2026-11-29_10-28-02.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 38,
+        "CoreMLExecutionProvider": 6
+      },
+      "sha256": "b61bac2a0904da9052b9fdc1059fca1f4fe721c900e488c429b020238d69cb8c"
+    },
+    "rec_cjk__f2aedfb68524d741_2026-11-29_10-28-00.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 76,
+        "CoreMLExecutionProvider": 12
+      },
+      "sha256": "7ff37dc59220814b00dbc0dfc1ee60725915791cb0c35e2e2d6d7ba54bbcfbfe"
+    },
+    "script__77e97108cbd9e4a4_2026-11-29_10-27-58.json": {
+      "provider_events": {
+        "CPUExecutionProvider": 1820
+      },
+      "sha256": "9e1d9b614f114c9070f179aa1154395337eb8be5a5da050a8d21661ead94c983"
+    }
+  },
+  "placement_sha256": "e72a5af33f2d6afdbe1c392a419228e9e47de692aa36183fd27a527cc88930ca",
+  "limit": "Preferred devices in plans of executed partitions, not actual hardware execution or utilization."
+}

@@ -1,0 +1,18 @@
+{
+  "indra": {
+    "cpu": 8,
+    "ane": 4
+  },
+  "clip": {
+    "cpu": 4,
+    "ane": 2
+  },
+  "whisper": {
+    "cpu": 12,
+    "ane": 8
+  },
+  "depth": {
+    "cpu": 18,
+    "ane": 18
+  }
+}

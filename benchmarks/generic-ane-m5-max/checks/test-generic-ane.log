@@ -1,0 +1,11 @@
+   Compiling mesh-onnx v0.2.1 ($REPO)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s
+     Running tests/generic_execution.rs (target/debug/deps/generic_execution-79eba9489406f18b)
+
+running 3 tests
+test cpu_accepts_unrelated_rec_filename_external_weights_and_batches ... ok
+test ane_accepts_arbitrary_names_batches_external_weights_and_cpu_fallback ... ok
+test diagnostic_cache_invalidation_ignores_a_reused_model_cache_key ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+

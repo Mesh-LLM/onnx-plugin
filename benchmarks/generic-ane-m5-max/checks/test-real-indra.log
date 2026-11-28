@@ -1,0 +1,10 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (target/debug/deps/mesh_onnx-5330dce0f9243d10)
+
+running 3 tests
+test ocr::tests::load_options_fail_before_reading_assets ... ok
+test ocr::tests::indra_sample_runs_through_native_ort ... ok
+test ocr::tests::indra_ane_preserves_fixture_content_across_repeated_requests ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 105 filtered out; finished in 19.29s
+
