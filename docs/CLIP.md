@@ -18,7 +18,7 @@ model = "Xenova/clip-vit-base-patch32@6b7c523703ae26e39be4b03774966f8571c7f523"
 provider = "onnx"
 variant = "int8"
 [models.options]
-threads = 4
+cpu_threads = 4
 [models.request_defaults]
 top_k = 3
 truncate_text = false

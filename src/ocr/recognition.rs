@@ -71,10 +71,10 @@ impl Recognizers {
         metadata: &serde_json::Value,
         options: &SessionOptions,
     ) -> Result<Self> {
-        let base = options.load(&model_dir.join("rec.onnx"))?;
+        let base = recognizer_session(options, &model_dir.join("rec.onnx"))?;
         let vocab = Vocab::from_meta(metadata, "vocab")?;
         let script = if model_dir.join("script.onnx").is_file() {
-            Some(options.load(&model_dir.join("script.onnx"))?)
+            Some(super::cpu_session(options, &model_dir.join("script.onnx"))?)
         } else {
             None
         };
@@ -95,7 +95,7 @@ impl Recognizers {
                     groups.insert(
                         name.to_owned(),
                         (
-                            options.load(&path)?,
+                            recognizer_session(options, &path)?,
                             Vocab::from_meta(metadata, &format!("vocab_{name}"))?,
                         ),
                     );
@@ -266,4 +266,34 @@ pub(super) fn crop_line(
         target_height as u32,
         FilterType::Triangle,
     ))
+}
+
+// This is Indra policy; the shared execution backend has no filename rules.
+fn recognizer_session(options: &SessionOptions, path: &Path) -> Result<Session> {
+    #[cfg(all(feature = "coreml", target_os = "macos"))]
+    {
+        use crate::execution::{CoreMlFormat, Device, GraphOptions};
+        let precision = if options.device == Device::Ane {
+            super::prepare::Precision::Fp16
+        } else {
+            super::prepare::Precision::Fp32
+        };
+        let prepared = super::prepare::prepare(path, precision)?;
+        options.load_with_options(
+            &prepared,
+            GraphOptions {
+                format: CoreMlFormat::MlProgram,
+                specialize_shapes: true,
+                memory_pattern: false,
+            },
+        )
+    }
+    #[cfg(not(all(feature = "coreml", target_os = "macos")))]
+    options.load_with_options(
+        path,
+        crate::execution::GraphOptions {
+            memory_pattern: false,
+            ..Default::default()
+        },
+    )
 }

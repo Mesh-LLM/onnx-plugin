@@ -18,7 +18,7 @@ model = "onnx-community/whisper-tiny@ff4177021cc41f7db950912b73ea4fdf7d01d8e7"
 provider = "onnx"
 variant = "int8"
 [models.options]
-threads = 4
+cpu_threads = 4
 [models.request_defaults]
 language = "auto"
 max_output_tokens = 128

@@ -1,0 +1,6 @@
+
+# Machine-generated evidence stays available without obscuring source review.
+benchmarks/**/*.json linguist-generated=true
+benchmarks/**/*.xml linguist-generated=true
+benchmarks/**/*.jsonl linguist-generated=true
+benchmarks/**/*.log linguist-generated=true

@@ -51,3 +51,9 @@ jobs:
 
       - name: Build
         run: cargo build --locked
+
+      - name: Core ML feature checks
+        if: runner.os == 'macOS'
+        run: |
+          cargo clippy --all-targets --locked --features coreml -- -D warnings
+          cargo test --locked --features coreml

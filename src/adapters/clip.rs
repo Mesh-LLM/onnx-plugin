@@ -3,13 +3,14 @@
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
+use crate::execution::{Graph as Session, GraphOptions, SessionOptions};
 use anyhow::{Context, Result, bail};
 use image::DynamicImage;
-use ort::{session::Session, value::Tensor};
+use ort::value::Tensor;
 use serde::Serialize;
 use tokenizers::Tokenizer;
 
-use super::{Variant, graph, pixels, read_json, session, vector_output};
+use super::{Variant, graph, pixels, read_json, vector_output};
 
 const IMAGE_SIZE: u32 = 224;
 const MEAN: [f32; 3] = [0.48145466, 0.4578275, 0.40821073];
@@ -33,6 +34,15 @@ pub struct Clip {
 
 impl Clip {
     pub fn load(directory: &Path, threads: usize, variant: Variant) -> Result<Self> {
+        Self::load_with_execution(directory, &SessionOptions::cpu(threads), variant)
+    }
+
+    pub fn load_with_execution(
+        directory: &Path,
+        options: &SessionOptions,
+        variant: Variant,
+    ) -> Result<Self> {
+        options.validate()?;
         let config = read_json(directory, "config.json")?;
         let text_limit = config["text_config"]["max_position_embeddings"]
             .as_u64()
@@ -53,8 +63,20 @@ impl Clip {
             .token_to_id("<|endoftext|>")
             .context("CLIP end-of-text token missing")?;
         Ok(Self {
-            vision: session(&graph(directory, "vision_model", variant), threads)?,
-            text: session(&graph(directory, "text_model", variant), threads)?,
+            vision: options.load_with_options(
+                &graph(directory, "vision_model", variant),
+                GraphOptions {
+                    specialize_shapes: true,
+                    ..Default::default()
+                },
+            )?,
+            text: options.load_with_options(
+                &graph(directory, "text_model", variant),
+                GraphOptions {
+                    specialize_shapes: true,
+                    ..Default::default()
+                },
+            )?,
             tokenizer,
             text_limit,
             projection_dim,

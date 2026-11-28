@@ -18,7 +18,7 @@ struct Args {
     image: PathBuf,
     #[arg(long, value_enum, default_value = "cpu")]
     device: Device,
-    #[arg(long, default_value_t = 4)]
+    #[arg(long = "cpu-threads", alias = "threads", default_value_t = 4)]
     threads: usize,
     #[arg(long, default_value_t = 2)]
     warmups: usize,
@@ -53,7 +53,7 @@ fn main() -> Result<()> {
         .context("read benchmark image")?
         .into_luma8();
     let options = SessionOptions {
-        threads: args.threads,
+        cpu_threads: args.threads,
         device: args.device,
         diagnostics: args.diagnostics.clone(),
     };

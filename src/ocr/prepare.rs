@@ -9,10 +9,10 @@ use std::{
     path::{Path, PathBuf},
 };
 
+use crate::execution::cache::digest;
 use anyhow::{Context, Result};
 use onnx_protobuf::{Message, ModelProto, StringStringEntryProto};
 use serde::{Deserialize, Serialize};
-use sha2::{Digest, Sha256};
 
 const VERSION: &str = "indra-ane-v2";
 
@@ -38,13 +38,6 @@ pub(super) fn cache_root() -> Result<PathBuf> {
         .context("locate ONNX ANE cache directory")?
         .join("mesh-onnx")
         .join(VERSION))
-}
-
-pub(super) fn digest(bytes: &[u8]) -> String {
-    Sha256::digest(bytes)
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect()
 }
 
 pub(super) fn prepare(path: &Path, precision: Precision) -> Result<PathBuf> {

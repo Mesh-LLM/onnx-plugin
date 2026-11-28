@@ -7,14 +7,12 @@ use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use anyhow::{Context, Result, bail};
-use ort::{
-    session::Session,
-    value::{DynValue, Tensor},
-};
+use ort::value::{DynValue, Tensor};
 use serde::Serialize;
 use tokenizers::Tokenizer;
 
-use super::{Variant, graph, read_json, session};
+use super::{Variant, graph, read_json};
+use crate::execution::{Graph as Session, GraphOptions, SessionOptions};
 
 /// A completed short-audio transcription. Streaming/timestamps are not advertised.
 #[derive(Debug, Clone, Serialize)]
@@ -54,6 +52,15 @@ pub struct Whisper {
 
 impl Whisper {
     pub fn load(directory: &Path, threads: usize, variant: Variant) -> Result<Self> {
+        Self::load_with_execution(directory, &SessionOptions::cpu(threads), variant)
+    }
+
+    pub fn load_with_execution(
+        directory: &Path,
+        options: &SessionOptions,
+        variant: Variant,
+    ) -> Result<Self> {
+        options.validate()?;
         let config = read_json(directory, "config.json")?;
         let generation = read_json(directory, "generation_config.json")?;
         let preprocessor = read_json(directory, "preprocessor_config.json")?;
@@ -68,7 +75,7 @@ impl Whisper {
         }
         let tokenizer = Tokenizer::from_file(directory.join("tokenizer.json"))
             .map_err(|error| anyhow::anyhow!("load Whisper tokenizer: {error}"))?;
-        let decoder = session(&graph(directory, "decoder_model_merged", variant), threads)?;
+        let decoder = options.load(&graph(directory, "decoder_model_merged", variant))?;
         if !decoder
             .inputs()
             .iter()
@@ -77,7 +84,13 @@ impl Whisper {
             bail!("Whisper recipe requires the merged decoder with use_cache_branch");
         }
         Ok(Self {
-            encoder: session(&graph(directory, "encoder_model", variant), threads)?,
+            encoder: options.load_with_options(
+                &graph(directory, "encoder_model", variant),
+                GraphOptions {
+                    specialize_shapes: true,
+                    ..Default::default()
+                },
+            )?,
             decoder,
             tokenizer,
             generation: Generation::from_config(&config, &generation)?,

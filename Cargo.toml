@@ -39,4 +39,5 @@ sha2 = { version = "0.11", optional = true }
 dirs = { version = "6", optional = true }
 
 [dev-dependencies]
+libc = "0.2"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }

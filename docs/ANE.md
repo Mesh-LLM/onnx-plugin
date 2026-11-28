@@ -9,16 +9,65 @@ model = "datalab-to/indra-ocr@bd02167fdf2005a19962cc15188f8496a2c87d3b"
 provider = "onnx"
 [models.options]
 device = "ane"
-threads = 4
+cpu_threads = 4
 math = false
 ```
 
-`device` defaults to `cpu`. ANE selection applies to Indra only and requires
+`device` defaults to `cpu`. ANE selection is available to every registered model recipe and requires
 macOS and an ONNX Runtime containing the Core ML execution provider. Explicit
 requests fail when that provider is unavailable. `CPUAndNeuralEngine` excludes
 GPU execution; unsupported operations may fall back to CPU.
 
-## Execution policy
+## Shared backend
+
+`SessionOptions::load(path)` is a public graph-agnostic tensor API. CLIP, Whisper,
+depth and Indra all use this factory. The backend does not infer policy from model
+filenames, input/output names or a fixed batch size. It accepts the input tensors
+and returns the original named ONNX outputs; task preprocessing/postprocessing
+remains in each adapter. Arbitrary ONNX tensor inference is available through the
+Rust API; the HTTP API continues to require a supported task adapter.
+
+```rust,no_run
+use mesh_onnx::execution::{Device, SessionOptions};
+let options = SessionOptions { device: Device::Ane, ..SessionOptions::cpu(4) };
+let mut graph = options.load(std::path::Path::new("model.onnx"))?;
+// graph.run(ort::inputs!["your_input" => your_tensor])?
+# Ok::<(), anyhow::Error>(())
+```
+
+Generic graphs retain their weights, dtypes and IO contract and use Core ML's
+NeuralNetwork representation, which can execute with internal mixed precision.
+No universal FP16 rewrite or output pruning is applied. The public `GraphOptions`
+can select MLProgram for a suitably typed export and opt into named-dimension
+specialization. FP32-typed MLProgram operations cannot use ANE. Dynamic inputs,
+including anonymous or empty dimensions, are retained when specialization cannot
+safely bind them. The default dynamic policy avoids creating a session for every
+growing decoder KV-cache length. CLIP and depth specialize image/text shapes;
+Whisper specializes its encoder while its merged decoder remains dynamic.
+The original ORT CPU memory-pattern defaults are retained for CLIP, Whisper and
+depth; Indra keeps its existing disabled allocation-pattern policy.
+Control-flow bodies use ORT's CPU fallback; enabling Core ML conversion inside
+them is not part of the current policy.
+
+External tensor files are included in the content identity. Because the Core ML
+partition builder cannot resolve some external initializers, the backend writes
+a cached copy embedding their exact bytes (including offset/length ranges),
+without changing numerical precision. The original files remain intact. Changes
+to external weights invalidate the compiled cache even when the `.onnx` file is
+unchanged. Cached copies are checksummed and written atomically. External
+locations must be relative and resolve to files inside the model directory;
+parent traversal, absolute paths and symlink escapes are rejected. Materialize
+external weight files inside the bundle rather than linking outside it. See the
+[ONNX external-data specification](https://onnx.ai/onnx/repo-docs/ExternalData.html).
+
+`Graph::execution_info()` reports configuration and residency, with ANE hardware
+placement explicitly **unverified**. ORT traces from `diagnostics` and
+`Graph::end_profiling()` show which CPU/Core ML partitions ran; compute plans and
+separate hardware captures qualify actual ANE usage. A model may execute partly
+or entirely on CPU and may be slower with Core ML enabled. Compilation/provider
+errors are surfaced, rather than presented as successful acceleration.
+
+## Indra execution policy
 
 Recognition graphs (`rec`, `rec_cjk`, `rec_rtl`, `rec_world`) use native Rust
 preparation followed by ONNX Runtime's Core ML `MLProgram` provider:
@@ -42,13 +91,14 @@ Original downloaded assets are retained. Prepared graphs are content-addressed,
 checksummed and written atomically. Compiled models are cached per source,
 preparation version, runtime and exact shape, with compilation serialized per
 cache entry. First use of an unseen shape can be much slower than warm inference.
-The default cache is `~/Library/Caches/mesh-onnx/indra-ane-v2` on macOS; set
+Compiled and embedded-model caches default to `~/Library/Caches/mesh-onnx/ane-v1`;
+Indra preparation uses `~/Library/Caches/mesh-onnx/indra-ane-v2` on macOS. Set
 `ONNX_ANE_CACHE_DIR` to override it. Disk entries persist without automatic eviction.
 Stop the plugin and remove that directory to reclaim them; the next request
 rebuilds the cache. In-memory eviction can also require recompilation/loading
 when many different line widths occur.
 
-The converter is scoped to the pinned Indra graphs. It rejects unsupported
+The Indra FP16 converter is scoped to the pinned Indra graphs. It rejects unsupported
 external or segmented FP32 storage, sparse graphs, nested graphs and custom operators. Finite
 constants beyond FP16's range are clamped to ±65504. The comparison therefore
 requires task-quality checks and does not claim bitwise numerical equivalence

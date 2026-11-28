@@ -22,7 +22,7 @@ model = "datalab-to/indra-ocr@bd02167fdf2005a19962cc15188f8496a2c87d3b"
 provider = "onnx"
 variant = "fp32"
 [models.options]
-threads = 4
+cpu_threads = 4
 math = true
 [models.request_defaults]
 dpi = 200

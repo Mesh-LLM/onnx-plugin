@@ -206,7 +206,7 @@ fn load_engine(recipe: &Recipe, directory: &Path) -> Result<Engine> {
             return Ok(Engine::Indra(Box::new(ocr::Engine::load_with_execution(
                 directory,
                 &crate::execution::SessionOptions {
-                    threads: recipe.threads,
+                    cpu_threads: recipe.cpu_threads,
                     device: recipe.device,
                     diagnostics: None,
                 },
@@ -222,10 +222,14 @@ fn load_engine(recipe: &Recipe, directory: &Path) -> Result<Engine> {
     } else {
         adapters::Variant::Fp32
     };
-    Ok(Engine::Other(adapters::Engine::load(
+    Ok(Engine::Other(adapters::Engine::load_with_execution(
         kind,
         directory,
-        recipe.threads,
+        &crate::execution::SessionOptions {
+            cpu_threads: recipe.cpu_threads,
+            device: recipe.device,
+            diagnostics: None,
+        },
         variant,
     )?))
 }

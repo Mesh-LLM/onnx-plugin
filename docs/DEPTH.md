@@ -18,7 +18,7 @@ model = "onnx-community/depth-anything-v2-small-ONNX@c3b67641fd837b2368757101311
 provider = "onnx"
 variant = "int8"
 [models.options]
-threads = 4
+cpu_threads = 4
 [models.request_defaults]
 output_resolution = "input"
 visualization = "none"

@@ -2,12 +2,13 @@
 
 use std::path::Path;
 
+use crate::execution::{Graph as Session, GraphOptions, SessionOptions};
 use anyhow::{Context, Result, bail};
 use image::{DynamicImage, GrayImage, imageops::FilterType};
-use ort::{session::Session, value::Tensor};
+use ort::value::Tensor;
 use serde::{Deserialize, Serialize};
 
-use super::{Variant, depth_graph, pixels, read_json, session};
+use super::{Variant, depth_graph, pixels, read_json};
 
 const MAX_OUTPUT_PIXELS: usize = 4_000_000;
 
@@ -70,6 +71,15 @@ struct Processor {
 
 impl Depth {
     pub fn load(directory: &Path, threads: usize, variant: Variant) -> Result<Self> {
+        Self::load_with_execution(directory, &SessionOptions::cpu(threads), variant)
+    }
+
+    pub fn load_with_execution(
+        directory: &Path,
+        options: &SessionOptions,
+        variant: Variant,
+    ) -> Result<Self> {
+        options.validate()?;
         let path = depth_graph(directory, variant);
         let data_path = path.with_file_name(format!(
             "{}_data",
@@ -84,7 +94,13 @@ impl Depth {
             );
         }
         Ok(Self {
-            session: session(&path, threads)?,
+            session: options.load_with_options(
+                &path,
+                GraphOptions {
+                    specialize_shapes: true,
+                    ..Default::default()
+                },
+            )?,
             processor: Processor::load(directory)?,
         })
     }

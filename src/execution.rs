@@ -8,9 +8,39 @@ use ort::session::Session;
 use serde::{Deserialize, Serialize};
 
 mod graph;
-pub(crate) use graph::Graph;
+pub use graph::{ExecutionInfo, Graph};
 #[cfg(all(feature = "coreml", target_os = "macos"))]
-mod prepare;
+pub(crate) mod cache;
+
+/// Core ML representation. NeuralNetwork permits Core ML's internal mixed precision;
+/// MLProgram retains the precision encoded by the ONNX graph.
+#[derive(Clone, Copy, Debug, Default, Serialize, Hash)]
+#[serde(rename_all = "snake_case")]
+pub enum CoreMlFormat {
+    #[default]
+    NeuralNetwork,
+    MlProgram,
+}
+
+/// Per-graph policy supplied by an adapter, never inferred from the filename.
+#[derive(Clone, Copy, Debug, Serialize, Hash)]
+pub struct GraphOptions {
+    pub format: CoreMlFormat,
+    /// Specialize named, positive symbolic dimensions. Dynamic/anonymous inputs
+    /// remain dynamic. Leave false for growing KV caches and control-flow models.
+    pub specialize_shapes: bool,
+    /// ORT CPU allocation planning. Defaults to the standard ORT setting (true).
+    pub memory_pattern: bool,
+}
+impl Default for GraphOptions {
+    fn default() -> Self {
+        Self {
+            format: CoreMlFormat::NeuralNetwork,
+            specialize_shapes: false,
+            memory_pattern: true,
+        }
+    }
+}
 
 /// Requested execution backend; selecting ANE alone does not prove placement.
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq, ValueEnum)]
@@ -38,10 +68,10 @@ impl Device {
     }
 }
 
-/// Options shared by every graph in an Indra pipeline.
+/// Execution options shared by every ONNX task adapter.
 #[derive(Clone, Debug)]
 pub struct SessionOptions {
-    pub threads: usize,
+    pub cpu_threads: usize,
     pub device: Device,
     /// Diagnostic runs only: retain compiled Core ML models and write ORT traces.
     /// Leave unset when measuring latency.
@@ -49,42 +79,47 @@ pub struct SessionOptions {
 }
 
 impl SessionOptions {
-    pub fn cpu(threads: usize) -> Self {
+    pub fn cpu(cpu_threads: usize) -> Self {
         Self {
-            threads,
+            cpu_threads,
             device: Device::Cpu,
             diagnostics: None,
         }
     }
 
     pub fn validate(&self) -> Result<()> {
-        if !(1..=256).contains(&self.threads) {
-            bail!("threads must be between 1 and 256");
+        if !(1..=256).contains(&self.cpu_threads) {
+            bail!("cpu_threads must be between 1 and 256");
         }
         self.device.validate()
     }
 
-    pub(crate) fn load(&self, path: &Path) -> Result<Graph> {
-        Graph::load(self, path)
+    /// Load any ONNX graph with CPU or best-effort CPU+ANE execution.
+    /// Original graph files and tensor contracts are preserved. Cached copies may
+    /// embed external tensor bytes so Core ML can resolve initializers.
+    pub fn load(&self, path: &Path) -> Result<Graph> {
+        self.load_with_options(path, GraphOptions::default())
     }
 
-    fn accelerates(&self, path: &Path) -> bool {
-        self.device == Device::Ane
-            && matches!(
-                path.file_stem().and_then(|p| p.to_str()),
-                Some("rec" | "rec_cjk" | "rec_rtl" | "rec_world")
-            )
+    pub fn load_with_options(&self, path: &Path, graph: GraphOptions) -> Result<Graph> {
+        Graph::load(self, path, graph)
     }
 
-    fn build_session(&self, path: &Path, dimensions: &[(String, i64)]) -> Result<Session> {
+    fn build_session(
+        &self,
+        path: &Path,
+        dimensions: &[(String, i64)],
+        graph: GraphOptions,
+        cache_identity: Option<&str>,
+    ) -> Result<Session> {
         self.validate()?;
         if !path.is_file() {
             bail!("model asset missing: {}", path.display());
         }
         let mut builder = Session::builder()?
-            .with_intra_threads(self.threads)
+            .with_intra_threads(self.cpu_threads)
             .map_err(ort::Error::<()>::from)?
-            .with_memory_pattern(false)
+            .with_memory_pattern(graph.memory_pattern)
             .map_err(ort::Error::<()>::from)?;
         for (name, size) in dimensions {
             builder = builder
@@ -96,29 +131,42 @@ impl SessionOptions {
             builder = builder
                 .with_log_level(ort::logging::LogLevel::Info)
                 .map_err(ort::Error::<()>::from)?
-                .with_profiling(directory.join(profile_stem(path, dimensions)?))
+                .with_profiling(directory.join(profile_stem(
+                    path,
+                    dimensions,
+                    graph,
+                    cache_identity,
+                )?))
                 .map_err(ort::Error::<()>::from)?;
         }
         #[cfg(all(feature = "coreml", target_os = "macos"))]
-        if self.accelerates(path) {
+        if self.device == Device::Ane {
             use ort::ep::{
                 CoreML,
                 coreml::{ComputeUnits, ModelFormat},
             };
+            let format = match graph.format {
+                CoreMlFormat::NeuralNetwork => ModelFormat::NeuralNetwork,
+                CoreMlFormat::MlProgram => ModelFormat::MLProgram,
+            };
             let mut coreml = CoreML::default()
-                // Prepared graphs use FP16 internally and retain FP32 public IO.
-                .with_model_format(ModelFormat::MLProgram)
+                .with_model_format(format)
                 .with_compute_units(ComputeUnits::CPUAndNeuralEngine);
             let cache = if let Some(directory) = &self.diagnostics {
-                directory
-                    .join("models")
-                    .join(profile_stem(path, dimensions)?)
+                directory.join("models").join(profile_stem(
+                    path,
+                    dimensions,
+                    graph,
+                    cache_identity,
+                )?)
             } else {
-                path.parent()
-                    .context("prepared graph has no parent")?
-                    .join("coreml")
-                    .join(prepare::digest(ort::info().as_bytes()))
-                    .join(prepare::digest(&serde_json::to_vec(dimensions)?))
+                cache::root()?
+                    .join(cache_identity.context("Core ML cache identity missing")?)
+                    .join(cache::digest(ort::info().as_bytes()))
+                    .join(cache::digest(&serde_json::to_vec(&(
+                        graph.format,
+                        dimensions,
+                    ))?))
             };
             std::fs::create_dir_all(&cache)?;
             let cache_lock = std::fs::OpenOptions::new()
@@ -135,39 +183,38 @@ impl SessionOptions {
             builder = builder
                 .with_optimization_level(ort::session::builder::GraphOptimizationLevel::Level1)
                 .map_err(ort::Error::<()>::from)?
-                // Every Indra adapter submits a single image/line at a time.
-                .with_dimension_override("B", 1)
-                .map_err(ort::Error::<()>::from)?
                 .with_execution_providers([provider])
                 .map_err(ort::Error::<()>::from)?;
             return builder
                 .commit_from_file(path)
                 .with_context(|| format!("load specialized ONNX graph {} on ANE", path.display()));
         }
+        #[cfg(not(all(feature = "coreml", target_os = "macos")))]
+        let _ = (graph, cache_identity);
         builder
             .commit_from_file(path)
             .with_context(|| format!("load ONNX graph {} on {:?}", path.display(), self.device))
     }
 }
 
-fn profile_stem(path: &Path, dimensions: &[(String, i64)]) -> Result<String> {
+fn profile_stem(
+    path: &Path,
+    dimensions: &[(String, i64)],
+    graph: GraphOptions,
+    cache_identity: Option<&str>,
+) -> Result<String> {
+    use std::hash::{Hash, Hasher};
     let stem = path
         .file_stem()
         .context("graph has no stem")?
         .to_str()
         .context("graph name must be UTF-8")?;
-    if dimensions.is_empty() {
-        return Ok(stem.to_owned());
-    }
-    #[cfg(all(feature = "coreml", target_os = "macos"))]
-    {
-        Ok(format!(
-            "{stem}__{}",
-            prepare::digest(&serde_json::to_vec(dimensions)?)
-        ))
-    }
-    #[cfg(not(all(feature = "coreml", target_os = "macos")))]
-    anyhow::bail!("specialized diagnostics require macOS Core ML")
+    let mut hash = std::collections::hash_map::DefaultHasher::new();
+    path.hash(&mut hash);
+    dimensions.hash(&mut hash);
+    graph.hash(&mut hash);
+    cache_identity.hash(&mut hash);
+    Ok(format!("{stem}__{:016x}", hash.finish()))
 }
 
 #[cfg(test)]

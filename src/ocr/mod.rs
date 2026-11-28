@@ -5,6 +5,8 @@ pub mod document;
 mod layout;
 mod math;
 mod orientation;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+mod prepare;
 mod recognition;
 
 use std::path::Path;
@@ -91,17 +93,31 @@ impl Engine {
                 let height = metadata["rec_height"]
                     .as_u64()
                     .context("Indra rec_height missing")? as usize;
-                math::MathReader::load_with_execution(model_dir, options, height)
+                math::MathReader::load_with_execution(
+                    model_dir,
+                    &SessionOptions {
+                        device: crate::execution::Device::Cpu,
+                        ..options.clone()
+                    },
+                    height,
+                )
             })
             .transpose()?;
-        let detector = options.load(&model_dir.join("det.onnx"))?;
+        let cpu_options = SessionOptions {
+            device: crate::execution::Device::Cpu,
+            ..options.clone()
+        };
+        let detector = cpu_session(&cpu_options, &model_dir.join("det.onnx"))?;
         let recognizers = Recognizers::load(model_dir, &metadata, options)?;
         let order = model_dir.join("order.onnx");
-        let order = order.is_file().then(|| options.load(&order)).transpose()?;
+        let order = order
+            .is_file()
+            .then(|| cpu_session(&cpu_options, &order))
+            .transpose()?;
         let orientation = model_dir.join("orient.onnx");
         let orientation = orientation
             .is_file()
-            .then(|| options.load(&orientation))
+            .then(|| cpu_session(&cpu_options, &orientation))
             .transpose()?;
         Ok(Self {
             detector,
@@ -182,6 +198,20 @@ pub fn validate_load_options(threads: usize, _math: bool) -> Result<()> {
         bail!("Indra threads must be between 1 and 256");
     }
     Ok(())
+}
+
+fn cpu_session(options: &SessionOptions, path: &Path) -> Result<Session> {
+    let options = SessionOptions {
+        device: crate::execution::Device::Cpu,
+        ..options.clone()
+    };
+    options.load_with_options(
+        path,
+        crate::execution::GraphOptions {
+            memory_pattern: false,
+            ..Default::default()
+        },
+    )
 }
 
 #[cfg(test)]
