@@ -1,0 +1,115 @@
+{
+  "quality_exact": true,
+  "cpu_only": true,
+  "placement_pass": true,
+  "round_medians_ms": {
+    "cpu": [
+      155.17925,
+      155.608625,
+      153.599292,
+      211.1555,
+      163.334,
+      154.866375
+    ],
+    "ane": [
+      108.136708,
+      108.38220899999999,
+      108.341458,
+      181.346417,
+      107.37158400000001,
+      109.095167
+    ]
+  },
+  "load_ms": {
+    "cpu": [
+      85.317083,
+      82.43104199999999,
+      81.560542,
+      84.243083,
+      87.962375,
+      82.689208
+    ],
+    "ane": [
+      101.734833,
+      102.664541,
+      102.054541,
+      103.72933300000001,
+      104.02891699999999,
+      102.15041699999999
+    ]
+  },
+  "warmup_ms": {
+    "cpu": [
+      [
+        172.948958,
+        159.26612500000002
+      ],
+      [
+        171.86275,
+        158.213042
+      ],
+      [
+        171.880167,
+        160.173541
+      ],
+      [
+        224.118917,
+        201.49658300000002
+      ],
+      [
+        238.871583,
+        204.814917
+      ],
+      [
+        170.624834,
+        159.524958
+      ]
+    ],
+    "ane": [
+      [
+        849.716792,
+        112.03883300000001
+      ],
+      [
+        826.67425,
+        111.97075
+      ],
+      [
+        825.058333,
+        110.925125
+      ],
+      [
+        826.3595,
+        120.99441599999999
+      ],
+      [
+        802.118375,
+        111.79879199999999
+      ],
+      [
+        810.424,
+        111.65633299999999
+      ]
+    ]
+  },
+  "median_ms": {
+    "cpu": 155.3939375,
+    "ane": 108.36183349999999
+  },
+  "cpu_over_ane_ratio": 1.4340283149601747,
+  "paired_round_bootstrap_ci95": [
+    1.262781038268955,
+    1.5143636980465927
+  ],
+  "timing_verdict": "improved",
+  "speed_verdict": "improved",
+  "timer": "engine-timed; grayscale pixels to complete OCR page; excludes image decode and session loading",
+  "runtime": "ORT Build Info: git-branch=rel-1.24.2, git-commit-id=058787c, build type=Release",
+  "limits": [
+    "single scanned Korean/English page; math disabled",
+    "native engine timing, not HTTP or client timing",
+    "local desktop background load and clocks are uncontrolled",
+    "cold process loading can reuse OS/Core ML compiler caches",
+    "ANE internal precision may differ from CPU FP32"
+  ]
+}

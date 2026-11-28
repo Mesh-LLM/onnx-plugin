@@ -1,0 +1,9 @@
+Usage: mesh-onnx [OPTIONS]
+
+Options:
+      --pdfium-library <PDFIUM_LIBRARY>
+          Pdfium dynamic library for PDF input. Image input needs no Pdfium [env: ONNX_PDFIUM_LIBRARY=]
+      --max-bytes <MAX_BYTES>
+          Maximum upload size in bytes; bodies over the cap fail with 413 [env: ONNX_MAX_BYTES=] [default: 104857600]
+  -h, --help
+          Print help

@@ -1,0 +1,21 @@
+   Compiling log v0.4.34
+   Compiling tracing-core v0.1.36
+   Compiling regex-automata v0.4.18
+   Compiling pdfium-render v0.9.4
+   Compiling tracing v0.1.44
+   Compiling h2 v0.4.20
+   Compiling tower v0.5.3
+   Compiling axum-core v0.5.6
+   Compiling rmcp v3.7.0
+   Compiling ort v2.0.0-rc.12
+   Compiling tower-http v0.6.11
+   Compiling regex v1.13.1
+   Compiling tokenizers v0.22.2
+   Compiling hyper v1.12.0
+   Compiling hyper-util v0.1.21
+   Compiling hyper-tls v0.6.0
+   Compiling axum v0.8.9
+   Compiling reqwest v0.12.28
+   Compiling mesh-llm-plugin v0.78.0 (https://github.com/Mesh-LLM/mesh-llm?rev=71a28b5830d81bf83effcf1e08d37377540cf829#71a28b58)
+   Compiling mesh-onnx v0.2.1 (/Users/jdumay/code/onnx-plugin)
+    Finished `release` profile [optimized] target(s) in 19.49s

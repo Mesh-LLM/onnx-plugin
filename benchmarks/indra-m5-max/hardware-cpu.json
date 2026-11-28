@@ -1,0 +1,15 @@
+{
+  "device": "cpu",
+  "pid": 39740,
+  "schemas": {
+    "ane-hw-intervals": {
+      "labels": {},
+      "duration_ms_by_label": {},
+      "prediction_intervals": 0,
+      "intervals": [],
+      "xml_sha256": "d347e81eaac7e768582cc817cd12d3b1a7d7599999d9b8a8912ea2bb8c53ecda"
+    }
+  },
+  "binary_sha256": "32e60a3efbdf6fc1b67ac613872ba094f1978f4bea001815f9ed2f43f77621b3",
+  "limits": "System-wide hardware activity; correlate with matched CPU control and partition placement. Instrumented timings are excluded from the benchmark."
+}

@@ -1,0 +1,10 @@
+{
+  "model_format": "MLProgram",
+  "compute_units": "CPUAndNeuralEngine",
+  "operation_device_counts": {
+    "MLCPUComputeDevice": 1093
+  },
+  "quality_exact": true,
+  "speed_claim": "NOT RUN: diagnostic capture, no paired latency comparison",
+  "reason_rejected": "No ANE operation placement in the FP32-typed MLProgram"
+}

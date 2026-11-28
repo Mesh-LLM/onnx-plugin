@@ -1,0 +1,1 @@
+Latency rounds completed and preserved. Reporting failed on nested MLProgram compiled-model path: ValueError: too many values to unpack (expected 4). Runner fixed to use first three path components; final proof will rerun under corrected runner. No candidate selection change.

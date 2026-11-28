@@ -1,0 +1,6 @@
+{
+  "provider_events": {
+    "CPUExecutionProvider": 15908
+  },
+  "cpu_only": true
+}

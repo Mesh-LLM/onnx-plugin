@@ -1,0 +1,20 @@
+{
+  "device": "cpu",
+  "pid": 99064,
+  "schemas": {
+    "ane-hw-intervals": {
+      "labels": {},
+      "duration_ms_by_label": {},
+      "prediction_intervals": 0,
+      "intervals": [],
+      "xml_sha256": "91dd33d7e094398ffc34d03227ac99dd95a104db7d8ff49c3961b8b62d48f00f"
+    }
+  },
+  "threads": 8,
+  "capture": "8 seconds; started after two warmups, workload released 3 seconds into recording; 60 pages",
+  "binary_sha256": "9cf41dc5824261d828efd2b0c76daac5435cd15b1c83d701137f56eab431c23a",
+  "image_sha256": "5580833d8920e9f0e74605b1045bc226944cd137a3e3426ba766782e7aa9e171",
+  "script_sha256": "1f3173ec93be85a3ec8d342341634312c29f769371ba8e9d7bd0df75d4bd64c2",
+  "limits": "System-wide hardware activity; correlate with matched CPU control and partition placement. Instrumented timings are excluded from the benchmark.",
+  "capture_timing_note": "Workload release is three seconds after recorder process launch, not a synchronized three seconds into active recording. The original capture description uses shorthand; the saved producer script documents the actual handshake."
+}

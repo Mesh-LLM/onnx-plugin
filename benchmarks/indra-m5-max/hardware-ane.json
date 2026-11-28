@@ -1,0 +1,910 @@
+{
+  "device": "ane",
+  "pid": 26786,
+  "schemas": {
+    "ane-hw-intervals": {
+      "labels": {
+        "Neural Engine Load: cached": 178
+      },
+      "duration_ms_by_label": {
+        "Neural Engine Load: cached": 3659.086997
+      },
+      "prediction_intervals": 0,
+      "intervals": [
+        {
+          "start_ns": 2343590541,
+          "duration_ns": 30708375,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2381553500,
+          "duration_ns": 14810625,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2400038041,
+          "duration_ns": 13749417,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2417194250,
+          "duration_ns": 16131416,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2451421125,
+          "duration_ns": 13657458,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2468621708,
+          "duration_ns": 13035792,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2485154416,
+          "duration_ns": 13981000,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2505211333,
+          "duration_ns": 27313750,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2539186875,
+          "duration_ns": 12958625,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2555375208,
+          "duration_ns": 13224333,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2571883291,
+          "duration_ns": 13146292,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2591125625,
+          "duration_ns": 23661583,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2622061541,
+          "duration_ns": 12417167,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2638120041,
+          "duration_ns": 13113292,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2654904000,
+          "duration_ns": 12095000,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2673805750,
+          "duration_ns": 23909208,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2716336875,
+          "duration_ns": 13408666,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2733452875,
+          "duration_ns": 13312250,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2754843625,
+          "duration_ns": 8628041,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2769185625,
+          "duration_ns": 8650541,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2780761833,
+          "duration_ns": 8144167,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2791938791,
+          "duration_ns": 8803459,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2806525250,
+          "duration_ns": 8897416,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2818637666,
+          "duration_ns": 8309584,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2830338291,
+          "duration_ns": 8704334,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2842038250,
+          "duration_ns": 8323291,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2853659500,
+          "duration_ns": 7748916,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2867447041,
+          "duration_ns": 8124334,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2878525416,
+          "duration_ns": 8308334,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2890109583,
+          "duration_ns": 7979542,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2901120708,
+          "duration_ns": 8092375,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2912282583,
+          "duration_ns": 8717125,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2926352041,
+          "duration_ns": 8486334,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2937956500,
+          "duration_ns": 7608666,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2948233791,
+          "duration_ns": 8836459,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2960115041,
+          "duration_ns": 8365542,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2971444375,
+          "duration_ns": 8016875,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2982478958,
+          "duration_ns": 9050375,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 2994325083,
+          "duration_ns": 8304500,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3006131625,
+          "duration_ns": 8228916,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3017626750,
+          "duration_ns": 8421166,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3069964916,
+          "duration_ns": 45021375,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3126631250,
+          "duration_ns": 48998958,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3201707333,
+          "duration_ns": 44348500,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3258190875,
+          "duration_ns": 45285250,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3315259250,
+          "duration_ns": 45230458,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3372291666,
+          "duration_ns": 58453459,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3442766375,
+          "duration_ns": 45869250,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3500380083,
+          "duration_ns": 45003375,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3556964125,
+          "duration_ns": 45581833,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3622449541,
+          "duration_ns": 73621834,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3708282750,
+          "duration_ns": 9316583,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3725165958,
+          "duration_ns": 9511625,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3737843875,
+          "duration_ns": 8758541,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3749695291,
+          "duration_ns": 9438792,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3762404416,
+          "duration_ns": 9275000,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3774654583,
+          "duration_ns": 8925375,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3786930166,
+          "duration_ns": 8879292,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3799074166,
+          "duration_ns": 9403042,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3811232125,
+          "duration_ns": 8851625,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3823690333,
+          "duration_ns": 9054458,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3836065208,
+          "duration_ns": 9249458,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3848339375,
+          "duration_ns": 9240375,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3860909166,
+          "duration_ns": 9057292,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3873567291,
+          "duration_ns": 9243834,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3924546166,
+          "duration_ns": 45097417,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 3980523708,
+          "duration_ns": 45260542,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4037488333,
+          "duration_ns": 45300333,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4094078708,
+          "duration_ns": 63900792,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4169848375,
+          "duration_ns": 44706250,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4226121083,
+          "duration_ns": 46351250,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4283391875,
+          "duration_ns": 44990666,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4340650250,
+          "duration_ns": 55399916,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4407790500,
+          "duration_ns": 44734375,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4485746166,
+          "duration_ns": 118668209,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4607836583,
+          "duration_ns": 9497417,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4625035500,
+          "duration_ns": 9811250,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4638574625,
+          "duration_ns": 8775208,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4650134125,
+          "duration_ns": 9636583,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4662842458,
+          "duration_ns": 9733625,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4675503250,
+          "duration_ns": 9049375,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4688332833,
+          "duration_ns": 8568500,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4699728833,
+          "duration_ns": 9704875,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4712550375,
+          "duration_ns": 8909125,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4724367000,
+          "duration_ns": 9461791,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4736889333,
+          "duration_ns": 9569083,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4749890416,
+          "duration_ns": 9027667,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4784963750,
+          "duration_ns": 45040000,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4842104000,
+          "duration_ns": 62535583,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4916501250,
+          "duration_ns": 45218916,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 4972875750,
+          "duration_ns": 45707791,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5029757666,
+          "duration_ns": 46333625,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5088122583,
+          "duration_ns": 45011000,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5153425791,
+          "duration_ns": 45154292,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5210101000,
+          "duration_ns": 45768750,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5267064333,
+          "duration_ns": 45303042,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5331300625,
+          "duration_ns": 87153958,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5422308208,
+          "duration_ns": 9825375,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5439992291,
+          "duration_ns": 9597792,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5453142500,
+          "duration_ns": 8970458,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5465164458,
+          "duration_ns": 9643792,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5478110708,
+          "duration_ns": 9862292,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5490981791,
+          "duration_ns": 9137334,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5503440541,
+          "duration_ns": 8957125,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5515371208,
+          "duration_ns": 9500500,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5527913583,
+          "duration_ns": 9516583,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5540410916,
+          "duration_ns": 8975167,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5552544500,
+          "duration_ns": 9774708,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5565725083,
+          "duration_ns": 9602750,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5601777375,
+          "duration_ns": 46879416,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5659827625,
+          "duration_ns": 44649250,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5716617958,
+          "duration_ns": 43510958,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5772655875,
+          "duration_ns": 44598833,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5841264250,
+          "duration_ns": 44648833,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5898019583,
+          "duration_ns": 43027792,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 5953085458,
+          "duration_ns": 44230000,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6009135500,
+          "duration_ns": 55398250,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6076554458,
+          "duration_ns": 44842208,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6143836916,
+          "duration_ns": 99599542,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6247494333,
+          "duration_ns": 8722125,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6263799583,
+          "duration_ns": 8361542,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6275736833,
+          "duration_ns": 8088708,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6287247000,
+          "duration_ns": 8180125,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6298479041,
+          "duration_ns": 8229709,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6309997583,
+          "duration_ns": 8066417,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6321531708,
+          "duration_ns": 7925708,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6333051208,
+          "duration_ns": 7835708,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6344070375,
+          "duration_ns": 7848166,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6355244708,
+          "duration_ns": 7858750,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6366282541,
+          "duration_ns": 7906667,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6377314625,
+          "duration_ns": 8410833,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6426018416,
+          "duration_ns": 8874209,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6467736916,
+          "duration_ns": 8266459,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6505274916,
+          "duration_ns": 7838375,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6543337125,
+          "duration_ns": 8298666,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6585325500,
+          "duration_ns": 20333833,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6609523000,
+          "duration_ns": 26922500,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6640958791,
+          "duration_ns": 19524084,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6664209500,
+          "duration_ns": 18781666,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6686770250,
+          "duration_ns": 14328958,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6705789916,
+          "duration_ns": 33244500,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6743269000,
+          "duration_ns": 14671916,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6761665916,
+          "duration_ns": 14215042,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6779635833,
+          "duration_ns": 14443833,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6798367083,
+          "duration_ns": 34098583,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6836603250,
+          "duration_ns": 13443916,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6853795125,
+          "duration_ns": 13718625,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6872116500,
+          "duration_ns": 13248708,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6889416041,
+          "duration_ns": 28283584,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6921844458,
+          "duration_ns": 12490708,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6937996791,
+          "duration_ns": 12578625,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6953920250,
+          "duration_ns": 13220125,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 6971684125,
+          "duration_ns": 29148625,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7005027750,
+          "duration_ns": 12550083,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7021089208,
+          "duration_ns": 12165167,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7037299583,
+          "duration_ns": 13508250,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7056654666,
+          "duration_ns": 37529542,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7098232000,
+          "duration_ns": 11831000,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7114944041,
+          "duration_ns": 9793042,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7128945125,
+          "duration_ns": 9781333,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7142503500,
+          "duration_ns": 10446666,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7157461291,
+          "duration_ns": 10384500,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7172363041,
+          "duration_ns": 9106917,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7185276000,
+          "duration_ns": 8839500,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7197488416,
+          "duration_ns": 9362709,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7210725125,
+          "duration_ns": 9269000,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7223459833,
+          "duration_ns": 8245500,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7235681750,
+          "duration_ns": 8672833,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7247871458,
+          "duration_ns": 9193000,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7260535416,
+          "duration_ns": 8694500,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7273125208,
+          "duration_ns": 8268667,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7284468333,
+          "duration_ns": 8426167,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7295775541,
+          "duration_ns": 8255709,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7307663791,
+          "duration_ns": 8536250,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7319983208,
+          "duration_ns": 7933125,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7331075791,
+          "duration_ns": 7899000,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7342389041,
+          "duration_ns": 7933500,
+          "label": "Neural Engine Load: cached"
+        },
+        {
+          "start_ns": 7353735416,
+          "duration_ns": 7916750,
+          "label": "Neural Engine Load: cached"
+        }
+      ],
+      "xml_sha256": "519b8845807e8facc42bac2542d472d495152435518147c26c4adf10c7466911"
+    }
+  },
+  "binary_sha256": "32e60a3efbdf6fc1b67ac613872ba094f1978f4bea001815f9ed2f43f77621b3",
+  "limits": "System-wide hardware activity; correlate with matched CPU control and partition placement. Instrumented timings are excluded from the benchmark."
+}
