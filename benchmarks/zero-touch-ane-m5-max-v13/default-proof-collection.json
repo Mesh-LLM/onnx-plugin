@@ -1,0 +1,17 @@
+{
+  "bindings_after": {
+    "failures": [],
+    "valid": true
+  },
+  "bindings_before": {
+    "failures": [],
+    "valid": true
+  },
+  "completed": true,
+  "error": null,
+  "registration_sha256": "28227e6d799727e24f0f7b98196275180021d3adfc3cf90e3823837fddec59cc",
+  "schema": "mesh-onnx.default-proof-collection.v1",
+  "stage_complete": true,
+  "utc_finished": "2026-11-29T03:17:09.847119+00:00",
+  "utc_started": "2026-11-29T03:08:14.348345+00:00"
+}

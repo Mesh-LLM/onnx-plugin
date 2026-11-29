@@ -1,0 +1,45 @@
+{
+  "instructions": [
+    "A reviewer independent of candidate implementation/tuning inspects EVERY panel before accessing private/ or the unblinding key. Record reviewer identity and UTC date.",
+    "Judge missing relative-depth structure, changed boundaries, distortions and artifacts using the source and both maps under the existing same-quality, small-differences policy.",
+    "Complete every panel row in review.json with observations and whether the maps support the same fixture task quality. Do not infer truth from the source image or rely on lower numerical error alone.",
+    "Keep missing, failed, unreadable, ambiguous or unreviewed panels/cases UNPROVEN. A structural concern must remain recorded; do not replace or select a different snapshot.",
+    "Only after recording blinded observations may a separate synthesis unblind roles and combine review with the frozen region-order screen, finite/structure checks, CPU A/A controls and binding integrity. This helper performs no acceptance synthesis."
+  ],
+  "limits": [
+    "Fixture structural agreement only; no labeled depth accuracy evaluation or broad depth accuracy claim.",
+    "Numerical errors and visual contrast boosts are diagnostic, never acceptance tolerances.",
+    "A generated panel is review preparation, not an independent review or quality qualification.",
+    "Any missing/failed/ambiguous required evidence keeps the corresponding case UNPROVEN."
+  ],
+  "panels": [
+    {
+      "changed_boundaries": null,
+      "distortions_or_artifacts": null,
+      "missing_structure": null,
+      "notes": "",
+      "panel_id": "8000d7cc8e18292e",
+      "same_quality_small_differences": null
+    },
+    {
+      "changed_boundaries": null,
+      "distortions_or_artifacts": null,
+      "missing_structure": null,
+      "notes": "",
+      "panel_id": "51fec9866c2ec618",
+      "same_quality_small_differences": null
+    },
+    {
+      "changed_boundaries": null,
+      "distortions_or_artifacts": null,
+      "missing_structure": null,
+      "notes": "",
+      "panel_id": "920dde363ad638e8",
+      "same_quality_small_differences": null
+    }
+  ],
+  "policy": "same task quality; small numerical differences allowed",
+  "reviewed_utc": null,
+  "reviewer": null,
+  "verdict": "UNPROVEN"
+}

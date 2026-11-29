@@ -1,0 +1,1458 @@
+{
+  "bindings": {
+    "failures": [],
+    "valid": true
+  },
+  "cases": [
+    {
+      "candidate_occurrences": 6,
+      "case": "scan",
+      "distinct_candidate_maps": 1,
+      "issues": [],
+      "panels": [
+        "920dde363ad638e8"
+      ],
+      "region_screen": [
+        {
+          "result": {
+            "candidate_checks": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4289047718048096,
+                  "unambiguous_region_pairs": 116,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.02114105224609375,
+                    "range_normalized_rmse": 0.0034487562213244044,
+                    "reference_range": 1.4289047718048096,
+                    "rmse": 0.0049279442214419655
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "cpu_aa": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4289047718048096,
+                  "unambiguous_region_pairs": 116,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4289047718048096,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              },
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4289047718048096,
+                  "unambiguous_region_pairs": 116,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4289047718048096,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "limits": "Fixture task decisions only; depth needs independent structural review; no general accuracy claim.",
+            "verdict": "UNPROVEN"
+          },
+          "round": 1
+        },
+        {
+          "result": {
+            "candidate_checks": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4289047718048096,
+                  "unambiguous_region_pairs": 116,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.02114105224609375,
+                    "range_normalized_rmse": 0.0034487562213244044,
+                    "reference_range": 1.4289047718048096,
+                    "rmse": 0.0049279442214419655
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "cpu_aa": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4289047718048096,
+                  "unambiguous_region_pairs": 116,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4289047718048096,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              },
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4289047718048096,
+                  "unambiguous_region_pairs": 116,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4289047718048096,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "limits": "Fixture task decisions only; depth needs independent structural review; no general accuracy claim.",
+            "verdict": "UNPROVEN"
+          },
+          "round": 2
+        },
+        {
+          "result": {
+            "candidate_checks": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4289047718048096,
+                  "unambiguous_region_pairs": 116,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.02114105224609375,
+                    "range_normalized_rmse": 0.0034487562213244044,
+                    "reference_range": 1.4289047718048096,
+                    "rmse": 0.0049279442214419655
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "cpu_aa": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4289047718048096,
+                  "unambiguous_region_pairs": 116,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4289047718048096,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              },
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4289047718048096,
+                  "unambiguous_region_pairs": 116,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4289047718048096,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "limits": "Fixture task decisions only; depth needs independent structural review; no general accuracy claim.",
+            "verdict": "UNPROVEN"
+          },
+          "round": 3
+        },
+        {
+          "result": {
+            "candidate_checks": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4289047718048096,
+                  "unambiguous_region_pairs": 116,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.02114105224609375,
+                    "range_normalized_rmse": 0.0034487562213244044,
+                    "reference_range": 1.4289047718048096,
+                    "rmse": 0.0049279442214419655
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "cpu_aa": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4289047718048096,
+                  "unambiguous_region_pairs": 116,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4289047718048096,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              },
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4289047718048096,
+                  "unambiguous_region_pairs": 116,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4289047718048096,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "limits": "Fixture task decisions only; depth needs independent structural review; no general accuracy claim.",
+            "verdict": "UNPROVEN"
+          },
+          "round": 4
+        },
+        {
+          "result": {
+            "candidate_checks": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4289047718048096,
+                  "unambiguous_region_pairs": 116,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.02114105224609375,
+                    "range_normalized_rmse": 0.0034487562213244044,
+                    "reference_range": 1.4289047718048096,
+                    "rmse": 0.0049279442214419655
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "cpu_aa": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4289047718048096,
+                  "unambiguous_region_pairs": 116,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4289047718048096,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              },
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4289047718048096,
+                  "unambiguous_region_pairs": 116,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4289047718048096,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "limits": "Fixture task decisions only; depth needs independent structural review; no general accuracy claim.",
+            "verdict": "UNPROVEN"
+          },
+          "round": 5
+        },
+        {
+          "result": {
+            "candidate_checks": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4289047718048096,
+                  "unambiguous_region_pairs": 116,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.02114105224609375,
+                    "range_normalized_rmse": 0.0034487562213244044,
+                    "reference_range": 1.4289047718048096,
+                    "rmse": 0.0049279442214419655
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "cpu_aa": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4289047718048096,
+                  "unambiguous_region_pairs": 116,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4289047718048096,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              },
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4289047718048096,
+                  "unambiguous_region_pairs": 116,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4289047718048096,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "limits": "Fixture task decisions only; depth needs independent structural review; no general accuracy claim.",
+            "verdict": "UNPROVEN"
+          },
+          "round": 6
+        }
+      ],
+      "unrenderable_distinct_maps": 0,
+      "verdict": "UNPROVEN"
+    },
+    {
+      "candidate_occurrences": 6,
+      "case": "math",
+      "distinct_candidate_maps": 1,
+      "issues": [],
+      "panels": [
+        "8000d7cc8e18292e"
+      ],
+      "region_screen": [
+        {
+          "result": {
+            "candidate_checks": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 0.8087747097015381,
+                  "unambiguous_region_pairs": 109,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 43512,
+                    "finite": true,
+                    "max_abs": 0.013084888458251953,
+                    "range_normalized_rmse": 0.006923166425573779,
+                    "reference_range": 0.8087747097015381,
+                    "rmse": 0.005599281916058868
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "cpu_aa": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 0.8087747097015381,
+                  "unambiguous_region_pairs": 109,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 43512,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 0.8087747097015381,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              },
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 0.8087747097015381,
+                  "unambiguous_region_pairs": 109,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 43512,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 0.8087747097015381,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "limits": "Fixture task decisions only; depth needs independent structural review; no general accuracy claim.",
+            "verdict": "UNPROVEN"
+          },
+          "round": 1
+        },
+        {
+          "result": {
+            "candidate_checks": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 0.8087747097015381,
+                  "unambiguous_region_pairs": 109,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 43512,
+                    "finite": true,
+                    "max_abs": 0.013084888458251953,
+                    "range_normalized_rmse": 0.006923166425573779,
+                    "reference_range": 0.8087747097015381,
+                    "rmse": 0.005599281916058868
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "cpu_aa": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 0.8087747097015381,
+                  "unambiguous_region_pairs": 109,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 43512,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 0.8087747097015381,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              },
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 0.8087747097015381,
+                  "unambiguous_region_pairs": 109,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 43512,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 0.8087747097015381,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "limits": "Fixture task decisions only; depth needs independent structural review; no general accuracy claim.",
+            "verdict": "UNPROVEN"
+          },
+          "round": 2
+        },
+        {
+          "result": {
+            "candidate_checks": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 0.8087747097015381,
+                  "unambiguous_region_pairs": 109,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 43512,
+                    "finite": true,
+                    "max_abs": 0.013084888458251953,
+                    "range_normalized_rmse": 0.006923166425573779,
+                    "reference_range": 0.8087747097015381,
+                    "rmse": 0.005599281916058868
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "cpu_aa": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 0.8087747097015381,
+                  "unambiguous_region_pairs": 109,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 43512,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 0.8087747097015381,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              },
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 0.8087747097015381,
+                  "unambiguous_region_pairs": 109,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 43512,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 0.8087747097015381,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "limits": "Fixture task decisions only; depth needs independent structural review; no general accuracy claim.",
+            "verdict": "UNPROVEN"
+          },
+          "round": 3
+        },
+        {
+          "result": {
+            "candidate_checks": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 0.8087747097015381,
+                  "unambiguous_region_pairs": 109,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 43512,
+                    "finite": true,
+                    "max_abs": 0.013084888458251953,
+                    "range_normalized_rmse": 0.006923166425573779,
+                    "reference_range": 0.8087747097015381,
+                    "rmse": 0.005599281916058868
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "cpu_aa": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 0.8087747097015381,
+                  "unambiguous_region_pairs": 109,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 43512,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 0.8087747097015381,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              },
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 0.8087747097015381,
+                  "unambiguous_region_pairs": 109,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 43512,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 0.8087747097015381,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "limits": "Fixture task decisions only; depth needs independent structural review; no general accuracy claim.",
+            "verdict": "UNPROVEN"
+          },
+          "round": 4
+        },
+        {
+          "result": {
+            "candidate_checks": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 0.8087747097015381,
+                  "unambiguous_region_pairs": 109,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 43512,
+                    "finite": true,
+                    "max_abs": 0.013084888458251953,
+                    "range_normalized_rmse": 0.006923166425573779,
+                    "reference_range": 0.8087747097015381,
+                    "rmse": 0.005599281916058868
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "cpu_aa": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 0.8087747097015381,
+                  "unambiguous_region_pairs": 109,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 43512,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 0.8087747097015381,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              },
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 0.8087747097015381,
+                  "unambiguous_region_pairs": 109,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 43512,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 0.8087747097015381,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "limits": "Fixture task decisions only; depth needs independent structural review; no general accuracy claim.",
+            "verdict": "UNPROVEN"
+          },
+          "round": 5
+        },
+        {
+          "result": {
+            "candidate_checks": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 0.8087747097015381,
+                  "unambiguous_region_pairs": 109,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 43512,
+                    "finite": true,
+                    "max_abs": 0.013084888458251953,
+                    "range_normalized_rmse": 0.006923166425573779,
+                    "reference_range": 0.8087747097015381,
+                    "rmse": 0.005599281916058868
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "cpu_aa": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 0.8087747097015381,
+                  "unambiguous_region_pairs": 109,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 43512,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 0.8087747097015381,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              },
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 0.8087747097015381,
+                  "unambiguous_region_pairs": 109,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 43512,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 0.8087747097015381,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "limits": "Fixture task decisions only; depth needs independent structural review; no general accuracy claim.",
+            "verdict": "UNPROVEN"
+          },
+          "round": 6
+        }
+      ],
+      "unrenderable_distinct_maps": 0,
+      "verdict": "UNPROVEN"
+    },
+    {
+      "candidate_occurrences": 6,
+      "case": "scan-75pct",
+      "distinct_candidate_maps": 1,
+      "issues": [],
+      "panels": [
+        "51fec9866c2ec618"
+      ],
+      "region_screen": [
+        {
+          "result": {
+            "candidate_checks": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4194250106811523,
+                  "unambiguous_region_pairs": 115,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.02014446258544922,
+                    "range_normalized_rmse": 0.003710985128792136,
+                    "reference_range": 1.4194250106811523,
+                    "rmse": 0.005267465106073375
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "cpu_aa": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4194250106811523,
+                  "unambiguous_region_pairs": 115,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4194250106811523,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              },
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4194250106811523,
+                  "unambiguous_region_pairs": 115,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4194250106811523,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "limits": "Fixture task decisions only; depth needs independent structural review; no general accuracy claim.",
+            "verdict": "UNPROVEN"
+          },
+          "round": 1
+        },
+        {
+          "result": {
+            "candidate_checks": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4194250106811523,
+                  "unambiguous_region_pairs": 115,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.02014446258544922,
+                    "range_normalized_rmse": 0.003710985128792136,
+                    "reference_range": 1.4194250106811523,
+                    "rmse": 0.005267465106073375
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "cpu_aa": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4194250106811523,
+                  "unambiguous_region_pairs": 115,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4194250106811523,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              },
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4194250106811523,
+                  "unambiguous_region_pairs": 115,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4194250106811523,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "limits": "Fixture task decisions only; depth needs independent structural review; no general accuracy claim.",
+            "verdict": "UNPROVEN"
+          },
+          "round": 2
+        },
+        {
+          "result": {
+            "candidate_checks": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4194250106811523,
+                  "unambiguous_region_pairs": 115,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.02014446258544922,
+                    "range_normalized_rmse": 0.003710985128792136,
+                    "reference_range": 1.4194250106811523,
+                    "rmse": 0.005267465106073375
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "cpu_aa": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4194250106811523,
+                  "unambiguous_region_pairs": 115,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4194250106811523,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              },
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4194250106811523,
+                  "unambiguous_region_pairs": 115,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4194250106811523,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "limits": "Fixture task decisions only; depth needs independent structural review; no general accuracy claim.",
+            "verdict": "UNPROVEN"
+          },
+          "round": 3
+        },
+        {
+          "result": {
+            "candidate_checks": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4194250106811523,
+                  "unambiguous_region_pairs": 115,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.02014446258544922,
+                    "range_normalized_rmse": 0.003710985128792136,
+                    "reference_range": 1.4194250106811523,
+                    "rmse": 0.005267465106073375
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "cpu_aa": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4194250106811523,
+                  "unambiguous_region_pairs": 115,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4194250106811523,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              },
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4194250106811523,
+                  "unambiguous_region_pairs": 115,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4194250106811523,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "limits": "Fixture task decisions only; depth needs independent structural review; no general accuracy claim.",
+            "verdict": "UNPROVEN"
+          },
+          "round": 4
+        },
+        {
+          "result": {
+            "candidate_checks": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4194250106811523,
+                  "unambiguous_region_pairs": 115,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.02014446258544922,
+                    "range_normalized_rmse": 0.003710985128792136,
+                    "reference_range": 1.4194250106811523,
+                    "rmse": 0.005267465106073375
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "cpu_aa": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4194250106811523,
+                  "unambiguous_region_pairs": 115,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4194250106811523,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              },
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4194250106811523,
+                  "unambiguous_region_pairs": 115,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4194250106811523,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "limits": "Fixture task decisions only; depth needs independent structural review; no general accuracy claim.",
+            "verdict": "UNPROVEN"
+          },
+          "round": 5
+        },
+        {
+          "result": {
+            "candidate_checks": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4194250106811523,
+                  "unambiguous_region_pairs": 115,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.02014446258544922,
+                    "range_normalized_rmse": 0.003710985128792136,
+                    "reference_range": 1.4194250106811523,
+                    "rmse": 0.005267465106073375
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "cpu_aa": [
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4194250106811523,
+                  "unambiguous_region_pairs": 115,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4194250106811523,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              },
+              {
+                "checks": {
+                  "map_structure": true,
+                  "region_order": true
+                },
+                "diagnostics": {
+                  "aa_max_region_mean_error": 0.0,
+                  "changed_region_pairs": [],
+                  "reference_range": 1.4194250106811523,
+                  "unambiguous_region_pairs": 115,
+                  "value_errors": {
+                    "compatible": true,
+                    "count": 377104,
+                    "finite": true,
+                    "max_abs": 0.0,
+                    "range_normalized_rmse": 0.0,
+                    "reference_range": 1.4194250106811523,
+                    "rmse": 0.0
+                  }
+                },
+                "task_decisions_pass": true
+              }
+            ],
+            "limits": "Fixture task decisions only; depth needs independent structural review; no general accuracy claim.",
+            "verdict": "UNPROVEN"
+          },
+          "round": 6
+        }
+      ],
+      "unrenderable_distinct_maps": 0,
+      "verdict": "UNPROVEN"
+    }
+  ],
+  "comparison_stage_events": [
+    {
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/registered-v13b/stage-events/20261129T023746.898813Z-compare.json",
+      "sha256": "327e17d664c2446d59ff5c68cf1a2e694c3a760bda8a255d74b25eb4a71b2557"
+    }
+  ],
+  "helper_sha256": "563f42ab848560b6923ef43a59aee81d3c1ac3ec308ced9b1fd74f6411a4c21f",
+  "limits": [
+    "Fixture structural agreement only; no labeled depth accuracy evaluation or broad depth accuracy claim.",
+    "Numerical errors and visual contrast boosts are diagnostic, never acceptance tolerances.",
+    "A generated panel is review preparation, not an independent review or quality qualification.",
+    "Any missing/failed/ambiguous required evidence keeps the corresponding case UNPROVEN."
+  ],
+  "method_sha256": "8ef957a3020260005784914e1f05a666ce6ad17ae632899f2e18371712490b2e",
+  "plan_sha256": "7e295da1e6276cd8bb8a2809bd54c771d3683be43bc8ed2c89832789889179df",
+  "problems": [],
+  "schema": "mesh-onnx.depth-review-packet.v1",
+  "status": "independent review pending",
+  "tooling": {
+    "executable": "/tmp/skippy-vulkan-ci-venv/bin/python",
+    "numpy": "2.2.6",
+    "pillow": "13.0.0",
+    "python": "3.12.15"
+  },
+  "verdict": "UNPROVEN"
+}

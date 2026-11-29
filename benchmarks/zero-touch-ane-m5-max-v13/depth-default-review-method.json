@@ -1,0 +1,242 @@
+{
+  "bindings": "Verify original frozen/live sources, aggregate source hash, binaries, assets, all inputs and selected CPU settings against base plan; default-proof registration binds that exact plan/source/thread selection and six balanced default4 rounds. Verify registration/summary integrity and checkpoint hashes, summary record manifest, native/log hashes, exact CPU/default4 commands and metadata. Save both method/helper and exact default-proof registration/summary hashes with private map identities. Independently require exact registration source_files, binaries, inputs, assets and CPU worker fingerprints against the base plan/selection; verify the collector fingerprint and exact registered A/A reference record/native hashes before loading controls.",
+  "execution_gate": "Require integrity-bound completed default-proof summary with stage_complete true, error null, valid full before/after bindings, matching prospectively expected default-proof registration, base plan/source/thread selection, exclusive nonblocking runner lock and independent checkpoint verification. Missing/failed/unbound records remain explicit UNPROVEN issues; no execution during ongoing timing.",
+  "helper_sha256": "e584ba281110c1b79e25102e619ded536904540c8c1e689d2a2878c746a6e37d",
+  "limits": [
+    "Fixture structural agreement only; no labeled depth accuracy evaluation or broad depth accuracy claim.",
+    "Numerical errors and visual contrast boosts are diagnostic, never acceptance tolerances.",
+    "A generated panel is review preparation, not an independent review or quality qualification.",
+    "Any missing/failed/ambiguous required evidence keeps the corresponding case UNPROVEN."
+  ],
+  "panels": {
+    "difference_scale": "Absolute difference, symmetric under A/B swap; fixed 10x linear display contrast relative to common map display span, clipped; explicit label on every panel. Display boost is never a numerical acceptance tolerance.",
+    "geometry": "Native map pixels retained at 1:1 in PNG; source resized only for display. No inference inputs are changed.",
+    "invalid_maps": "Dimension/unit mismatches, incomplete/nonfinite maps, missing histories and failed cases are retained as UNPROVEN; no success by omission.",
+    "map_scale": "Common linear grayscale per case across CPU reference and every dimension/unit-compatible candidate map; no per-map normalization or rank/histogram/color remapping. Black=low; white=high.",
+    "randomization": "SystemRandom independently chooses CPU as A or B per panel, shuffles candidate panel order, and uses random panel identifiers. Private unblinding key and exact identities are separate from public panels. Share only public/.",
+    "views": [
+      "source image (display only)",
+      "map A",
+      "map B",
+      "symmetric absolute difference |A-B|"
+    ]
+  },
+  "parent_helper_sha256": "563f42ab848560b6923ef43a59aee81d3c1ac3ec308ced9b1fd74f6411a4c21f",
+  "parent_method_sha256": "8ef957a3020260005784914e1f05a666ce6ad17ae632899f2e18371712490b2e",
+  "plan_sha256": "7e295da1e6276cd8bb8a2809bd54c771d3683be43bc8ed2c89832789889179df",
+  "policy": "same task quality; small numerical differences allowed",
+  "protocol_sha256": "a7fe80e5eabd42c7b37cecfb905bb8f143030a4cfba72e145ff22c28ec720cda",
+  "registered_run": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/registered-v13b",
+  "registered_utc": "2026-11-29T02:54:38.517587+00:00",
+  "registration_expected": {
+    "cases": {
+      "clip": [
+        {
+          "case": "scan",
+          "image": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/images/scan.png"
+        },
+        {
+          "case": "math",
+          "image": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/images/math.png"
+        },
+        {
+          "case": "scan-75pct",
+          "image": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/images/scan-75pct.png"
+        }
+      ],
+      "depth": [
+        {
+          "case": "scan",
+          "image": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/images/scan.png"
+        },
+        {
+          "case": "math",
+          "image": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/images/math.png"
+        },
+        {
+          "case": "scan-75pct",
+          "image": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/images/scan-75pct.png"
+        }
+      ],
+      "indra": [
+        {
+          "case": "scan",
+          "image": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/images/scan.png"
+        },
+        {
+          "case": "math",
+          "image": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/images/math.png"
+        },
+        {
+          "case": "scan-75pct",
+          "image": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/images/scan-75pct.png"
+        },
+        {
+          "case": "scan-125pct",
+          "image": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/images/scan-125pct.png"
+        },
+        {
+          "case": "scan-90deg",
+          "image": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/images/scan-90deg.png"
+        },
+        {
+          "case": "scan-180deg",
+          "image": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/images/scan-180deg.png"
+        }
+      ],
+      "minilm": [
+        {
+          "batch": 1,
+          "case": "b1-s32",
+          "sequence_length": 32,
+          "tensor_bundle": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/tensors/minilm-b1-s32.json"
+        },
+        {
+          "batch": 1,
+          "case": "b1-s128",
+          "sequence_length": 128,
+          "tensor_bundle": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/tensors/minilm-b1-s128.json"
+        },
+        {
+          "batch": 4,
+          "case": "b4-s32",
+          "sequence_length": 32,
+          "tensor_bundle": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/tensors/minilm-b4-s32.json"
+        },
+        {
+          "batch": 4,
+          "case": "b4-s128",
+          "sequence_length": 128,
+          "tensor_bundle": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/tensors/minilm-b4-s128.json"
+        }
+      ],
+      "mobilenet": [
+        {
+          "case": "scan",
+          "image": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/images/scan.png",
+          "tensor_bundle": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/tensors/mobilenet-scan.json"
+        },
+        {
+          "case": "math",
+          "image": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/images/math.png",
+          "tensor_bundle": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/tensors/mobilenet-math.json"
+        },
+        {
+          "case": "scan-75pct",
+          "image": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/images/scan-75pct.png",
+          "tensor_bundle": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/inputs/tensors/mobilenet-scan-75pct.json"
+        }
+      ],
+      "whisper": [
+        {
+          "audio": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/input-manifest/speech-original.wav",
+          "audio_seconds": 6.2930625,
+          "case": "speech-original"
+        },
+        {
+          "audio": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/input-manifest/speech-3sec.wav",
+          "audio_seconds": 3.0,
+          "case": "speech-3sec"
+        },
+        {
+          "audio": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/input-manifest/speech-double.wav",
+          "audio_seconds": 13.086125,
+          "case": "speech-double"
+        }
+      ]
+    },
+    "default_cpu_threads": 4,
+    "iterations": 5,
+    "models": [
+      "indra",
+      "clip",
+      "whisper",
+      "depth",
+      "mobilenet",
+      "minilm"
+    ],
+    "plan_sha256": "7e295da1e6276cd8bb8a2809bd54c771d3683be43bc8ed2c89832789889179df",
+    "quality_reference_stage": "aa",
+    "round_order": [
+      [
+        "cpu",
+        "ane"
+      ],
+      [
+        "ane",
+        "cpu"
+      ],
+      [
+        "cpu",
+        "ane"
+      ],
+      [
+        "ane",
+        "cpu"
+      ],
+      [
+        "cpu",
+        "ane"
+      ],
+      [
+        "ane",
+        "cpu"
+      ]
+    ],
+    "rounds": 6,
+    "schema": "mesh-onnx.default-proof-plan.v1",
+    "source_sha256": "28f902380aaf8e18be5f616b13f90c319933a350242d6932f61f997d78d21e15",
+    "thread_selection_sha256": "256e86da61442a4812e9980f0310cf1c416cd81fecf9243931047214d9ce0bd1",
+    "warmups": 2
+  },
+  "registration_timing": "Prospectively registered before default-proof records or summary exist; no native map payloads inspected for preparation.",
+  "review_instructions": [
+    "A reviewer independent of candidate implementation/tuning inspects EVERY panel before accessing private/ or the unblinding key. Record reviewer identity and UTC date.",
+    "Judge missing relative-depth structure, changed boundaries, distortions and artifacts using the source and both maps under the existing same-quality, small-differences policy.",
+    "Complete every panel row in review.json with observations and whether the maps support the same fixture task quality. Do not infer truth from the source image or rely on lower numerical error alone.",
+    "Keep missing, failed, unreadable, ambiguous or unreviewed panels/cases UNPROVEN. A structural concern must remain recorded; do not replace or select a different snapshot.",
+    "Only after recording blinded observations may a separate synthesis unblind roles and combine review with the frozen region-order screen, finite/structure checks, CPU A/A controls and binding integrity. This helper performs no acceptance synthesis."
+  ],
+  "schema": "mesh-onnx.depth-review-method.v2",
+  "scope": {
+    "candidate_rounds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "candidate_selection": "Every initial content and every retained changed_outputs snapshot from default-proof/depth/<case>/r1-ane through r6-ane, native default4 without --cpu-threads; retain every occurrence. Never choose favorable or minimum-error maps.",
+    "candidate_settings": {
+      "cpu_threads": 4,
+      "device": "ane",
+      "iterations": 5,
+      "rounds": 6,
+      "thread_mode": "native_default",
+      "warmups": 2
+    },
+    "cases": [
+      "scan",
+      "math",
+      "scan-75pct"
+    ],
+    "cpu_comparison": "default-proof/depth/<case>/rN-cpu uses selected tuned CPU threads; exact selected base aa/depth/<case>/cpu-1 initial content remains the structural-review reference.",
+    "deduplication": "Only identical little-endian float32 bytes AND identical width, height, units; SHA-256 is an audit identity, direct bytes and metadata determine deduplication.",
+    "reference": "aa/depth/<case>/cpu-1/native.json.gz initial content; exact CPU A/A reference used by the frozen quality helper at selected CPU threads"
+  },
+  "source_sha256": "28f902380aaf8e18be5f616b13f90c319933a350242d6932f61f997d78d21e15",
+  "summary_record_manifest": "Exact dict keyed default-proof/<task>/<case>/rN-{cpu,ane}; verify record_sha256, record_integrity_sha256 and native_sha256 for every required cell. Missing/extra/failed cells remain UNPROVEN issues; completion must not be confused with quality success.",
+  "thread_selection_sha256": "256e86da61442a4812e9980f0310cf1c416cd81fecf9243931047214d9ce0bd1",
+  "tooling": {
+    "interpreter": "/tmp/skippy-vulkan-ci-venv/bin/python",
+    "reproduction": "Use an isolated environment with these exact package and Python versions; helper records executable and rejects version drift. No model runtime dependency changes.",
+    "versions": {
+      "numpy": "2.2.6",
+      "pillow": "13.0.0",
+      "python": "3.12.15"
+    }
+  },
+  "track": "default-proof",
+  "verdict_rule": "This helper always emits UNPROVEN with independent review pending; it never emits a PASS verdict from numerical error, rank correlation, region screen or generated panels."
+}

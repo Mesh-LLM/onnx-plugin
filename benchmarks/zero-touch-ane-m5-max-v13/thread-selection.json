@@ -1,0 +1,942 @@
+{
+  "models": {
+    "clip": {
+      "ane": {
+        "cpu_threads": 8,
+        "reason": "lowest geometric mean over all fixed cases",
+        "screens": [
+          {
+            "case_medians_ms": [
+              51.641541,
+              31.465083999999997,
+              41.108416
+            ],
+            "complete": true,
+            "cpu_threads": 1,
+            "geomean_ms": 40.57447824326521,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              44.198125,
+              27.697459000000002,
+              36.69225
+            ],
+            "complete": true,
+            "cpu_threads": 2,
+            "geomean_ms": 35.54725251604216,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              46.682542,
+              28.526583000000002,
+              36.697292
+            ],
+            "complete": true,
+            "cpu_threads": 4,
+            "geomean_ms": 36.56055299011925,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              41.362083,
+              26.761875,
+              35.783375
+            ],
+            "complete": true,
+            "cpu_threads": 8,
+            "geomean_ms": 34.08788686381903,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              42.750249999999994,
+              28.027875,
+              34.862417
+            ],
+            "complete": true,
+            "cpu_threads": 12,
+            "geomean_ms": 34.69728084453805,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              46.645208000000004,
+              27.805708,
+              34.822333
+            ],
+            "complete": true,
+            "cpu_threads": 18,
+            "geomean_ms": 35.612266825834475,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          }
+        ],
+        "selection_valid": true
+      },
+      "cpu": {
+        "cpu_threads": 4,
+        "reason": "lowest geometric mean over all fixed cases",
+        "screens": [
+          {
+            "case_medians_ms": [
+              100.216042,
+              81.157916,
+              92.105542
+            ],
+            "complete": true,
+            "cpu_threads": 1,
+            "geomean_ms": 90.82065544293226,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              91.9705,
+              65.299166,
+              83.862875
+            ],
+            "complete": true,
+            "cpu_threads": 2,
+            "geomean_ms": 79.56254066613154,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              88.882083,
+              69.86770800000001,
+              81.05758300000001
+            ],
+            "complete": true,
+            "cpu_threads": 4,
+            "geomean_ms": 79.54779088430354,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              92.056708,
+              83.98162500000001,
+              137.407375
+            ],
+            "complete": true,
+            "cpu_threads": 8,
+            "geomean_ms": 102.03517625137263,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              460.21416700000003,
+              258.92316700000003,
+              296.726583
+            ],
+            "complete": true,
+            "cpu_threads": 12,
+            "geomean_ms": 328.2180416077744,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              157.23041700000002,
+              248.36979100000002,
+              113.932167
+            ],
+            "complete": true,
+            "cpu_threads": 18,
+            "geomean_ms": 164.47272905674123,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          }
+        ],
+        "selection_valid": true
+      }
+    },
+    "depth": {
+      "ane": {
+        "cpu_threads": 8,
+        "reason": "lowest geometric mean over all fixed cases",
+        "screens": [
+          {
+            "case_medians_ms": [
+              1448.77625,
+              49.883417,
+              1557.5088329999999
+            ],
+            "complete": true,
+            "cpu_threads": 1,
+            "geomean_ms": 482.8319609175492,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              992.122583,
+              44.538667,
+              926.338375
+            ],
+            "complete": true,
+            "cpu_threads": 2,
+            "geomean_ms": 344.63342964012503,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              571.1845410000001,
+              35.339583,
+              488.8945
+            ],
+            "complete": true,
+            "cpu_threads": 4,
+            "geomean_ms": 214.4952466195401,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              437.899,
+              39.946000000000005,
+              437.62320900000003
+            ],
+            "complete": true,
+            "cpu_threads": 8,
+            "geomean_ms": 197.08301573568264,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              471.481625,
+              37.67525,
+              482.947041
+            ],
+            "complete": true,
+            "cpu_threads": 12,
+            "geomean_ms": 204.71051051035386,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              435.95412500000003,
+              42.986458999999996,
+              457.90950000000004
+            ],
+            "complete": true,
+            "cpu_threads": 18,
+            "geomean_ms": 204.73120325558185,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          }
+        ],
+        "selection_valid": true
+      },
+      "cpu": {
+        "cpu_threads": 12,
+        "reason": "lowest geometric mean over all fixed cases",
+        "screens": [
+          {
+            "case_medians_ms": [
+              1679.809583,
+              64.76075,
+              1607.979167
+            ],
+            "complete": true,
+            "cpu_threads": 1,
+            "geomean_ms": 559.2647504477422,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              1204.3145,
+              55.950333,
+              1360.230625
+            ],
+            "complete": true,
+            "cpu_threads": 2,
+            "geomean_ms": 450.87038828688287,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              906.5594169999999,
+              47.452667,
+              1427.475667
+            ],
+            "complete": true,
+            "cpu_threads": 4,
+            "geomean_ms": 394.52561416531285,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              1449.719833,
+              45.887,
+              1410.180458
+            ],
+            "complete": true,
+            "cpu_threads": 8,
+            "geomean_ms": 454.3767971159826,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              746.643167,
+              44.252166,
+              697.814625
+            ],
+            "complete": true,
+            "cpu_threads": 12,
+            "geomean_ms": 284.61813269212837,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              739.3945,
+              45.096834,
+              698.845625
+            ],
+            "complete": true,
+            "cpu_threads": 18,
+            "geomean_ms": 285.62825939785535,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          }
+        ],
+        "selection_valid": true
+      }
+    },
+    "indra": {
+      "ane": {
+        "cpu_threads": 8,
+        "reason": "lowest geometric mean over all fixed cases",
+        "screens": [
+          {
+            "case_medians_ms": [
+              313.080709,
+              7.719167,
+              254.67983300000003,
+              297.418334,
+              284.426,
+              290.358792
+            ],
+            "complete": true,
+            "cpu_threads": 1,
+            "geomean_ms": 157.24694576843527,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              247.073125,
+              8.755125000000001,
+              223.658167,
+              262.714375,
+              275.2135,
+              262.82683299999997
+            ],
+            "complete": true,
+            "cpu_threads": 2,
+            "geomean_ms": 144.7380271892876,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              245.30712499999998,
+              8.630666,
+              220.993583,
+              247.962,
+              247.235333,
+              231.33304199999998
+            ],
+            "complete": true,
+            "cpu_threads": 4,
+            "geomean_ms": 137.08120456943172,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              220.50870799999998,
+              7.852875,
+              197.766084,
+              240.93816700000002,
+              222.712916,
+              224.762875
+            ],
+            "complete": true,
+            "cpu_threads": 8,
+            "geomean_ms": 126.66704469495188,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              225.972875,
+              7.903917,
+              203.512834,
+              269.809833,
+              259.07637500000004,
+              287.15108299999997
+            ],
+            "complete": true,
+            "cpu_threads": 12,
+            "geomean_ms": 139.26685063122972,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              398.660459,
+              12.039166,
+              364.197584,
+              325.03004200000004,
+              266.14712499999996,
+              263.245667
+            ],
+            "complete": true,
+            "cpu_threads": 18,
+            "geomean_ms": 184.78094763831805,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          }
+        ],
+        "selection_valid": true
+      },
+      "cpu": {
+        "cpu_threads": 8,
+        "reason": "lowest geometric mean over all fixed cases",
+        "screens": [
+          {
+            "case_medians_ms": [
+              496.319666,
+              31.07725,
+              484.41075,
+              618.7200419999999,
+              554.480708,
+              573.1284169999999
+            ],
+            "complete": true,
+            "cpu_threads": 1,
+            "geomean_ms": 337.1644165780343,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              480.278458,
+              23.909416999999998,
+              444.744292,
+              650.313916,
+              767.813042,
+              621.92775
+            ],
+            "complete": true,
+            "cpu_threads": 2,
+            "geomean_ms": 341.49301434033737,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              389.23370800000004,
+              22.870125,
+              530.109709,
+              392.257625,
+              473.919666,
+              727.701375
+            ],
+            "complete": true,
+            "cpu_threads": 4,
+            "geomean_ms": 293.43529028943357,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              437.718416,
+              22.443875,
+              364.347666,
+              397.124708,
+              376.929167,
+              373.723042
+            ],
+            "complete": true,
+            "cpu_threads": 8,
+            "geomean_ms": 241.87493374821634,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              392.884666,
+              23.014166,
+              390.10087500000003,
+              414.180875,
+              394.36320800000004,
+              407.088208
+            ],
+            "complete": true,
+            "cpu_threads": 12,
+            "geomean_ms": 248.3335326146245,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              450.11229099999997,
+              25.414666999999998,
+              387.97875,
+              440.753375,
+              426.596584,
+              428.56300000000005
+            ],
+            "complete": true,
+            "cpu_threads": 18,
+            "geomean_ms": 266.4240881990934,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          }
+        ],
+        "selection_valid": true
+      }
+    },
+    "minilm": {
+      "ane": {
+        "cpu_threads": 12,
+        "reason": "lowest geometric mean over all fixed cases",
+        "screens": [
+          {
+            "case_medians_ms": [
+              0.847291,
+              4.057583,
+              4.170333,
+              7.8532910000000005
+            ],
+            "complete": true,
+            "cpu_threads": 1,
+            "geomean_ms": 3.2574713720852584,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              0.806291,
+              4.963457999999999,
+              4.072875,
+              7.734667
+            ],
+            "complete": true,
+            "cpu_threads": 2,
+            "geomean_ms": 3.3508479108489286,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              0.7825,
+              4.0517080000000005,
+              3.713542,
+              7.618792
+            ],
+            "complete": true,
+            "cpu_threads": 4,
+            "geomean_ms": 3.0775083191346644,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              0.791,
+              4.1454580000000005,
+              3.852333,
+              8.083167000000001
+            ],
+            "complete": true,
+            "cpu_threads": 8,
+            "geomean_ms": 3.1788028509768385,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              0.7549170000000001,
+              4.2625,
+              3.473167,
+              7.5735
+            ],
+            "complete": true,
+            "cpu_threads": 12,
+            "geomean_ms": 3.033168054126441,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              1.021292,
+              4.426833,
+              6.150042,
+              10.367583
+            ],
+            "complete": true,
+            "cpu_threads": 18,
+            "geomean_ms": 4.120497621920788,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          }
+        ],
+        "selection_valid": true
+      },
+      "cpu": {
+        "cpu_threads": 4,
+        "reason": "lowest geometric mean over all fixed cases",
+        "screens": [
+          {
+            "case_medians_ms": [
+              2.216,
+              7.682291,
+              7.260917,
+              32.128833
+            ],
+            "complete": true,
+            "cpu_threads": 1,
+            "geomean_ms": 7.938468637793552,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              1.909042,
+              6.1739999999999995,
+              6.051917,
+              22.596
+            ],
+            "complete": true,
+            "cpu_threads": 2,
+            "geomean_ms": 6.336167643909391,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              2.19975,
+              5.473416,
+              5.626792,
+              17.477875
+            ],
+            "complete": true,
+            "cpu_threads": 4,
+            "geomean_ms": 5.866044031185081,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              2.4697500000000003,
+              5.730542,
+              5.583083,
+              16.821541999999997
+            ],
+            "complete": true,
+            "cpu_threads": 8,
+            "geomean_ms": 6.038056125931618,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              3.6112919999999997,
+              6.53075,
+              6.233,
+              17.088458
+            ],
+            "complete": true,
+            "cpu_threads": 12,
+            "geomean_ms": 7.0795624449546795,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              4.219708,
+              7.294625,
+              7.368125,
+              18.169708
+            ],
+            "complete": true,
+            "cpu_threads": 18,
+            "geomean_ms": 8.012122407481298,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          }
+        ],
+        "selection_valid": true
+      }
+    },
+    "mobilenet": {
+      "ane": {
+        "cpu_threads": 12,
+        "reason": "lowest geometric mean over all fixed cases",
+        "screens": [
+          {
+            "case_medians_ms": [
+              13.935583,
+              1.827042,
+              8.55975
+            ],
+            "complete": true,
+            "cpu_threads": 1,
+            "geomean_ms": 6.017899324302068,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              12.510083,
+              1.729459,
+              7.804792
+            ],
+            "complete": true,
+            "cpu_threads": 2,
+            "geomean_ms": 5.527268964117135,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              12.523625000000001,
+              1.58925,
+              8.533666
+            ],
+            "complete": true,
+            "cpu_threads": 4,
+            "geomean_ms": 5.537996011766617,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              13.969375,
+              1.550542,
+              8.169334000000001
+            ],
+            "complete": true,
+            "cpu_threads": 8,
+            "geomean_ms": 5.614129001381466,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              12.516708,
+              1.614834,
+              7.776917
+            ],
+            "complete": true,
+            "cpu_threads": 12,
+            "geomean_ms": 5.396868338309525,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              12.498459,
+              1.965208,
+              7.626333
+            ],
+            "complete": true,
+            "cpu_threads": 18,
+            "geomean_ms": 5.721724190698622,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          }
+        ],
+        "selection_valid": true
+      },
+      "cpu": {
+        "cpu_threads": 12,
+        "reason": "lowest geometric mean over all fixed cases",
+        "screens": [
+          {
+            "case_medians_ms": [
+              23.495124999999998,
+              9.37525,
+              17.703875
+            ],
+            "complete": true,
+            "cpu_threads": 1,
+            "geomean_ms": 15.740178409681734,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              20.680334000000002,
+              7.42625,
+              14.820083
+            ],
+            "complete": true,
+            "cpu_threads": 2,
+            "geomean_ms": 13.154042780484467,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              19.145208,
+              5.24925,
+              11.942667
+            ],
+            "complete": true,
+            "cpu_threads": 4,
+            "geomean_ms": 10.627217187159273,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              17.269,
+              5.323166,
+              11.946417
+            ],
+            "complete": true,
+            "cpu_threads": 8,
+            "geomean_ms": 10.317115434658605,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              17.354083,
+              5.1674169999999995,
+              11.953042
+            ],
+            "complete": true,
+            "cpu_threads": 12,
+            "geomean_ms": 10.234136577534969,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              18.477125,
+              5.6812499999999995,
+              12.443166
+            ],
+            "complete": true,
+            "cpu_threads": 18,
+            "geomean_ms": 10.931247582902941,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          }
+        ],
+        "selection_valid": true
+      }
+    },
+    "whisper": {
+      "ane": {
+        "cpu_threads": 12,
+        "reason": "lowest geometric mean over all fixed cases",
+        "screens": [
+          {
+            "case_medians_ms": [
+              293.073917,
+              266.221875,
+              315.990875
+            ],
+            "complete": true,
+            "cpu_threads": 1,
+            "geomean_ms": 291.0483552545988,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              352.687667,
+              266.17075,
+              310.280958
+            ],
+            "complete": true,
+            "cpu_threads": 2,
+            "geomean_ms": 307.68187141808664,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              262.972,
+              235.299917,
+              305.349875
+            ],
+            "complete": true,
+            "cpu_threads": 4,
+            "geomean_ms": 266.3440565404254,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              262.585083,
+              236.891084,
+              324.53829099999996
+            ],
+            "complete": true,
+            "cpu_threads": 8,
+            "geomean_ms": 272.2878338801294,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              257.38175,
+              236.219708,
+              309.67762500000003
+            ],
+            "complete": true,
+            "cpu_threads": 12,
+            "geomean_ms": 266.0324220613115,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              261.485417,
+              236.883458,
+              311.11775
+            ],
+            "complete": true,
+            "cpu_threads": 18,
+            "geomean_ms": 268.1034066052,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          }
+        ],
+        "selection_valid": true
+      },
+      "cpu": {
+        "cpu_threads": 8,
+        "reason": "lowest geometric mean over all fixed cases",
+        "screens": [
+          {
+            "case_medians_ms": [
+              353.24429200000003,
+              362.543375,
+              432.683625
+            ],
+            "complete": true,
+            "cpu_threads": 1,
+            "geomean_ms": 381.24298559743676,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              352.511042,
+              364.633416,
+              445.66
+            ],
+            "complete": true,
+            "cpu_threads": 2,
+            "geomean_ms": 385.4880761814254,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              346.274542,
+              320.188291,
+              416.969709
+            ],
+            "complete": true,
+            "cpu_threads": 4,
+            "geomean_ms": 358.9027935626021,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              327.659625,
+              311.9645,
+              399.68058299999996
+            ],
+            "complete": true,
+            "cpu_threads": 8,
+            "geomean_ms": 344.41367388583683,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              322.298625,
+              331.744125,
+              386.377584
+            ],
+            "complete": true,
+            "cpu_threads": 12,
+            "geomean_ms": 345.6934932944941,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          },
+          {
+            "case_medians_ms": [
+              330.332875,
+              393.83270799999997,
+              441.843042
+            ],
+            "complete": true,
+            "cpu_threads": 18,
+            "geomean_ms": 385.93177156760225,
+            "quality": "UNPROVEN until task checks; failed quality does not exclude timings or thread selection"
+          }
+        ],
+        "selection_valid": true
+      }
+    }
+  },
+  "plan_sha256": "7e295da1e6276cd8bb8a2809bd54c771d3683be43bc8ed2c89832789889179df",
+  "quality_filters_selection": false
+}

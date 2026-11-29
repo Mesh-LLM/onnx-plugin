@@ -1,0 +1,67 @@
+{
+  "bindings": "Verify frozen and live source inventories, source aggregate, binaries, assets, all registered inputs, selected thread registration, checkpoint hashes, native/log artifact hashes, exact commands and native request metadata. Save method/helper source hashes, comparison event hashes, native artifact hashes and exact map-bit identities. Helper never invokes models or profilers.",
+  "execution_gate": "Require successful completed compare stage events (no error and valid before/after), exclusive nonblocking runner lock, plan/source/binary/input/asset and selection/registration bindings. Require complete planned checkpoint inventory across the whole suite; missing/failed/unbound records remain explicit UNPROVEN issues. Never execute during tuning or an ongoing comparison.",
+  "helper_sha256": "563f42ab848560b6923ef43a59aee81d3c1ac3ec308ced9b1fd74f6411a4c21f",
+  "limits": [
+    "Fixture structural agreement only; no labeled depth accuracy evaluation or broad depth accuracy claim.",
+    "Numerical errors and visual contrast boosts are diagnostic, never acceptance tolerances.",
+    "A generated panel is review preparation, not an independent review or quality qualification.",
+    "Any missing/failed/ambiguous required evidence keeps the corresponding case UNPROVEN."
+  ],
+  "panels": {
+    "difference_scale": "Absolute difference, symmetric under A/B swap; fixed 10x linear display contrast relative to common map display span, clipped; explicit label on every panel. Display boost is never a numerical acceptance tolerance.",
+    "geometry": "Native map pixels retained at 1:1 in PNG; source resized only for display. No inference inputs are changed.",
+    "invalid_maps": "Dimension/unit mismatches, incomplete/nonfinite maps, missing histories and failed cases are retained as UNPROVEN; no success by omission.",
+    "map_scale": "Common linear grayscale per case across CPU reference and every dimension/unit-compatible candidate map; no per-map normalization or rank/histogram/color remapping. Black=low; white=high.",
+    "randomization": "SystemRandom independently chooses CPU as A or B per panel, shuffles candidate panel order, and uses random panel identifiers. Private unblinding key and exact identities are separate from public panels. Share only public/.",
+    "views": [
+      "source image (display only)",
+      "map A",
+      "map B",
+      "symmetric absolute difference |A-B|"
+    ]
+  },
+  "plan_sha256": "7e295da1e6276cd8bb8a2809bd54c771d3683be43bc8ed2c89832789889179df",
+  "policy": "same task quality; small numerical differences allowed",
+  "protocol_sha256": "a7fe80e5eabd42c7b37cecfb905bb8f143030a4cfba72e145ff22c28ec720cda",
+  "registered_run": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/registered-v13b",
+  "registered_utc": "2026-11-29T02:37:04.825573+00:00",
+  "registration_timing": "Prospectively registered during V13b thread tuning, before comparison stage or final comparison outputs exist. No native map payloads read for preparation.",
+  "review_instructions": [
+    "A reviewer independent of candidate implementation/tuning inspects EVERY panel before accessing private/ or the unblinding key. Record reviewer identity and UTC date.",
+    "Judge missing relative-depth structure, changed boundaries, distortions and artifacts using the source and both maps under the existing same-quality, small-differences policy.",
+    "Complete every panel row in review.json with observations and whether the maps support the same fixture task quality. Do not infer truth from the source image or rely on lower numerical error alone.",
+    "Keep missing, failed, unreadable, ambiguous or unreviewed panels/cases UNPROVEN. A structural concern must remain recorded; do not replace or select a different snapshot.",
+    "Only after recording blinded observations may a separate synthesis unblind roles and combine review with the frozen region-order screen, finite/structure checks, CPU A/A controls and binding integrity. This helper performs no acceptance synthesis."
+  ],
+  "schema": "mesh-onnx.depth-review-method.v1",
+  "scope": {
+    "candidate_rounds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "candidate_selection": "Every initial content and every retained changed_outputs snapshot from all six final ANE rounds. Retain every occurrence. Never choose favorable or minimum-error maps.",
+    "cases": [
+      "scan",
+      "math",
+      "scan-75pct"
+    ],
+    "deduplication": "Only identical little-endian float32 bytes AND identical width, height, units; SHA-256 is an audit identity, direct bytes and metadata determine deduplication.",
+    "reference": "aa/depth/<case>/cpu-1/native.json.gz initial content; exact CPU A/A reference used by the frozen quality helper at selected CPU threads"
+  },
+  "source_sha256": "28f902380aaf8e18be5f616b13f90c319933a350242d6932f61f997d78d21e15",
+  "tooling": {
+    "interpreter": "/tmp/skippy-vulkan-ci-venv/bin/python",
+    "reproduction": "Use an isolated environment with these exact package and Python versions; helper records executable and rejects version drift. No model runtime dependency changes.",
+    "versions": {
+      "numpy": "2.2.6",
+      "pillow": "13.0.0",
+      "python": "3.12.15"
+    }
+  },
+  "verdict_rule": "This helper always emits UNPROVEN with independent review pending; it never emits a PASS verdict from numerical error, rank correlation, region screen or generated panels."
+}

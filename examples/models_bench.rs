@@ -70,6 +70,7 @@ impl Output {
                 "lines":page.lines.iter().map(|line| &line.text).collect::<Vec<_>>(),
                 "block_kinds":page.blocks.iter().map(|block|block.label).collect::<Vec<_>>(),
                 "rotation":page.rotation,"vertical":page.vertical,
+                "page":page,
             }),
             Self::Clip(scores) => json!({"scores":scores}),
             Self::Whisper(result) => json!(result),
@@ -79,9 +80,14 @@ impl Output {
 
     fn finite(&self) -> bool {
         match self {
-            Self::Ocr(page) => page.lines.iter().all(|line| {
-                line.confidence.is_finite() && line.bbox.iter().all(|value| value.is_finite())
-            }),
+            Self::Ocr(page) => {
+                page.lines.iter().all(|line| {
+                    line.confidence.is_finite() && line.bbox.iter().all(|value| value.is_finite())
+                }) && page
+                    .blocks
+                    .iter()
+                    .all(|block| block.bbox.iter().all(|value| value.is_finite()))
+            }
             Self::Clip(scores) => scores.iter().all(|score| score.score.is_finite()),
             Self::Whisper(_) => true,
             Self::Depth(map) => map.values.iter().all(|value| value.is_finite()),
@@ -241,12 +247,13 @@ fn main() -> Result<()> {
         "peak_rss_bytes":peak_rss_bytes(),
         "memory_limits":"Process high-water RSS includes model, runtime, input and benchmark snapshot allocations; unavailable on unsupported platforms.",
         "runtime":ort::info(),
+        "inputs":{"image":args.image,"audio":args.audio,"model_dir":args.model_dir},
         "timer":"engine-timed complete native task; file reads, image decoding, session loading and JSON snapshots excluded; Whisper WAV decoding and feature extraction included",
         "workload":match args.task {
-            Task::Indra=>"one scan.png OCR page, math disabled",
-            Task::Clip=>"scan.png image embedding plus four text labels and complete cosine ranking; no embedding/result reuse",
-            Task::Whisper=>"speech.wav complete English transcription; request-local KV cache; max_output_tokens=128",
-            Task::Depth=>"scan.png native-resolution relative depth map",
+            Task::Indra=>"one decoded image OCR page, math disabled",
+            Task::Clip=>"one decoded image embedding plus four text labels and complete cosine ranking; no embedding/result reuse",
+            Task::Whisper=>"complete English WAV transcription; request-local KV cache; max_output_tokens=128",
+            Task::Depth=>"one decoded image native-resolution relative depth map",
         },
     });
     std::fs::write(args.output, serde_json::to_vec_pretty(&report)?)?;
