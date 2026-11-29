@@ -1,0 +1,51 @@
+{
+  "schema": "mesh-onnx.fresh-heldout-graph-proposal.v1",
+  "runtime_commit": "a235f69a98154a4d2b3faf417838151e07b4fcb8",
+  "runtime_source_sha256": "72425ed7ebd11142a8b3d2544de9b9ad5af50e75e3bc5f88471cce81808f013b",
+  "files": {
+    "README.md": {
+      "bytes": 9500,
+      "sha256": "44575bb7c87aae69e575956b7120ff738aa793a61d0fb2bb570d6718a1030e29"
+    },
+    "frozen/check_heldout_quality.py": {
+      "bytes": 24272,
+      "sha256": "57854ab96d37c32a325ab9bf14fbd46e39ba3154fa93004917dbec280e0ecd23"
+    },
+    "proposal.patch": {
+      "bytes": 143978,
+      "sha256": "d771fb7f84a6b143829dfc94a1ec971a4106ef504e6b559c96690b79efbe8518"
+    },
+    "scripts/benchmark_fresh_heldout_graphs.py": {
+      "bytes": 63685,
+      "sha256": "907cb4562f231270a90cb13958a476fc3812fa37753d9fd23ebd0e8387bb8a6c"
+    },
+    "scripts/graph_record_validators.py": {
+      "bytes": 7843,
+      "sha256": "8ce1731a6c3d26abf20d6de2206339163a42a2109923160f65dc1292f884199d"
+    },
+    "scripts/heldout_graph_quality.py": {
+      "bytes": 8574,
+      "sha256": "9f77d517eca641b39bac3265e25bf7cfc1dc572209726525f28af0d6405e6980"
+    },
+    "scripts/test_fresh_heldout_graphs.py": {
+      "bytes": 22185,
+      "sha256": "54e8aa9ae74ed0313433805d1736b7d595bbef2711feafe2ffa4615146115d9b"
+    },
+    "source-provenance.json": {
+      "bytes": 3908,
+      "sha256": "6380308f5816bdc5520568d6ebb10ba18e7aa608c494ea62435e0516523a0b6d"
+    },
+    "source-validation.json": {
+      "bytes": 554,
+      "sha256": "5aa7eb2654f0050e2a5e71faa93ffd2e8c6e63ef8c5ae4fdfc786e39ff7b6f2b"
+    }
+  },
+  "validation": {
+    "AST_and_byte_exact_source_review": "PASS",
+    "synthetic_tests": "PENDING",
+    "native_collection": "PENDING",
+    "builds_or_profiling": "PENDING; not requested in this task",
+    "proposed_imports_or_mocks_executed": false
+  },
+  "scope": "Only heldout-v14/proposed files changed; original models and root source untouched. Graph-only supplement never merged into primary full-task aggregate; hardware and qualified speed UNPROVEN; no goal completion."
+}

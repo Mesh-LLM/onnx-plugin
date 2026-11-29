@@ -1,6 +1,6 @@
 # Generic ONNX default-ANE proof: integrated candidate
 
-The timing target passes for the original fixed suite under the recorded competing host workload. Full ANE qualification remains pending hardware, routing and fresh held-out evidence. CPU and ANE use the same shared audio frontend; original model files are unchanged.
+The timing target passes for the original fixed suite under the recorded competing host workload. Full ANE qualification remains pending hardware and complete routing qualification; the separately reserved fresh graph supplement has completed timing and fixture-quality checks. CPU and ANE use the same shared audio frontend; original model files are unchanged.
 
 | Model | CPU warm ms | Default ANE-path warm ms | CPU / ANE | Fixed fixture agreement |
 |---|---:|---:|---:|---|
@@ -23,7 +23,7 @@ The timing target passes for the original fixed suite under the recorded competi
 | Independent CPU tuning audit | PASS; all 264 cells retained and winner recomputed |
 | Fixed fixture task agreement | PASS with separate Depth synthesis |
 | Actual ANE / complete routing qualification | Pending |
-| Fresh held-out model coverage | Pending; prior held-outs have been observed |
+| Fresh held-out model coverage | Original ResNet50 and MiniLM-L12 graph timings and fixture quality complete; physical attribution pending |
 | Final qualified speed claim / goal completion | UNPROVEN / incomplete |
 
 Warm values above are geometric means across each model’s case medians, not pooled request averages. The unchanged [full report](default-proof-summary.md) retains every case, startup/cache/RSS metric, slower outcome and uncertainty interval. It correctly records Depth as unreviewed at report generation; the later bound synthesis records the completed blinded review.
@@ -37,3 +37,5 @@ The Depth review covers common-scale blinded panels for every distinct candidate
 Compressed JSON preserves full precision and carries stored/decompressed hashes in `checksums.json`. Full native tensor/task payloads, binaries, caches and later traces remain local under the registered run; this package is not a portable archive of all raw payloads. The original inputs/models and exact source/build identities permit reproduction on supported hardware. Obsolete generated compiler caches from earlier losing screens were reclaimed with a retained inventory; original models, prepared ONNX graphs and raw result records were retained. The current proof cache was not changed.
 
 The previously missed target remains retained in [V13](../zero-touch-ane-m5-max-v13/README.md). No success is inferred for missing hardware or untested models.
+
+The [fresh original-model supplement](fresh-heldout/README.md) retains its complete graph-only report and source. It is separate from this complete-task aggregate. The original strict hardware gate remains UNPROVEN: the legacy inspector conflated unavailable compute-plan usage with unrecognized device enums. A separately registered richer inspection and matched confirmation are pending; no original failure is rewritten.

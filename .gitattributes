@@ -4,3 +4,7 @@ benchmarks/**/*.json linguist-generated=true
 benchmarks/**/*.xml linguist-generated=true
 benchmarks/**/*.jsonl linguist-generated=true
 benchmarks/**/*.log linguist-generated=true
+
+# These retained artifacts preserve the exact generated/extracted source bytes.
+benchmarks/zero-touch-ane-m5-max-v14/fresh-heldout/full-report.md whitespace=-blank-at-eof
+benchmarks/zero-touch-ane-m5-max-v14/fresh-heldout/source/scripts/graph_record_validators.py whitespace=-blank-at-eof
