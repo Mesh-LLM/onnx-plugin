@@ -62,8 +62,16 @@ The compiler follows ONNX types and operator semantics:
   remain infinity.
 - Retain opaque custom operators at original precision. Declared tensor metadata
   can permit standard operators around them to form FP16 islands.
+- Decompose supported `com.microsoft::MultiHeadAttention` and
+  `SkipLayerNormalization` contracts into standard ONNX operations. The rules
+  use operator versions, types and tensor dimensions. Unsupported contracts
+  remain opaque. The original public outputs remain available.
 - Fuse proven primitive layer-normalization patterns without changing their
-  outputs, and keep normalization in FP32. Retain public output projections and
+  outputs, and keep normalization and Softmax in FP32. A MatMul that directly
+  consumes Softmax probabilities on its left and dynamic values on its right
+  also retains FP32. Residual sums introduced by normalization lowering retain
+  their original FP32 addition order; compiler-produced value identities carry
+  this precision constraint. Retain public output projections and
   their arithmetic tails at original precision. Core ML's FP16 normalization
   does not provide a separate ONNX `stash_type` accumulation guarantee; it also
   changed a registered ranking decision during development qualification.
@@ -98,6 +106,25 @@ integer/bool controls and standard ONNX opsets covered by the preparation pass.
 Unsupported graph features can still run through the original optimized CPU
 graph. They are not advertised as qualified acceleration merely because a
 session loaded.
+
+| Contrib lowering | Accepted contract |
+|---|---|
+| `MultiHeadAttention` | Version 1; standard opset 13–23; separate FP32 rank-three Q/K/V with matching batch and K/V lengths, equal known hidden widths divisible by the head count; optional rank-one QKV bias; one output; no mask, attention bias, cache or causal mode |
+| `SkipLayerNormalization` | Version 1; standard opset 17–23; equal FP32 rank-three input/skip, rank-one scale and optional beta/bias, explicit finite positive epsilon; normalized output and optional residual-sum output; no statistic outputs |
+
+Attention decomposition materializes score tensors. Qualification covers the
+registered shapes; other shapes remain experimental. Remaining unsupported
+contrib operations keep their original precision and can execute on CPU.
+
+## Shared audio frontend
+
+CPU and ANE tasks use identical WAV decoding and feature preparation. Immutable
+FFT twiddles, window coefficients and filter supports are shared; frame,
+spectrum and scratch buffers belong to each request and are reused across its
+frames. Sparse filter accumulation preserves bin order and uses the original
+dense arithmetic for nonfinite power frames. Feature tests compare the complete
+results bitwise with the original implementation. Frontend timings are reported
+separately from graph execution.
 
 ## Numerical recovery
 

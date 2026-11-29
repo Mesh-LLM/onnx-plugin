@@ -225,6 +225,8 @@ pub(super) fn prepare_ane(
             include_bytes!("precision.rs").as_slice(),
             include_bytes!("cache.rs").as_slice(),
             include_bytes!("normalize.rs").as_slice(),
+            include_bytes!("attention.rs").as_slice(),
+            include_bytes!("skip_layer_norm.rs").as_slice(),
             include_bytes!("../execution.rs").as_slice(),
             include_bytes!("graph.rs").as_slice(),
             include_bytes!("layer_norm.rs").as_slice(),
@@ -264,7 +266,12 @@ pub(super) fn prepare_ane(
         })
     });
     let fused_norms = super::layer_norm::fuse_float32_layer_norm(&mut model)?;
+    let lowered_attention = super::attention::lower_multi_head_attention(&mut model)?;
+    let skip_norm_report = super::skip_layer_norm::lower_skip_layer_norm(&mut model)?;
+    let lowered_skip_norms = skip_norm_report.lowered_nodes;
     let normalized_nodes = fused_norms
+        + lowered_attention
+        + lowered_skip_norms
         + explicit_convolution_padding(&mut model)
         + super::normalize::lower_hardswish(&mut model)?;
     let mut info = super::PreparationInfo {
@@ -276,10 +283,23 @@ pub(super) fn prepare_ane(
         ..Default::default()
     };
     if matches!(format, super::CoreMlFormat::MlProgram) {
-        let report = super::precision::lower(&mut model)?;
+        let report = if skip_norm_report.retained_values.is_empty() {
+            super::precision::lower(&mut model)?
+        } else {
+            super::precision::lower_with_retained_values(
+                &mut model,
+                &skip_norm_report.retained_values,
+            )?
+        };
         info.transformed_nodes = report.converted_nodes;
         info.inserted_casts = report.inserted_casts;
         info.reasons = report.reasons;
+        if lowered_skip_norms > 0 {
+            info.reasons.push("Generic FP32 SkipLayerNormalization expansion with ordered residual/bias addition and FP32 normalization".into());
+        }
+        if lowered_attention > 0 {
+            info.reasons.push("Generic FP32 rank3 MultiHeadAttention decomposition; masks, caches and unsupported contracts retained".into());
+        }
         if fused_norms > 0 {
             info.reasons.push("ORT-targeted FP32 LayerNormalization fusion; original opset and public IO retained".into());
         }

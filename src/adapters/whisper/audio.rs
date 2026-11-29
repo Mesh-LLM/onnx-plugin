@@ -1,7 +1,10 @@
 //! Bounded WAV decoding and Whisper's 16 kHz log-Mel frontend.
 
 use anyhow::{Result, bail};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{
+    OnceLock,
+    atomic::{AtomicBool, Ordering},
+};
 
 pub(super) const SAMPLE_RATE: usize = 16_000;
 pub(super) const SAMPLES: usize = SAMPLE_RATE * 30;
@@ -114,30 +117,128 @@ struct Complex {
     im: f32,
 }
 
-fn fft(input: &[Complex]) -> Vec<Complex> {
-    if input.len() == 1 {
-        return vec![input[0]];
+// Only immutable transform constants are shared. Samples, working buffers and
+// outputs remain owned by each extraction, including concurrent requests.
+enum FftPlan {
+    Leaf,
+    Split {
+        radix: usize,
+        inner: Box<FftPlan>,
+        twiddles: Vec<Complex>,
+    },
+}
+
+impl FftPlan {
+    fn new(size: usize) -> Self {
+        if size == 1 {
+            return Self::Leaf;
+        }
+        let radix = if size.is_multiple_of(2) { 2 } else { 5 };
+        let twiddles = (0..size)
+            .flat_map(|k| {
+                (0..radix).map(move |branch| {
+                    let angle = -std::f32::consts::TAU * (branch * k) as f32 / size as f32;
+                    Complex {
+                        re: angle.cos(),
+                        im: angle.sin(),
+                    }
+                })
+            })
+            .collect();
+        Self::Split {
+            radix,
+            inner: Box::new(Self::new(size / radix)),
+            twiddles,
+        }
     }
-    let radix = if input.len().is_multiple_of(2) { 2 } else { 5 };
+
+    fn scratch_len(&self) -> usize {
+        match self {
+            Self::Leaf => 0,
+            Self::Split {
+                radix,
+                inner,
+                twiddles,
+            } => twiddles.len() / radix + inner.scratch_len(),
+        }
+    }
+}
+
+// Every branch writes its complete result into the first n scratch elements.
+// Children run sequentially, sharing only the scratch tail. Inputs are read with
+// increasing mixed-radix stride; no frame data or workspace is shared by requests.
+fn fft_into(
+    input: &[Complex],
+    stride: usize,
+    plan: &FftPlan,
+    output: &mut [Complex],
+    scratch: &mut [Complex],
+) {
+    let FftPlan::Split {
+        radix,
+        inner: inner_plan,
+        twiddles,
+    } = plan
+    else {
+        output[0] = input[0];
+        return;
+    };
+    let radix = *radix;
+    let inner = output.len() / radix;
+    let (branches, child_scratch) = scratch.split_at_mut(output.len());
+    for branch in 0..radix {
+        fft_into(
+            &input[branch * stride..],
+            stride * radix,
+            inner_plan,
+            &mut branches[branch * inner..(branch + 1) * inner],
+            child_scratch,
+        );
+    }
+    for (k, destination) in output.iter_mut().enumerate() {
+        let mut sum = Complex::default();
+        for branch in 0..radix {
+            let twiddle = twiddles[k * radix + branch];
+            let value = branches[branch * inner + k % inner];
+            sum.re += value.re * twiddle.re - value.im * twiddle.im;
+            sum.im += value.re * twiddle.im + value.im * twiddle.re;
+        }
+        *destination = sum;
+    }
+}
+
+#[cfg(test)]
+fn fft(input: &[Complex], plan: &FftPlan) -> Vec<Complex> {
+    let FftPlan::Split {
+        radix,
+        inner: inner_plan,
+        twiddles,
+    } = plan
+    else {
+        return vec![input[0]];
+    };
     let inner = input.len() / radix;
-    let branches = (0..radix)
+    let branches = (0..*radix)
         .map(|offset| {
-            fft(&input
-                .iter()
-                .skip(offset)
-                .step_by(radix)
-                .copied()
-                .collect::<Vec<_>>())
+            fft(
+                &input
+                    .iter()
+                    .skip(offset)
+                    .step_by(*radix)
+                    .copied()
+                    .collect::<Vec<_>>(),
+                inner_plan,
+            )
         })
         .collect::<Vec<_>>();
     (0..input.len())
         .map(|k| {
             let mut sum = Complex::default();
             for (branch, values) in branches.iter().enumerate() {
-                let angle = -std::f32::consts::TAU * (branch * k) as f32 / input.len() as f32;
+                let twiddle = twiddles[k * radix + branch];
                 let value = values[k % inner];
-                sum.re += value.re * angle.cos() - value.im * angle.sin();
-                sum.im += value.re * angle.sin() + value.im * angle.cos();
+                sum.re += value.re * twiddle.re - value.im * twiddle.im;
+                sum.im += value.re * twiddle.im + value.im * twiddle.re;
             }
             sum
         })
@@ -180,7 +281,262 @@ fn mel_filters() -> Vec<Vec<f32>> {
         .collect()
 }
 
+struct MelFilter {
+    weights: Vec<f32>,
+    support: std::ops::Range<usize>,
+}
+
+impl MelFilter {
+    fn new(weights: Vec<f32>) -> Self {
+        let start = weights
+            .iter()
+            .position(|weight| *weight != 0.0)
+            .unwrap_or(weights.len());
+        let end = weights
+            .iter()
+            .rposition(|weight| *weight != 0.0)
+            .map_or(start, |index| index + 1);
+        Self {
+            weights,
+            support: start..end,
+        }
+    }
+
+    fn energy(&self, power: &[f32], force_dense: bool) -> f32 {
+        let range = if force_dense {
+            0..self.weights.len()
+        } else {
+            self.support.clone()
+        };
+        // A nonfinite power requires the full dense range: even a zero-weight
+        // bin can contribute NaN through 0 * Inf. Empty finite support is +0.
+        if range.is_empty() {
+            return 0.0;
+        }
+        self.weights[range.clone()]
+            .iter()
+            .zip(&power[range])
+            .map(|(weight, power)| weight * power)
+            .sum::<f32>()
+    }
+}
+
+struct FrontendConstants {
+    fft: FftPlan,
+    filters: Vec<MelFilter>,
+    hann: Vec<f32>,
+}
+
+fn frontend_constants() -> &'static FrontendConstants {
+    static CONSTANTS: OnceLock<FrontendConstants> = OnceLock::new();
+    CONSTANTS.get_or_init(|| FrontendConstants {
+        fft: FftPlan::new(FFT_SIZE),
+        filters: mel_filters().into_iter().map(MelFilter::new).collect(),
+        hann: (0..FFT_SIZE)
+            .map(|i| 0.5 - 0.5 * (std::f32::consts::TAU * i as f32 / FFT_SIZE as f32).cos())
+            .collect(),
+    })
+}
+
 pub(super) fn log_mel(samples: &[f32], cancel: &AtomicBool) -> Result<Vec<f32>> {
+    if samples.is_empty()
+        || samples.len() > SAMPLES
+        || samples.iter().any(|value| !value.is_finite())
+    {
+        bail!("audio must contain 1..480000 finite 16 kHz samples");
+    }
+    let mut padded = vec![0.0; SAMPLES];
+    padded[..samples.len()].copy_from_slice(samples);
+    let constants = frontend_constants();
+    let filters = &constants.filters;
+    let hann = &constants.hann;
+    let mut output = vec![0.0_f32; MELS * FRAMES];
+    let mut window = vec![Complex::default(); FFT_SIZE];
+    let mut spectrum = vec![Complex::default(); FFT_SIZE];
+    let mut scratch = vec![Complex::default(); constants.fft.scratch_len()];
+    let mut power = vec![0.0_f32; FFT_SIZE / 2 + 1];
+    for frame in 0..FRAMES {
+        if cancel.load(Ordering::Relaxed) {
+            bail!("transcription cancelled");
+        }
+        for (offset, value) in window.iter_mut().enumerate() {
+            let position =
+                frame as isize * HOP as isize + offset as isize - (FFT_SIZE / 2) as isize;
+            let reflected = if position < 0 {
+                (-position) as usize
+            } else if position >= SAMPLES as isize {
+                2 * SAMPLES - position as usize - 2
+            } else {
+                position as usize
+            };
+            *value = Complex {
+                re: padded[reflected] * hann[offset],
+                im: 0.0,
+            };
+        }
+        fft_into(&window, 1, &constants.fft, &mut spectrum, &mut scratch);
+        for (destination, value) in power.iter_mut().zip(&spectrum[..=FFT_SIZE / 2]) {
+            *destination = value.re * value.re + value.im * value.im;
+        }
+        let force_dense = power.iter().any(|value| !value.is_finite());
+        for (mel, filter) in filters.iter().enumerate() {
+            let value = filter.energy(&power, force_dense);
+            output[mel * FRAMES + frame] = value.max(1e-10).log10();
+        }
+    }
+    let floor = output.iter().copied().fold(f32::NEG_INFINITY, f32::max) - 8.0;
+    for value in &mut output {
+        *value = (value.max(floor) + 4.0) / 4.0;
+    }
+    Ok(output)
+}
+
+#[cfg(test)]
+fn reference_cached_sparse_log_mel(samples: &[f32], cancel: &AtomicBool) -> Result<Vec<f32>> {
+    if samples.is_empty()
+        || samples.len() > SAMPLES
+        || samples.iter().any(|value| !value.is_finite())
+    {
+        bail!("audio must contain 1..480000 finite 16 kHz samples");
+    }
+    let mut padded = vec![0.0; SAMPLES];
+    padded[..samples.len()].copy_from_slice(samples);
+    let constants = frontend_constants();
+    let filters = &constants.filters;
+    let hann = &constants.hann;
+    let mut output = vec![0.0_f32; MELS * FRAMES];
+    for frame in 0..FRAMES {
+        if cancel.load(Ordering::Relaxed) {
+            bail!("transcription cancelled");
+        }
+        let window = (0..FFT_SIZE)
+            .map(|offset| {
+                let position =
+                    frame as isize * HOP as isize + offset as isize - (FFT_SIZE / 2) as isize;
+                let reflected = if position < 0 {
+                    (-position) as usize
+                } else if position >= SAMPLES as isize {
+                    2 * SAMPLES - position as usize - 2
+                } else {
+                    position as usize
+                };
+                Complex {
+                    re: padded[reflected] * hann[offset],
+                    im: 0.0,
+                }
+            })
+            .collect::<Vec<_>>();
+        let spectrum = fft(&window, &constants.fft);
+        let power = spectrum[..=FFT_SIZE / 2]
+            .iter()
+            .map(|value| value.re * value.re + value.im * value.im)
+            .collect::<Vec<_>>();
+        let force_dense = power.iter().any(|value| !value.is_finite());
+        for (mel, filter) in filters.iter().enumerate() {
+            let value = filter.energy(&power, force_dense);
+            output[mel * FRAMES + frame] = value.max(1e-10).log10();
+        }
+    }
+    let floor = output.iter().copied().fold(f32::NEG_INFINITY, f32::max) - 8.0;
+    for value in &mut output {
+        *value = (value.max(floor) + 4.0) / 4.0;
+    }
+    Ok(output)
+}
+
+#[cfg(test)]
+fn reference_cached_dense_log_mel(samples: &[f32], cancel: &AtomicBool) -> Result<Vec<f32>> {
+    if samples.is_empty()
+        || samples.len() > SAMPLES
+        || samples.iter().any(|value| !value.is_finite())
+    {
+        bail!("audio must contain 1..480000 finite 16 kHz samples");
+    }
+    let mut padded = vec![0.0; SAMPLES];
+    padded[..samples.len()].copy_from_slice(samples);
+    let constants = frontend_constants();
+    let filters = &constants.filters;
+    let hann = &constants.hann;
+    let mut output = vec![0.0_f32; MELS * FRAMES];
+    for frame in 0..FRAMES {
+        if cancel.load(Ordering::Relaxed) {
+            bail!("transcription cancelled");
+        }
+        let window = (0..FFT_SIZE)
+            .map(|offset| {
+                let position =
+                    frame as isize * HOP as isize + offset as isize - (FFT_SIZE / 2) as isize;
+                let reflected = if position < 0 {
+                    (-position) as usize
+                } else if position >= SAMPLES as isize {
+                    2 * SAMPLES - position as usize - 2
+                } else {
+                    position as usize
+                };
+                Complex {
+                    re: padded[reflected] * hann[offset],
+                    im: 0.0,
+                }
+            })
+            .collect::<Vec<_>>();
+        let spectrum = fft(&window, &constants.fft);
+        let power = spectrum[..=FFT_SIZE / 2]
+            .iter()
+            .map(|value| value.re * value.re + value.im * value.im)
+            .collect::<Vec<_>>();
+        for (mel, filter) in filters.iter().enumerate() {
+            let value = filter
+                .weights
+                .iter()
+                .zip(&power)
+                .map(|(weight, power)| weight * power)
+                .sum::<f32>();
+            output[mel * FRAMES + frame] = value.max(1e-10).log10();
+        }
+    }
+    let floor = output.iter().copied().fold(f32::NEG_INFINITY, f32::max) - 8.0;
+    for value in &mut output {
+        *value = (value.max(floor) + 4.0) / 4.0;
+    }
+    Ok(output)
+}
+
+// Keep the original arithmetic and allocation path as an independent test oracle.
+#[cfg(test)]
+fn reference_fft(input: &[Complex]) -> Vec<Complex> {
+    if input.len() == 1 {
+        return vec![input[0]];
+    }
+    let radix = if input.len().is_multiple_of(2) { 2 } else { 5 };
+    let inner = input.len() / radix;
+    let branches = (0..radix)
+        .map(|offset| {
+            reference_fft(
+                &input
+                    .iter()
+                    .skip(offset)
+                    .step_by(radix)
+                    .copied()
+                    .collect::<Vec<_>>(),
+            )
+        })
+        .collect::<Vec<_>>();
+    (0..input.len())
+        .map(|k| {
+            let mut sum = Complex::default();
+            for (branch, values) in branches.iter().enumerate() {
+                let angle = -std::f32::consts::TAU * (branch * k) as f32 / input.len() as f32;
+                let value = values[k % inner];
+                sum.re += value.re * angle.cos() - value.im * angle.sin();
+                sum.im += value.re * angle.sin() + value.im * angle.cos();
+            }
+            sum
+        })
+        .collect()
+}
+
+#[cfg(test)]
+fn reference_log_mel(samples: &[f32], cancel: &AtomicBool) -> Result<Vec<f32>> {
     if samples.is_empty()
         || samples.len() > SAMPLES
         || samples.iter().any(|value| !value.is_finite())
@@ -215,7 +571,7 @@ pub(super) fn log_mel(samples: &[f32], cancel: &AtomicBool) -> Result<Vec<f32>> 
                 }
             })
             .collect::<Vec<_>>();
-        let spectrum = fft(&window);
+        let spectrum = reference_fft(&window);
         let power = spectrum[..=FFT_SIZE / 2]
             .iter()
             .map(|value| value.re * value.re + value.im * value.im)
@@ -342,7 +698,7 @@ mod tests {
                 im: 0.0,
             })
             .collect::<Vec<_>>();
-        let actual = fft(&input);
+        let actual = fft(&input, &FftPlan::new(input.len()));
         for (k, value) in actual.iter().enumerate() {
             let reference = input
                 .iter()
@@ -377,5 +733,361 @@ mod tests {
     fn feature_extraction_rejects_oversize_and_observes_cancellation() {
         assert!(log_mel(&vec![0.0; SAMPLES + 1], &AtomicBool::new(false)).is_err());
         assert!(log_mel(&[0.0], &AtomicBool::new(true)).is_err());
+    }
+
+    fn assert_bits_equal(expected: &[f32], actual: &[f32]) {
+        assert_eq!(expected.len(), actual.len(), "feature shape changed");
+        if let Some((index, (expected, actual))) = expected
+            .iter()
+            .zip(actual)
+            .enumerate()
+            .find(|(_, (expected, actual))| expected.to_bits() != actual.to_bits())
+        {
+            panic!(
+                "float bits changed at {index}: {:08x} != {:08x}",
+                expected.to_bits(),
+                actual.to_bits()
+            );
+        }
+    }
+
+    #[test]
+    fn cached_and_workspace_ffts_preserve_bits_strides_and_reused_scratch_for_every_plan_size() {
+        for size in [1, 5, 25, 50, 100, 200, FFT_SIZE, 20] {
+            let plan = FftPlan::new(size);
+            let poison = Complex {
+                re: f32::NAN,
+                im: f32::NAN,
+            };
+            let mut destination = vec![poison; size];
+            let mut scratch = vec![poison; plan.scratch_len()];
+            for seed in 0..4 {
+                let input = (0..size)
+                    .map(|i| Complex {
+                        re: if seed == 0 {
+                            -0.0
+                        } else {
+                            ((i * 17 + seed * 11) as f32 * 0.017).sin() * 0.5
+                        },
+                        im: if seed == 0 {
+                            0.0
+                        } else {
+                            ((i * 7 + seed * 13) as f32 * 0.013).cos() * 0.25
+                        },
+                    })
+                    .collect::<Vec<_>>();
+                let expected = reference_fft(&input);
+                let actual = fft(&input, &plan);
+                assert_bits_equal(
+                    &expected
+                        .iter()
+                        .flat_map(|v| [v.re, v.im])
+                        .collect::<Vec<_>>(),
+                    &actual.iter().flat_map(|v| [v.re, v.im]).collect::<Vec<_>>(),
+                );
+                // Reuse the same buffers across changing signals. Padding the
+                // physical input with NaNs makes accidental contiguous reads fail.
+                for stride in [1, 3] {
+                    let strided = input
+                        .iter()
+                        .flat_map(|value| {
+                            std::iter::once(*value).chain(std::iter::repeat_n(poison, stride - 1))
+                        })
+                        .collect::<Vec<_>>();
+                    fft_into(&strided, stride, &plan, &mut destination, &mut scratch);
+                    assert_bits_equal(
+                        &expected
+                            .iter()
+                            .flat_map(|v| [v.re, v.im])
+                            .collect::<Vec<_>>(),
+                        &destination
+                            .iter()
+                            .flat_map(|v| [v.re, v.im])
+                            .collect::<Vec<_>>(),
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn cached_frontend_preserves_padding_reflection_frame_boundaries_and_full_fixture_bits() {
+        let mut impulses = vec![0.0; SAMPLES];
+        for (index, value) in [(0, 1.0), (HOP - 1, -0.5), (HOP, 0.75), (SAMPLES - 1, -1.0)] {
+            impulses[index] = value;
+        }
+        let fixture = decode_wav(include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/speech.wav"
+        )))
+        .unwrap();
+        for samples in [
+            vec![0.0],
+            impulses,
+            (0..SAMPLE_RATE + 17)
+                .map(|i| ((i * 23 % 97) as f32 - 48.0) / 64.0)
+                .collect(),
+            fixture,
+        ] {
+            let cancel = AtomicBool::new(false);
+            let expected = reference_log_mel(&samples, &cancel).unwrap();
+            let dense = reference_cached_dense_log_mel(&samples, &cancel).unwrap();
+            let sparse = reference_cached_sparse_log_mel(&samples, &cancel).unwrap();
+            let actual = log_mel(&samples, &cancel).unwrap();
+            assert_eq!(actual.len(), MELS * FRAMES);
+            assert_bits_equal(&expected, &dense);
+            assert_bits_equal(&expected, &sparse);
+            assert_bits_equal(&expected, &actual);
+        }
+    }
+
+    #[test]
+    fn cached_frontend_keeps_validation_and_cancellation_errors_and_request_state_independent() {
+        for samples in [
+            vec![],
+            vec![0.0; SAMPLES + 1],
+            vec![f32::NAN],
+            vec![f32::INFINITY],
+            vec![0.0],
+        ] {
+            for cancelled in [false, true] {
+                if !cancelled && samples == [0.0] {
+                    continue;
+                }
+                let cancel = AtomicBool::new(cancelled);
+                assert_eq!(
+                    reference_log_mel(&samples, &cancel)
+                        .unwrap_err()
+                        .to_string(),
+                    log_mel(&samples, &cancel).unwrap_err().to_string()
+                );
+            }
+        }
+        let first = vec![0.25; HOP + 1];
+        let second = vec![-0.75; FFT_SIZE + 1];
+        let expected_first = reference_log_mel(&first, &AtomicBool::new(false)).unwrap();
+        let expected_second = reference_log_mel(&second, &AtomicBool::new(false)).unwrap();
+        std::thread::scope(|scope| {
+            let first_worker = scope.spawn(|| {
+                let cancel = AtomicBool::new(true);
+                assert_eq!(
+                    log_mel(&first, &cancel).unwrap_err().to_string(),
+                    "transcription cancelled"
+                );
+                cancel.store(false, Ordering::Relaxed);
+                log_mel(&first, &cancel).unwrap()
+            });
+            let second_worker = scope.spawn(|| log_mel(&second, &AtomicBool::new(false)).unwrap());
+            let mut actual_first = first_worker.join().unwrap();
+            assert_bits_equal(&expected_first, &actual_first);
+            assert_bits_equal(&expected_second, &second_worker.join().unwrap());
+            actual_first.fill(123.0);
+        });
+        assert_bits_equal(
+            &expected_first,
+            &log_mel(&first, &AtomicBool::new(false)).unwrap(),
+        );
+    }
+
+    #[test]
+    fn sparse_support_preserves_dense_bin_order_empty_filters_and_nonfinite_power_behavior() {
+        let filters = [
+            MelFilter::new(vec![0.0; FFT_SIZE / 2 + 1]),
+            MelFilter::new(
+                (0..=FFT_SIZE / 2)
+                    .map(|i| match i {
+                        3 => 0.125,
+                        4 => 0.75,
+                        7 => 0.25,
+                        _ => 0.0,
+                    })
+                    .collect(),
+            ),
+        ];
+        assert_eq!(filters[0].support, FFT_SIZE / 2 + 1..FFT_SIZE / 2 + 1);
+        assert_eq!(filters[1].support, 3..8);
+        let mut cases = vec![
+            vec![0.0; FFT_SIZE / 2 + 1],
+            vec![f32::from_bits(1); FFT_SIZE / 2 + 1],
+            (0..=FFT_SIZE / 2)
+                .map(|i| (i * 31 % 97) as f32 * 0.017)
+                .collect(),
+            vec![f32::MAX; FFT_SIZE / 2 + 1],
+        ];
+        for value in [
+            f32::INFINITY,
+            f32::NEG_INFINITY,
+            f32::from_bits(0x7fc1_2345),
+        ] {
+            let mut power = vec![1.0; FFT_SIZE / 2 + 1];
+            power[0] = value; // Outside either support: 0 * nonfinite must remain observable.
+            cases.push(power);
+        }
+        for power in cases {
+            let force_dense = power.iter().any(|value| !value.is_finite());
+            for filter in &filters {
+                let expected = filter
+                    .weights
+                    .iter()
+                    .zip(&power)
+                    .map(|(weight, power)| weight * power)
+                    .sum::<f32>();
+                let actual = filter.energy(&power, force_dense);
+                assert_eq!(
+                    expected.to_bits(),
+                    actual.to_bits(),
+                    "dense IEEE behavior or bin order changed"
+                );
+                if force_dense {
+                    assert!(actual.is_nan());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn sparse_features_match_original_and_cached_dense_for_near_zero_and_overflowing_finite_samples()
+     {
+        let constants = frontend_constants();
+        let overflowing_window = constants
+            .hann
+            .iter()
+            .map(|hann| Complex {
+                re: f32::MAX * hann,
+                im: 0.0,
+            })
+            .collect::<Vec<_>>();
+        let spectrum = fft(&overflowing_window, &constants.fft);
+        assert!(
+            spectrum
+                .iter()
+                .any(|v| !(v.re * v.re + v.im * v.im).is_finite()),
+            "overflow case must exercise dense fallback"
+        );
+        for samples in [
+            vec![-0.0; HOP + 1],
+            vec![f32::from_bits(1); FFT_SIZE + 1],
+            (0..FFT_SIZE + 1)
+                .map(|i| {
+                    if i % 2 == 0 {
+                        f32::MIN_POSITIVE
+                    } else {
+                        -f32::MIN_POSITIVE
+                    }
+                })
+                .collect(),
+            vec![f32::MAX; FFT_SIZE],
+            (0..FFT_SIZE + 1)
+                .map(|i| if i % 2 == 0 { 1e30 } else { -1e30 })
+                .collect(),
+        ] {
+            let cancel = AtomicBool::new(false);
+            let expected = reference_log_mel(&samples, &cancel).unwrap();
+            let dense = reference_cached_dense_log_mel(&samples, &cancel).unwrap();
+            let sparse = reference_cached_sparse_log_mel(&samples, &cancel).unwrap();
+            let workspace = log_mel(&samples, &cancel).unwrap();
+            assert_bits_equal(&expected, &dense);
+            assert_bits_equal(&expected, &sparse);
+            assert_bits_equal(&expected, &workspace);
+        }
+    }
+
+    /// Serial frontend-only comparison; no model/runtime/device execution occurs.
+    /// Both implementations complete timing before any quality assertion.
+    #[test]
+    #[ignore = "set ONNX_AUDIO_FRONTEND_EVIDENCE_DIR; run release and serially for retained old/new timings"]
+    fn benchmark_all_four_audio_frontends_before_quality_assertions() -> Result<()> {
+        use serde_json::json;
+        use std::{fs, hint::black_box, path::PathBuf, time::Instant};
+        let output = PathBuf::from(
+            std::env::var_os("ONNX_AUDIO_FRONTEND_EVIDENCE_DIR")
+                .ok_or_else(|| anyhow::anyhow!("ONNX_AUDIO_FRONTEND_EVIDENCE_DIR is required"))?,
+        );
+        fs::create_dir_all(&output)?;
+        let samples = decode_wav(include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/speech.wav"
+        )))?;
+        type Frontend = fn(&[f32], &AtomicBool) -> Result<Vec<f32>>;
+        let variants: [(&str, Frontend); 4] = [
+            ("original", reference_log_mel),
+            ("cached-dense", reference_cached_dense_log_mel),
+            ("cached-sparse", reference_cached_sparse_log_mel),
+            ("reusable-workspace", log_mel),
+        ];
+        let mut timings = [Vec::new(), Vec::new(), Vec::new(), Vec::new()];
+        let mut observed: [Option<Vec<f32>>; 4] = [None, None, None, None];
+        let mut changed = Vec::new();
+        let mut errors = Vec::new();
+        // Rotate all four implementations. Both warmups and all measured calls
+        // complete for every variant before any feature quality assertion.
+        for round in 0..5 {
+            let order = [round % 4, (round + 1) % 4, (round + 2) % 4, (round + 3) % 4];
+            for index in order {
+                let (label, frontend) = variants[index];
+                let started = Instant::now();
+                let result = frontend(black_box(&samples), &AtomicBool::new(false));
+                let ms = started.elapsed().as_secs_f64() * 1000.0;
+                match result {
+                    Ok(values) => {
+                        timings[index].push(ms);
+                        if let Some(expected) = &observed[index] {
+                            if expected.iter().map(|v| v.to_bits()).ne(values.iter().map(|v| v.to_bits())) {
+                                changed.push(json!({"variant":label,"round":round,"data":values}));
+                            }
+                        } else { observed[index] = Some(values); }
+                    }
+                    Err(error) => errors.push(json!({"variant":label,"round":round,"elapsed_ms":ms,"error":format!("{error:#}")})),
+                }
+            }
+        }
+        let equal = observed[0].as_ref().is_some_and(|expected| {
+            observed[1..].iter().all(|candidate| {
+                candidate.as_ref().is_some_and(|actual| {
+                    expected
+                        .iter()
+                        .map(|v| v.to_bits())
+                        .eq(actual.iter().map(|v| v.to_bits()))
+                })
+            })
+        });
+        for (index, (label, _)) in variants.iter().enumerate() {
+            if let Some(values) = &observed[index] {
+                fs::write(
+                    output.join(format!("{label}-graph-inputs.v1.json")),
+                    serde_json::to_vec(&json!({
+                        "schema":"mesh-onnx.graph-inputs.v1",
+                        "inputs":[{"name":"input_features","dtype":"float32","shape":[1,MELS,FRAMES],"data":values}],
+                        "metadata":{"fixture":"tests/fixtures/speech.wav","frontend_variant":label}
+                    }))?,
+                )?;
+                fs::write(
+                    output.join(format!("{label}-feature-bits.json")),
+                    serde_json::to_vec(&values.iter().map(|v| v.to_bits()).collect::<Vec<_>>())?,
+                )?;
+            }
+        }
+        let report = json!({
+            "scope":"shared task preprocessing for both CPU and ANE; original, dense-cached, sparse-cached and reusable workspace timed before any quality assertions",
+            "timer":"log_mel only; excludes fixture decoding, output checks and serialization",
+            "feature_shape":[1,MELS,FRAMES],"fixture_sample_count":samples.len(),
+            "variants":variants.iter().enumerate().map(|(i,(label,_))|json!({
+                "variant":label,"all_call_ms":timings[i],
+                "warmup_ms":timings[i].iter().take(2).collect::<Vec<_>>(),
+                "samples_ms":timings[i].iter().skip(2).collect::<Vec<_>>()
+            })).collect::<Vec<_>>(),
+            "bitwise_equal":equal,"changed_outputs":changed,"errors":errors,
+            "cold_initialization":"first cached-dense call includes shared OnceLock initialization only when run in a fresh test process with this exact filter; cached-sparse and reusable-workspace reuse the same immutable constants",
+        });
+        fs::write(
+            output.join("frontend-benchmark.json"),
+            serde_json::to_vec_pretty(&report)?,
+        )?;
+        eprintln!("audio frontend diagnostic: {report}");
+        anyhow::ensure!(
+            errors.is_empty() && equal && changed.is_empty(),
+            "audio frontend diagnostic quality failed after all four variants were timed"
+        );
+        Ok(())
     }
 }

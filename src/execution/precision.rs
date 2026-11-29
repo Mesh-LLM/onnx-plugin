@@ -34,7 +34,25 @@ pub(super) fn lower(model: &mut ModelProto) -> Result<Report> {
     lower_with_policy(model, true)
 }
 
+/// Retain only exact FP32 Add outputs reported by a compiler lowering pass.
+/// The caller supplies provenance; tensor names/prefixes never select policy.
+/// Unchanged graphs should use `lower`, preserving the previous policy.
+pub(super) fn lower_with_retained_values(
+    model: &mut ModelProto,
+    retained_values: &BTreeSet<String>,
+) -> Result<Report> {
+    lower_with_policy_and_retained_values(model, true, retained_values)
+}
+
 fn lower_with_policy(model: &mut ModelProto, preserve_outputs: bool) -> Result<Report> {
+    lower_with_policy_and_retained_values(model, preserve_outputs, &BTreeSet::new())
+}
+
+fn lower_with_policy_and_retained_values(
+    model: &mut ModelProto,
+    preserve_outputs: bool,
+    retained_values: &BTreeSet<String>,
+) -> Result<Report> {
     let mut report = Report::default();
     if let Err(reason) = preflight(model) {
         report.reasons.push(reason);
@@ -47,7 +65,7 @@ fn lower_with_policy(model: &mut ModelProto, preserve_outputs: bool) -> Result<R
     // Work transactionally. In particular, a late type/storage problem must not
     // leave an arbitrary user's graph partly rewritten.
     let mut graph = source.clone();
-    if let Err(reason) = lower_graph(&mut graph, &mut report, preserve_outputs) {
+    if let Err(reason) = lower_graph(&mut graph, &mut report, preserve_outputs, retained_values) {
         return Ok(Report {
             reasons: vec![reason],
             ..Report::default()
@@ -136,6 +154,7 @@ fn lower_graph(
     graph: &mut GraphProto,
     report: &mut Report,
     preserve_outputs: bool,
+    retained_values: &BTreeSet<String>,
 ) -> std::result::Result<(), String> {
     let mut types = BTreeMap::new();
     for value in graph
@@ -171,6 +190,8 @@ fn lower_graph(
         }
     }
     let controls = control_cones(graph, &types);
+    let probability_reductions = probability_reductions(graph);
+    let compiler_retained_adds = compiler_retained_adds(graph, &types, retained_values)?;
     let frontier = if preserve_outputs {
         precision_frontier(
             graph,
@@ -236,6 +257,8 @@ fn lower_graph(
         let outputs = half_outputs(&node);
         let eligible = data.is_some()
             && !controls.contains(&node_index)
+            && !probability_reductions.contains(&node_index)
+            && !compiler_retained_adds.contains(&node_index)
             && !frontier.contains(&node_index)
             && !trigonometry.contains(&node_index)
             && !unsafe_input
@@ -327,6 +350,9 @@ fn lower_graph(
     {
         report.reasons.push("custom operators retained as opaque original-precision islands; only declared tensor metadata is used at their boundaries".into());
     }
+    if !compiler_retained_adds.is_empty() {
+        report.reasons.push("compiler-origin FP32 residual Add outputs retained; preexisting Add/normalization paths use the prior precision policy".into());
+    }
     if !controls.is_empty() {
         report.reasons.push("shape/control producer cones retained at original precision; Shape/Size stop value-dependency traversal".into());
     }
@@ -336,8 +362,89 @@ fn lower_graph(
     if !trigonometry.is_empty() {
         report.reasons.push("trigonometric operations and their argument producer frontier retained at original precision to avoid phase quantization".into());
     }
+    if !probability_reductions.is_empty() {
+        report.reasons.push("probability-weighted MatMul with dynamic values retained at original precision alongside Softmax".into());
+    }
     graph.node = nodes;
     Ok(())
+}
+
+/// Keep probability-weighted sums in source precision. This follows operator
+/// semantics rather than a particular attention export. Static projections
+/// remain eligible for normal precision lowering.
+fn probability_reductions(graph: &GraphProto) -> BTreeSet<usize> {
+    let probabilities = graph
+        .node
+        .iter()
+        .filter(|node| standard(node) && node.op_type == "Softmax")
+        .flat_map(|node| node.output.iter().map(String::as_str))
+        .collect::<BTreeSet<_>>();
+    let inputs = graph
+        .input
+        .iter()
+        .map(|value| value.name.as_str())
+        .collect::<BTreeSet<_>>();
+    let constants = graph
+        .initializer
+        .iter()
+        .map(|tensor| tensor.name.as_str())
+        .chain(
+            graph
+                .node
+                .iter()
+                .filter(|node| standard(node) && node.op_type == "Constant")
+                .flat_map(|node| node.output.iter().map(String::as_str)),
+        )
+        .filter(|name| !inputs.contains(name))
+        .collect::<BTreeSet<_>>();
+    graph
+        .node
+        .iter()
+        .enumerate()
+        .filter_map(|(index, node)| {
+            (standard(node)
+                && node.op_type == "MatMul"
+                && node.input.len() == 2
+                && probabilities.contains(node.input[0].as_str())
+                && !constants.contains(node.input[1].as_str()))
+            .then_some(index)
+        })
+        .collect()
+}
+
+/// Validate compiler-origin obligations against exact unique Add producers.
+/// No graph search through LayerNormalization or Add ancestors is performed.
+fn compiler_retained_adds(
+    graph: &GraphProto,
+    types: &BTreeMap<String, i32>,
+    retained_values: &BTreeSet<String>,
+) -> std::result::Result<BTreeSet<usize>, String> {
+    let mut result = BTreeSet::new();
+    for name in retained_values {
+        let mut producers = graph
+            .node
+            .iter()
+            .enumerate()
+            .filter(|(_, node)| node.output.iter().any(|output| output == name));
+        let Some((index, node)) = producers.next() else {
+            return Err(format!("compiler-retained value {name} has no producer"));
+        };
+        if producers.next().is_some()
+            || !standard(node)
+            || node.op_type != "Add"
+            || !node.overload.is_empty()
+            || !node.attribute.is_empty()
+            || node.input.len() != 2
+            || node.output.len() != 1
+            || types.get(name) != Some(&FLOAT)
+        {
+            return Err(format!(
+                "compiler-retained value {name} is not a unique FP32 Add output"
+            ));
+        }
+        result.insert(index);
+    }
+    Ok(result)
 }
 
 /// Preserve output projections and their arithmetic/structural tails uniformly.
@@ -550,7 +657,7 @@ fn infer_outputs(node: &NodeProto, types: &BTreeMap<String, i32>) -> Vec<Option<
         "Equal" | "Greater" | "GreaterOrEqual" | "Less" | "LessOrEqual" | "And" | "Or" | "Xor"
         | "Not" | "IsInf" | "IsNaN" => Some(BOOL),
         "Where" => input(1),
-        "Range" | "Dropout" | "LayerNormalization" | "BatchNormalization" | "Pow"
+        "Range" | "Dropout" | "LayerNormalization" | "BatchNormalization" | "Pow" | "Softmax"
         | "LogSoftmax" => input(0),
         _ if data_inputs(node).is_some() => input(0),
         _ => None,
@@ -591,11 +698,11 @@ fn data_inputs(node: &NodeProto) -> Option<Vec<usize>> {
         | "Cos" | "Cosh" | "Elu" | "Erf" | "Exp" | "Flatten" | "Floor" | "GlobalAveragePool"
         | "GlobalMaxPool" | "HardSigmoid" | "HardSwish" | "Identity" | "LeakyRelu" | "Log"
         | "MaxPool" | "Neg" | "Reciprocal" | "Relu" | "Round" | "Selu" | "Sigmoid" | "Sign"
-        | "Sin" | "Sinh" | "Softmax" | "Softplus" | "Softsign" | "Sqrt" | "Tan" | "Tanh"
-        | "Transpose" | "Gather" | "GatherElements" | "GatherND" | "Reshape" | "Resize"
-        | "Slice" | "Split" | "Squeeze" | "Unsqueeze" | "Tile" | "Expand" | "TopK" | "ReduceL1"
-        | "ReduceL2" | "ReduceLogSum" | "ReduceLogSumExp" | "ReduceMax" | "ReduceMean"
-        | "ReduceMin" | "ReduceProd" | "ReduceSum" | "ReduceSumSquare" => Some(vec![0]),
+        | "Sin" | "Sinh" | "Softplus" | "Softsign" | "Sqrt" | "Tan" | "Tanh" | "Transpose"
+        | "Gather" | "GatherElements" | "GatherND" | "Reshape" | "Resize" | "Slice" | "Split"
+        | "Squeeze" | "Unsqueeze" | "Tile" | "Expand" | "TopK" | "ReduceL1" | "ReduceL2"
+        | "ReduceLogSum" | "ReduceLogSumExp" | "ReduceMax" | "ReduceMean" | "ReduceMin"
+        | "ReduceProd" | "ReduceSum" | "ReduceSumSquare" => Some(vec![0]),
         "Add" | "Sub" | "Mul" | "Div" | "MatMul" | "PRelu" | "Pow" => Some(vec![0, 1]),
         "Conv" | "ConvTranspose" | "Gemm" => Some((0..node.input.len()).collect()),
         // Keep normalization, including its accumulation/statistics, in FP32.
@@ -1260,6 +1367,55 @@ mod tests {
                 .contains(&f32::MIN)
         );
         assert!(report.reasons.iter().any(|r| r.contains("out-of-range")));
+    }
+
+    #[test]
+    fn fp32_probabilities_keep_dynamic_reductions_and_allow_static_projections() {
+        for overridable in [false, true] {
+            let mut m = model(
+                vec![
+                    node("Softmax", &["x"], &["probabilities"]),
+                    node("MatMul", &["probabilities", "values"], &["weighted"]),
+                    node("MatMul", &["probabilities", "projection"], &["projected"]),
+                ],
+                vec![value("x", FLOAT), value("values", FLOAT)],
+                vec![value("weighted", FLOAT), value("projected", FLOAT)],
+            );
+            m.graph
+                .as_mut()
+                .unwrap()
+                .initializer
+                .push(floats("projection", vec![1.0, 2.0]));
+            if overridable {
+                m.graph
+                    .as_mut()
+                    .unwrap()
+                    .initializer
+                    .push(floats("values", vec![3.0, 4.0]));
+            }
+            let report = lower(&mut m).unwrap();
+            assert_eq!(report.converted_nodes, 1);
+            let graph = m.graph.as_ref().unwrap();
+            let weighted = graph
+                .node
+                .iter()
+                .find(|node| node.output == ["weighted"])
+                .unwrap();
+            assert_eq!(weighted.op_type, "MatMul");
+            assert_eq!(weighted.input, ["probabilities", "values"]);
+            let projection = graph
+                .node
+                .iter()
+                .find(|node| node.op_type == "MatMul" && node.output != ["weighted"])
+                .unwrap();
+            assert_ne!(projection.input[0], "probabilities");
+            assert!(
+                graph
+                    .node
+                    .iter()
+                    .any(|node| node.op_type == "Cast" && node.input == ["probabilities"])
+            );
+        }
     }
 
     #[test]

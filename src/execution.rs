@@ -10,6 +10,8 @@ use serde::{Deserialize, Serialize};
 mod graph;
 pub use graph::{ExecutionInfo, Graph};
 #[cfg(all(feature = "coreml", target_os = "macos"))]
+mod attention;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
 pub(crate) mod cache;
 #[cfg(all(feature = "coreml", target_os = "macos"))]
 mod layer_norm;
@@ -19,6 +21,8 @@ mod normalize;
 mod precision;
 #[cfg(all(feature = "coreml", target_os = "macos"))]
 mod safety;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+mod skip_layer_norm;
 
 /// Resolved generic compiler policy. This does not establish hardware placement.
 #[derive(Clone, Debug, Deserialize, Serialize)]
