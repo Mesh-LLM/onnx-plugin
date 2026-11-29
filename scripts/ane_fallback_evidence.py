@@ -6,6 +6,7 @@ A missing or invalid receipt is retained as UNPROVEN, never replaced with zero.
 from collections import Counter
 import hashlib
 import json
+from benchmark_zero_touch import ane_policy_errors
 import math
 from pathlib import Path
 import re
@@ -254,6 +255,7 @@ def validate_receipt(payload, binding, catalog, compiler):
     require(isinstance(payload, dict) and payload.get('schema') == 'mesh-onnx.graph-execution.v1', 'unsupported graph receipt schema')
     execution = payload.get('execution')
     require(isinstance(execution, dict), 'execution object missing')
+    require(not ane_policy_errors(execution, binding['device']), 'CPUOnly control cannot qualify as ANE fallback/placement evidence; raw receipts retained')
     requested, resolved = execution.get('requested_device'), execution.get('resolved_device')
     require(requested == binding['device'] and resolved in ('cpu', 'ane'), 'requested/resolved device differs or is unsupported')
     require(requested != 'cpu' or resolved == 'cpu', 'CPU control resolved to another device')

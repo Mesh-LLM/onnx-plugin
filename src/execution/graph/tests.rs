@@ -72,6 +72,7 @@ fn surrogate(original: &ModelProto, candidate: &ModelProto) -> Result<Graph> {
         specialized: VecDeque::from([(Vec::new(), cpu(candidate)?)]),
         preparation: PreparationInfo::default(),
         resolved_device: Device::Ane,
+        coreml_cpu_only_control: false,
         original_path: PathBuf::new(),
         cpu_fallback: None,
         cpu_shapes: BTreeMap::new(),

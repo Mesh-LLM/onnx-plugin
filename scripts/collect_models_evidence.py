@@ -9,6 +9,7 @@ from pathlib import Path
 import signal
 import subprocess
 import sys
+from benchmark_zero_touch import IneligibleAneControl, ane_policy_errors
 
 TASKS = ("indra", "clip", "whisper", "depth")
 
@@ -89,6 +90,9 @@ def expected(plan, task, device):
 def validate_fields(actual, wanted, label):
     for key, value in wanted.items():
         require(actual.get(key) == value, f"{label}: registered {key} mismatch")
+    errors = ane_policy_errors(actual, wanted.get("device", actual.get("device")))
+    if errors:
+        raise IneligibleAneControl(f"{label}: {'; '.join(errors)}")
 
 
 def diagnostic(args, plan, task, device, directory, env):
@@ -268,7 +272,7 @@ def main():
                 require(sha(args.binary) == plan["binary_sha256"], "registered executable changed during evidence stage")
                 results[task][stage] = {"status": "complete"}
             except (RuntimeError, OSError, ValueError, KeyError, subprocess.SubprocessError) as error:
-                failure = {"status": "NOT RUN", "task": task, "stage": stage, "error": str(error),
+                failure = {"status": "INELIGIBLE CONTROL" if isinstance(error, IneligibleAneControl) else "NOT RUN", "task": task, "stage": stage, "error": str(error),
                            "error_type": type(error).__name__, "binary_sha256": plan["binary_sha256"],
                            "limits": "Logs and partial output directories are retained. Failed jobs are not silently restarted."}
                 # A new numbered error preserves every failed resume attempt.

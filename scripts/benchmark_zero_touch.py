@@ -51,6 +51,37 @@ FIXTURES = {
 NATIVE_FIELDS = ("task", "device", "cpu_threads", "runtime", "load_ms", "warmup_ms",
                  "samples_ms", "peak_rss_bytes", "finite_outputs", "repeat_content_exact",
                  "task_structure_valid", "generated_tokens")
+POLICY_FIELDS = ("coreml_cpu_only_control", "cpu_only_control", "coreml_cpu_only", "compute_units", "coreml_compute_units", "coreml_policy", "execution_info", "native_policy")
+
+
+class IneligibleAneControl(RuntimeError):
+    """Execution is retained, but a CPUOnly control cannot qualify as ANE."""
+
+
+def cpu_only_control(native):
+    """Recognize native policy metadata, never placement.cpu_only CPU baselines."""
+    if not isinstance(native, dict):
+        return False
+    if any(native.get(key) is True for key in ("coreml_cpu_only_control", "cpu_only_control", "coreml_cpu_only")):
+        return True
+    if any(native.get(key) == "CPUOnly" for key in ("compute_units", "coreml_compute_units")):
+        return True
+    return any(cpu_only_control(native.get(key)) for key in
+               ("coreml_policy", "execution_info", "native_policy", "public_ep_policy"))
+
+
+def ane_policy_errors(native, device, environment=None):
+    if device != "ane":
+        return []
+    if cpu_only_control(native):
+        return ["CPUOnly control is ineligible for ANE evidence/performance; native timings retained as diagnostic"]
+    if environment is not None and environment.get("ONNX_COREML_CPU_ONLY_CONTROL") == "1":
+        return ["inherited CPUOnly control environment is ineligible for ANE evidence/performance; native timings retained as diagnostic"]
+    return []
+
+
+def native_fields(native):
+    return {key: native.get(key) for key in (*NATIVE_FIELDS, *(key for key in POLICY_FIELDS if key in native))}
 
 
 def require(condition, message):
@@ -378,8 +409,8 @@ def tensor_binding(bundle_path, actual):
     return identities(expected) == identities(actual)
 
 
-def validate_native(native, task, case, device, threads, warmups, iterations):
-    problems = []
+def validate_native(native, task, case, device, threads, warmups, iterations, environment=None):
+    problems = ane_policy_errors(native, device, environment)
     for name, wanted in (("task", task), ("device", device), ("cpu_threads", threads), ("diagnostic", False)):
         if native.get(name) != wanted:
             problems.append(f"resolved {name}: {native.get(name)!r} != {wanted!r}")
@@ -425,7 +456,7 @@ def verify_record(directory, expected, plan_sha):
         require(path.is_file() and digest(path) == item["sha256"], f"checkpoint artifact changed: {path}")
     if record["status"] == "measured":
         native = read(directory / "native.json.gz")
-        require(json_safe({key: native.get(key) for key in NATIVE_FIELDS}) == record["native"], f"checkpoint timing metadata differs from original native output: {directory}")
+        require(json_safe(native_fields(native)) == record["native"], f"checkpoint timing metadata differs from original native output: {directory}")
     return record
 
 
@@ -476,7 +507,7 @@ def run_cell(args, plan, stage, task, case, device, threads, label, warmups, ite
         try:
             native = read(output)
             require(isinstance(native, dict), "native JSON must be an object")
-            problems = validate_native(native, task, case, device, threads, warmups, iterations)
+            problems = validate_native(native, task, case, device, threads, warmups, iterations, environment=os.environ)
         except (ValueError, TypeError, KeyError, RuntimeError, OSError) as exception:
             error = error or f"native JSON invalid: {type(exception).__name__}: {exception}"
         # Preserve exact original bytes, including invalid/partial output, losslessly.
@@ -495,7 +526,7 @@ def run_cell(args, plan, stage, task, case, device, threads, label, warmups, ite
     measured = bool(samples) and all(type(x) in (int, float) and math.isfinite(x) and x > 0 for x in samples)
     if not measured and error is None:
         error = "native output contains no positive finite timed samples"
-    fields = json_safe({key: native.get(key) for key in NATIVE_FIELDS}) if isinstance(native, dict) else {}
+    fields = json_safe(native_fields(native)) if isinstance(native, dict) else {}
     record = {"schema": "mesh-onnx.zero-touch-cell.v1", "requested": requested, "plan_sha256": plan_sha,
               "status": "measured" if measured else "NOT RUN", "error": error,
               "configuration_valid": not problems and measured and code == 0 and error is None,
@@ -516,7 +547,7 @@ def run_cell(args, plan, stage, task, case, device, threads, label, warmups, ite
 
 
 def usable(record):
-    return record["status"] == "measured" and record["configuration_valid"] and all(record["integrity"][key]["valid"] for key in ("before", "after"))
+    return record["status"] == "measured" and record["configuration_valid"] and not ane_policy_errors(record.get("native"), record.get("requested", {}).get("device")) and all(record["integrity"][key]["valid"] for key in ("before", "after"))
 
 
 def geomean(values):

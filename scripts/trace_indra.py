@@ -4,10 +4,12 @@ import argparse
 from collections import Counter
 import hashlib
 import json
+import os
 from pathlib import Path
 import subprocess
 import time
 import xml.etree.ElementTree as ET
+from benchmark_zero_touch import ane_policy_errors, cpu_only_control
 
 
 def summarize(path):
@@ -98,6 +100,13 @@ def main():
               "image_sha256": hashlib.sha256(args.image.read_bytes()).hexdigest(),
               "script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               "limits": "System-wide hardware activity; correlate with matched CPU control and partition placement. Instrumented timings are excluded from the benchmark."}
+    try:
+        native = json.loads((args.out / 'engine.json').read_text())
+        result['cpu_only_control'] = cpu_only_control(native) or (args.device == 'ane' and os.environ.get('ONNX_COREML_CPU_ONLY_CONTROL') == '1')
+        result['ane_policy_errors'] = ane_policy_errors(result, args.device)
+    except (ValueError, TypeError) as error:
+        result['ane_policy_errors'] = [f'native policy unreadable: {type(error).__name__}: {error}']
+    result['ane_policy_valid'] = not result['ane_policy_errors']
     (args.out / "hardware-summary.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps({"device": args.device, "schemas": {key: {k: v for k, v in value.items() if k != "intervals"} for key, value in reports.items()}}, indent=2))
 

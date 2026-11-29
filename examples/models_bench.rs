@@ -150,6 +150,14 @@ fn main() -> Result<()> {
         device: args.device,
         diagnostics: args.diagnostics.clone(),
     };
+    options.validate()?;
+    #[cfg(feature = "coreml-cpu-control")]
+    let coreml_policy = options.coreml_control_info()?;
+    #[cfg(not(feature = "coreml-cpu-control"))]
+    let coreml_policy = json!({"coreml_cpu_only_control":false,"feature_enabled":false,
+        "frontend_device":args.device,"resolved_policy_device":args.device,
+        "compute_units":if args.device == Device::Ane {Some("CPUAndNeuralEngine")} else {None},
+        "cache_namespace":"default","gpu_enabled":false,"scope":"Configured policy only; actual provider coverage and ANE placement require independent evidence"});
     if let Some(directory) = &args.diagnostics {
         std::fs::create_dir(directory).context("diagnostics requires a fresh directory")?;
     }
@@ -240,6 +248,9 @@ fn main() -> Result<()> {
     let task = format!("{:?}", args.task).to_lowercase();
     let report = json!({
         "task":task,"device":args.device,"cpu_threads":args.cpu_threads,
+        "coreml_cpu_only_control":coreml_policy["coreml_cpu_only_control"],
+        "engine_policy":if coreml_policy["coreml_cpu_only_control"] == true {"generic_prepared_coreml_cpu_only_control"} else if args.device == Device::Ane {"ordinary_public_coreml"} else {"original_ort_cpu"},
+        "coreml_policy":coreml_policy,
         "diagnostic":args.diagnostics.is_some(),"load_ms":load_ms,
         "warmup_ms":warmup_ms,"samples_ms":samples_ms,"content":reference,
         "changed_outputs":changed_outputs,"repeat_content_exact":repeat_content_exact,

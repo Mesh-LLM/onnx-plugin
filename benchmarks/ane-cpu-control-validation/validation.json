@@ -1,0 +1,170 @@
+{
+  "schema": "mesh-onnx.cpu-control-validation.v1",
+  "qualification": {
+    "performance": "UNPROVEN",
+    "hardware": "UNPROVEN",
+    "full_goal": "INCOMPLETE"
+  },
+  "rust_payload_sha256": {
+    "Cargo.lock": "6ce5e894420f332958f2e7d0de19f4cd9b08f47937b882548883346067594b9c",
+    "Cargo.toml": "201dbbfa82a08a41bcc274eac3040044622179d54cea90a96c0189e116d50f98",
+    "examples/graph_bench.rs": "d5841f64d62eb3f85857becbfce757114f7033b7abe74fd5cd85929f849041d5",
+    "examples/heldout_bench.rs": "5c46dc227f5ca5a062e43c0de4f2620b3f4b870face8cbef41ec52bf71797e8b",
+    "examples/indra_bench.rs": "218201fe0f4e2cc540bb7d2dd075a62286653f43732b4381209941c30be76ce2",
+    "examples/indra_quality.rs": "ff7a1e2521cb8b309d3278db9fdd3e6e2d201cbbe7ab63cbcebdb9e1fe49c65e",
+    "examples/models_bench.rs": "2115c8dacaa63102996d4e5f568171b54dd06191e66ecabc8dbc8a3471ebf341",
+    "examples/prepare_ane_inputs.rs": "fb41a0d33accfb6a83bf44749f240122d7bc99197133da413247d4d182100214",
+    "src/adapters/clip.rs": "8b7de7326f1225f4322009493938c8edf36aea7d1162c34e6b87a52b049ff1d7",
+    "src/adapters/depth.rs": "c3a4fefdf432733563d42c2e43dc01f7d88cf80207cc07a0895d43fccefcf252",
+    "src/adapters/mod.rs": "4074833200a0804e500bd38426a15660947fc24d6d2cd552c14a92469ee70800",
+    "src/adapters/pixels.rs": "776ecad6e58599927cde0f42b53d38e8827f4d5014c5509a1dd15a4b3d637ea2",
+    "src/adapters/whisper/audio.rs": "d6062a45b691c1845b0554275deb13f3b29cc4b809bee869f2d3d74b5e2c13c0",
+    "src/adapters/whisper/mod.rs": "00aa42122a92bd5608d2f069d80b58ed608aea2b800d7c202a0e5ae1bcfcd8f2",
+    "src/execution.rs": "d862605b1e0c6194b92cc9ea2b716a7255b5a3faef97a8c42ecc396f5e14d0b0",
+    "src/execution/attention.rs": "fd7f2fc04ab26825e95ff7462865813cda59bbdc0d8592087330ae3800bd974a",
+    "src/execution/attention/tests.rs": "aeffbef569e224f2f1c2a31686e0b9136440ccc5bf5cf9f8b7cfa1688ca415e7",
+    "src/execution/cache.rs": "a580af261b0c888a44dc3cd5cfef49ea0f0a3aad65eba316f47ed08980217681",
+    "src/execution/graph.rs": "b3fcbd8d4487e5fe6586aaba1bf61cc79c045bc76fd6a3c9a018fb61f4511714",
+    "src/execution/graph/tests.rs": "08c62c025dd5ec65f9a4ebb7c39c6544bd3efef12b5d672144c6b7cc51ca46ae",
+    "src/execution/layer_norm.rs": "cd0783c6130c938c69b59b0ba2cc570833b5f0d5d089e3b4e82a7833b1a28fae",
+    "src/execution/normalize.rs": "20622ccdcd3727c0ad0d8b30d9a9bff4dc33f5a1ac4b9ee2a878dea6bdaf1eae",
+    "src/execution/precision.rs": "f9205d3965c481e6712cabe70ed4d319cf050f63ea58f0a1f229920f0d52c0ef",
+    "src/execution/safety.rs": "afced69d7d6c601275a1473d47ffbafcd56c1cc45444e31df9568b7fd9b2d225",
+    "src/execution/skip_layer_norm.rs": "36162e11a789ce4d3606ff6963d33d73bcc714d7bc4d3bf9afc96e6c3242d493",
+    "src/execution/skip_layer_norm/tests.rs": "7d347084c3e4ff187bbab345d54cd42787c86f254e2e119f702c871ce09ca81b",
+    "src/lib.rs": "7dc945568ef30f48998900b5dd45b574db38f1d8a07f80407ef9c6b40cc8e045",
+    "src/main.rs": "0b9143ab113e1666d09db5d06b0737166f45156273958992863a68d63c1266b8",
+    "src/ocr/component_tests.rs": "19ffce0e604af5e0ac2892f37c7cb9365c98e18c2e54e32421673d9718af0681",
+    "src/ocr/detection.rs": "1639b38cde19132dbd4469604f99fab6864365d7c6be31440bb7bf36474c667c",
+    "src/ocr/document.rs": "d66d331e9f41beb86008d60e71ac9e7523254523f1b727c320aff8868de397d0",
+    "src/ocr/layout.rs": "13509991040052b3a4c4ee2bfd727cdbfde008f3f73aa0c6bc30cd5112ea9c36",
+    "src/ocr/math.rs": "373b157e834673c3050ac1be760c908425d9856f5b3750feb4d71f11c23639df",
+    "src/ocr/mod.rs": "368b01986c0a0b30eb29ed4f8bb2c28223e668d927e898faad3193ffd58c3c71",
+    "src/ocr/orientation.rs": "8b152af967f9d28fa8fe14552a22b14d2aa157a3a4b52a78df9cb6e48dd8bd99",
+    "src/ocr/recognition.rs": "6ca7d28af2d2a7796c2454fac61d0c3fb3ef0fd29391d05cbaaff03181dd0af2",
+    "src/pdf.rs": "b6d739c5478dda293fd5aec899f9e1015cdf2c8b839fbbdd8da4a2ab45b9ad1d",
+    "src/recipes.rs": "17ee4146f51e01ecfc111ab722af770b591310d7d6919fde47227deaa23565a5",
+    "src/registry.rs": "f9b85f58b17fabe5c62fa0ae80381174a5c53cab6a73b8e70d6a777d48d91e40",
+    "src/representation.rs": "77d874959c6e1176335316332f4cbc4e56d6acc60e92e8c88a30b18ce7fcdd4a",
+    "src/requests.rs": "01ae5b2bd07e920b2a02aec218a7be6deacba7ef04242116195febcb5e7f4b44",
+    "src/residency.rs": "a38bf04891efe05b50e09f6263baf4612c1d97b04224b79b7bc7c61787134ad7",
+    "src/server.rs": "042af72309359741791f7f04036f07e2fec10128bfeae7f6968ebac7616f1aee",
+    "tests/generic_execution.rs": "781767babafa80effef810ee486ec9f12fb8de2bf65e8cb6673bb47f2499c19b",
+    "tests/managed_hot_load_live.rs": "f63cdb6a00e33c21b33efe67c214822c4a841d808bf80bd356cc72d6e4498dfe",
+    "tests/support/mod.rs": "175aff58d78e3d41bd4ebae583d39eeab9def4107ab795f68741f72faecf76e1"
+  },
+  "rust_validation_source_inventory_sha256": "62c0110257787293ce091d26fca85e8bef3b52a5b30407291b6cc1651385b64b",
+  "rust_checks": [
+    {
+      "stage": "format",
+      "pass": true,
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "stage": "default-cpu-check",
+      "pass": true,
+      "log_sha256": "d642f4ea12edf8b34efd2d347eb9717da8d50bad45d56626fb7c1a39fc9d1a0a"
+    },
+    {
+      "stage": "clippy-default",
+      "pass": true,
+      "log_sha256": "dae465f39ef90eb3b73515569708d3058c13410adf7fdecc341ac82cfe69db23"
+    },
+    {
+      "stage": "clippy-coreml",
+      "pass": true,
+      "log_sha256": "52e0973cabf214231ee5c1b6e5c2ed1da9a7bffbc0f0dc26b5bf1d4397e425ac"
+    },
+    {
+      "stage": "library-tests-default",
+      "pass": true,
+      "log_sha256": "291317948770d6042314fb5496ea37e99ca9243cd0d35f0f10212e0696a74e8d"
+    },
+    {
+      "stage": "library-tests",
+      "pass": true,
+      "log_sha256": "b638b2d30c7da7361259609cfb437a37fc40f3469971f1969774f7d9090f3ebe"
+    },
+    {
+      "stage": "clippy",
+      "pass": true,
+      "log_sha256": "d26ad34c483e1d7293bfd98a318a50f497a7338362e91cfe02c475838fd01af4"
+    },
+    {
+      "stage": "protocol-quality",
+      "pass": true,
+      "log_sha256": "feabb4add9e2ca3374e538560634d1ec97dc4f4ce89aab12f3d726e36ea9b2f6"
+    },
+    {
+      "stage": "protocol-proof-runner",
+      "pass": true,
+      "log_sha256": "bebaf2c3844c457a30f3bcdd0a5c0d19eb1510b9ecc518dbc61c1ab5b54831d4"
+    },
+    {
+      "stage": "protocol-proof-evidence",
+      "pass": true,
+      "log_sha256": "ac2f16be528bdeaebe7f49a34b9e78da3c3fce9d19ee4f27a05a44140cbcc500"
+    },
+    {
+      "stage": "release",
+      "pass": true,
+      "log_sha256": "747e81f779b1d5f01a6284273069d03fcca914dba71d19102cb63a516572cad3"
+    }
+  ],
+  "public_smoke": {
+    "configuration_pass": true,
+    "bindings_unchanged": true,
+    "scope": "CLIP scan-75pct and MiniLM b4-s32 only; two rounds per engine, functional checks only",
+    "quality": {
+      "clip/cpu-ne-r1": "PASS",
+      "clip/cpu-ne-r2": "PASS",
+      "clip/cpu-only-r1": "FAIL",
+      "clip/cpu-only-r2": "FAIL",
+      "clip/ort-r1": "PASS",
+      "clip/ort-r2": "PASS",
+      "minilm/cpu-ne-r1": "PASS",
+      "minilm/cpu-ne-r2": "PASS",
+      "minilm/cpu-only-r1": "PASS",
+      "minilm/cpu-only-r2": "PASS",
+      "minilm/ort-r1": "PASS",
+      "minilm/ort-r2": "PASS"
+    },
+    "summary_sha256": "9278de762d7dd40a64c33ec968e11359b6bd0c7a6b526f6e43e113653c2a0973"
+  },
+  "harness_guard": {
+    "v1": "Independent review found an unreadable-policy fail-open despite passing synthetic tests; v1 retained locally and not published as ready",
+    "v2": "Independent review clear; malformed/missing/mismatched/explicit-invalid native policy blocks qualification, counts/timings retained",
+    "checks": {
+      "results": [
+        {
+          "stage": "new-control-tests",
+          "returncode": 0,
+          "log_sha256": "87e0fc072e190b6834bcdb944df770cdde91fa9dcf2ead9314a50335f200ed3f"
+        },
+        {
+          "stage": "quality-protocol",
+          "returncode": 0,
+          "log_sha256": "feabb4add9e2ca3374e538560634d1ec97dc4f4ce89aab12f3d726e36ea9b2f6"
+        },
+        {
+          "stage": "default-proof",
+          "returncode": 0,
+          "log_sha256": "e07360e73dcb37526ab42367e64349a7f3834b69527504e37c0a6f9c74a3e0e7"
+        },
+        {
+          "stage": "default-evidence",
+          "returncode": 0,
+          "log_sha256": "3468d4ef9f245d8b7342f8a7d6d287cacd24ee82ba6f9b6ee3c04adbb0d9be15"
+        }
+      ],
+      "all_pass": true,
+      "files_unchanged": true
+    },
+    "guard_manifest_sha256": "7e5402678f92b5f1f68e4b98bdb6b3b7bfdd04a02d2c8e7e39c9a613146810b8"
+  },
+  "limits": [
+    "Validation binds the actual Rust/Cargo file bytes; no new all-model performance claim.",
+    "Local raw logs/registrations/timing files are retained under build/zero-touch-ane/experiments; this derived summary contains no raw profiles or model weights.",
+    "Main also adds the macOS CI feature checks and benchmark documentation; cross-platform CI remains pending until the pushed commit completes."
+  ]
+}

@@ -415,6 +415,14 @@ fn main() -> Result<()> {
         device: args.device,
         diagnostics: args.diagnostics.clone(),
     };
+    options.validate()?;
+    #[cfg(feature = "coreml-cpu-control")]
+    let coreml_policy = options.coreml_control_info()?;
+    #[cfg(not(feature = "coreml-cpu-control"))]
+    let coreml_policy = json!({"coreml_cpu_only_control":false,"feature_enabled":false,
+        "frontend_device":args.device,"resolved_policy_device":args.device,
+        "compute_units":if args.device == Device::Ane {Some("CPUAndNeuralEngine")} else {None},
+        "cache_namespace":"default","gpu_enabled":false,"scope":"Configured policy only; actual provider coverage and ANE placement require independent evidence"});
     let model = args.model_dir.join(match args.task {
         Task::Mobilenet => "mobilenetv2-12.onnx",
         Task::Minilm => "onnx/model.onnx",
@@ -558,6 +566,9 @@ fn main() -> Result<()> {
         Task::Minilm => "minilm",
     };
     let report = json!({
+        "coreml_cpu_only_control":coreml_policy["coreml_cpu_only_control"],
+        "engine_policy":if coreml_policy["coreml_cpu_only_control"] == true {"generic_prepared_coreml_cpu_only_control"} else if args.device == Device::Ane {"ordinary_public_coreml"} else {"original_ort_cpu"},
+        "coreml_policy":coreml_policy,
         "schema":"mesh-onnx.heldout-task-benchmark.v1","task":task,"model":model,
         "device":args.device,"cpu_threads":args.cpu_threads,"batch":args.batch,
         "sequence_length":if matches!(args.task,Task::Minilm) {Some(args.sequence_length)} else {None},

@@ -141,6 +141,9 @@ pub struct ExecutionInfo {
     pub attempted_calls: u64,
     pub requested_device: Device,
     pub resolved_device: Device,
+    pub coreml_cpu_only_control: bool,
+    /// Configured units; provider partition coverage requires diagnostics.
+    pub coreml_compute_units: Option<&'static str>,
     pub graph_options: GraphOptions,
     pub resident_specializations: usize,
     pub hardware_placement: &'static str,
@@ -161,6 +164,7 @@ pub struct Graph {
     specialized: VecDeque<(Dimensions, Session)>,
     preparation: PreparationInfo,
     resolved_device: Device,
+    coreml_cpu_only_control: bool,
     original_path: PathBuf,
     cpu_fallback: Option<Session>,
     cpu_shapes: BTreeMap<Dimensions, String>,
@@ -175,6 +179,7 @@ impl Graph {
         mut graph_options: GraphOptions,
     ) -> Result<Self> {
         options.validate()?;
+        let coreml_cpu_only_control = options.coreml_cpu_only_control()?;
         #[cfg(all(feature = "coreml", target_os = "macos"))]
         let (path, original_path, cache_identity, preparation) = if options.device == Device::Ane {
             let (prepared, original, identity, info) =
@@ -250,6 +255,7 @@ impl Graph {
             specialized: VecDeque::new(),
             preparation,
             resolved_device,
+            coreml_cpu_only_control,
             original_path,
             cpu_fallback: None,
             cpu_shapes: BTreeMap::new(),
@@ -271,13 +277,29 @@ impl Graph {
         self.prototype.outputs()
     }
     pub fn execution_info(&self) -> ExecutionInfo {
+        let mut finite_guard = self.finite_guard.clone();
+        if self.coreml_cpu_only_control {
+            finite_guard.last_device = finite_guard.last_device.map(|_| Device::Cpu);
+        }
         ExecutionInfo {
             attempted_calls: self.attempted_calls,
             requested_device: self.options.device,
-            resolved_device: self.resolved_device,
+            resolved_device: if self.coreml_cpu_only_control {
+                Device::Cpu
+            } else {
+                self.resolved_device
+            },
+            coreml_cpu_only_control: self.coreml_cpu_only_control,
+            coreml_compute_units: if self.coreml_cpu_only_control {
+                Some("CPUOnly")
+            } else if self.resolved_device == Device::Ane {
+                Some("CPUAndNeuralEngine")
+            } else {
+                None
+            },
             graph_options: self.graph_options,
             preparation: self.preparation.clone(),
-            finite_guard: self.finite_guard.clone(),
+            finite_guard,
             cpu_shape_routes: self
                 .cpu_shapes
                 .iter()
@@ -290,7 +312,9 @@ impl Graph {
                 || self.resolved_device == Device::Cpu
                 || (self.graph_options.specialize_shapes && self.options.diagnostics.is_none()),
             resident_specializations: self.specialized.len(),
-            hardware_placement: if self.resolved_device == Device::Cpu {
+            hardware_placement: if self.coreml_cpu_only_control {
+                "CoreML CPUOnly control; no ANE/GPU permitted by provider policy; ORT CPU fallback remains enabled"
+            } else if self.resolved_device == Device::Cpu {
                 "cpu"
             } else {
                 "unverified; inspect compute plans and hardware traces"

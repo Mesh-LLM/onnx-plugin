@@ -24,6 +24,7 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 from trace_indra import summarize
+from benchmark_zero_touch import ane_policy_errors, cpu_only_control
 
 
 HELDOUT = {'mobilenet', 'minilm'}
@@ -329,6 +330,14 @@ def main():
             result[name + '_sha256'] = record['sha256']
         if (args.out / 'engine.json').is_file():
             result['engine_output'] = file_record(args.out / 'engine.json')
+            try:
+                native = json.loads((args.out / 'engine.json').read_text())
+                result['cpu_only_control'] = cpu_only_control(native) or (args.device == 'ane' and os.environ.get('ONNX_COREML_CPU_ONLY_CONTROL') == '1')
+                result['native_policy'] = {key: native[key] for key in ('coreml_cpu_only_control', 'cpu_only_control', 'coreml_policy', 'execution_info') if key in native}
+                result['ane_policy_errors'] = ane_policy_errors(result, args.device)
+            except (ValueError, TypeError) as error:
+                result['ane_policy_errors'] = [f'native policy unreadable: {type(error).__name__}: {error}']
+            result['ane_policy_valid'] = not result['ane_policy_errors']
         write_json(args.out / 'hardware-summary.json', result)
     print(json.dumps({key: value for key, value in result.items()
                       if key not in ('schemas', 'provenance_before', 'provenance_after')}, indent=2), flush=True)

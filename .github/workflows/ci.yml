@@ -44,6 +44,7 @@ jobs:
           python3 scripts/test_zero_touch_quality.py
           python3 -m unittest discover -s scripts -p test_default_proof_runner.py
           python3 -m unittest discover -s scripts -p test_default_ane_evidence.py
+          python3 -m unittest discover -s scripts -p test_cpu_only_harness_policy.py
 
       - name: Prepare Windows DLL output directories
         if: runner.os == 'Windows'
@@ -64,3 +65,5 @@ jobs:
         run: |
           cargo clippy --all-targets --locked --features coreml -- -D warnings
           cargo test --locked --features coreml
+          cargo clippy --all-targets --locked --features coreml-cpu-control -- -D warnings
+          cargo test --locked --features coreml-cpu-control

@@ -10,6 +10,8 @@ repository = "https://github.com/Mesh-LLM/onnx"
 default = []
 # Requires an ONNX Runtime build that includes the Core ML execution provider.
 coreml = ["ort/coreml", "ort/half", "dep:onnx-protobuf", "dep:protobuf", "dep:half", "dep:sha2", "dep:dirs"]
+# Benchmark-only CPUOnly control; requires explicit environment opt-in.
+coreml-cpu-control = ["coreml"]
 
 [dependencies]
 anyhow = "1"
