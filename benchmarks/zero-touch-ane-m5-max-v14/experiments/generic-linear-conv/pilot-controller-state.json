@@ -1,0 +1,28 @@
+{
+  "pid": 54705,
+  "phase": "finished",
+  "utc": "2026-11-29T07:33:59.370770+00:00",
+  "terminal": true,
+  "results": [
+    {
+      "stage": "collect",
+      "pid": 84209,
+      "command": [
+        "python3",
+        "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv/pilot_proposed.py",
+        "collect"
+      ],
+      "returncode": 0
+    },
+    {
+      "stage": "report",
+      "pid": 84629,
+      "command": [
+        "python3",
+        "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv/pilot_proposed.py",
+        "report"
+      ],
+      "returncode": 0
+    }
+  ]
+}

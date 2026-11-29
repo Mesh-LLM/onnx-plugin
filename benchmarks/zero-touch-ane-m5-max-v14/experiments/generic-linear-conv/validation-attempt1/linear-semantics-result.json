@@ -1,0 +1,7 @@
+{
+  "elapsed_seconds": 20.652191459,
+  "log": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv/validation-attempt1/linear-semantics.log",
+  "log_sha256": "9683f8e3da6dccddccd4ebcfcf6f36b9a1c14e7eeeb299e7d77ca784e132ac20",
+  "returncode": 101,
+  "stage": "linear-semantics"
+}

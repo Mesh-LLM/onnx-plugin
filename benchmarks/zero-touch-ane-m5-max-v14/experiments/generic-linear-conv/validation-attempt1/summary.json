@@ -1,0 +1,31 @@
+{
+  "all_pass": false,
+  "all_requested_stages_complete": false,
+  "binaries": {},
+  "results": [
+    {
+      "elapsed_seconds": 20.652191459,
+      "log": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv/validation-attempt1/linear-semantics.log",
+      "log_sha256": "9683f8e3da6dccddccd4ebcfcf6f36b9a1c14e7eeeb299e7d77ca784e132ac20",
+      "returncode": 101,
+      "stage": "linear-semantics"
+    },
+    {
+      "elapsed_seconds": 0.25092237499999825,
+      "log": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv/validation-attempt1/zero-input-routing.log",
+      "log_sha256": "19dcf17336f1977dc155ff422e329f6637e444d0a32b671247fec91a6c6ba283",
+      "returncode": 101,
+      "stage": "zero-input-routing"
+    },
+    {
+      "elapsed_seconds": 3.3561688750000016,
+      "log": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv/validation-attempt1/clippy.log",
+      "log_sha256": "66acfb348fa6ae7def5b04365b912304faadfbceafbe6bccffe85670be1776eb",
+      "returncode": 101,
+      "stage": "clippy"
+    }
+  ],
+  "source_sha256": "e60d2e2bf17aede957575e8c70b4455bcea682b52c944afe7657e34def151d10",
+  "source_unchanged": true,
+  "timing_and_hardware": "UNPROVEN; no model benchmark or recorder was launched"
+}

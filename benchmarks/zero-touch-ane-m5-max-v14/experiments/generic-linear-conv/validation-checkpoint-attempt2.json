@@ -1,0 +1,29 @@
+{
+  "focused": {
+    "clippy": "PASS",
+    "empty_ingress_passed": 2,
+    "linear_passed": 7,
+    "release_build": "PASS"
+  },
+  "full_library": {
+    "failed": 0,
+    "ignored": 19,
+    "passed": 152,
+    "summary_sha256": "fc6d1cd4d52d82b31cd6c796e2c620356e7b7a4a0f4c44f10e334f5b2b65cea6"
+  },
+  "independent_read_only_review": {
+    "file_sha256": {
+      "src/execution/graph.rs": "d84b0ea991ed9781466d5f2f2a346b00326b14b82cff7b621ca95d10ee2ae7a9",
+      "src/execution/graph/tests.rs": "107929acdded0047fbd80a67e928c9bca4a33865d1ac9a7c9f0f68c780d32f98",
+      "src/execution/linear.rs": "7b3817269e7a087fb07a39ddf30255411bc89dbf8915014021d9f7981b18f0e9",
+      "src/execution/linear/tests.rs": "1bec7e596c5ac2ee1e00d40f19f5cfbc484878b8305ece61b41fe65941ee6ed1"
+    },
+    "finding": "No new concrete valid-graph semantic blocker found; prior multidimensional Gather and backward annotation narrowing issues excluded",
+    "reviewer": "generic_attention_candidate"
+  },
+  "main_runtime_integrated": false,
+  "physical_ANE": "UNPROVEN",
+  "production_timing": "NOT RUN",
+  "schema": "mesh-onnx.linear-conv-validation-checkpoint.v1",
+  "source_sha256": "8f24ac514d51d0aa771033ad813c1b5adf7375782512359edf1ff6c6f3ce9991"
+}

@@ -1,0 +1,152 @@
+<?xml version="1.0"?>
+
+<trace-toc>
+    <run number="1">
+        <info>
+            <target>
+                <device platform="macOS" model="MacBook Pro" memory-size="137438953472" name="carbon (2)" os-version="27.2.1 (26B131)" uuid="15C56942-8551-5312-AF9D-36ED5844FAB2"/>
+                <all-processes/>
+            </target>
+            <summary>
+                <start-date>2026-11-29T18:34:37.281+11:00</start-date>
+                <end-date>2026-11-29T18:34:45.597+11:00</end-date>
+                <duration>8.316114</duration>
+                <end-reason>Time limit reached</end-reason>
+                <instruments-version>27.2 (27B52)</instruments-version>
+                <template-name>Blank</template-name>
+                <recording-mode>Deferred</recording-mode>
+                <time-limit>8 seconds</time-limit>
+            </summary>
+        </info>
+        <processes>
+            <process name="mdworker_shared" pid="85052" path="/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared"/>
+            <process name="git" pid="85115" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="ssh" pid="85022" path="Unknown"/>
+            <process name="git" pid="85135" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="mlhostd" pid="85064" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.OG668n/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/mlhostd"/>
+            <process name="security" pid="85066" path="Unknown"/>
+            <process name="git" pid="85175" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="netstat" pid="85076" path="Unknown"/>
+            <process name="git" pid="85298" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85179" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85187" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="security" pid="85070" path="Unknown"/>
+            <process name="git" pid="85127" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85290" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85027" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85091" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85191" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85262" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="ssh" pid="85045" path="Unknown"/>
+            <process name="git" pid="85026" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85270" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="zsh" pid="85060" path="Unknown"/>
+            <process name="gh" pid="85071" path="/opt/homebrew/Cellar/gh/2.102.0/bin/gh"/>
+            <process name="jy" pid="85079" path="/Users/jdumay/.local/bin/jy"/>
+            <process name="git" pid="85099" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85155" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85212" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="gh" pid="85063" path="/opt/homebrew/Cellar/gh/2.102.0/bin/gh"/>
+            <process name="ssh" pid="85036" path="Unknown"/>
+            <process name="managedappdistributiond" pid="85032" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.GFTadA/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/ManagedAppDistribution.framework/Support/managedappdistributiond"/>
+            <process name="git" pid="85199" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="ps" pid="85056" path="Unknown"/>
+            <process name="git" pid="85236" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85151" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85020" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="security" pid="85031" path="Unknown"/>
+            <process name="git" pid="85123" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="infocmp" pid="85065" path="Unknown"/>
+            <process name="zsh" pid="85037" path="Unknown"/>
+            <process name="pairedsyncd" pid="85074" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.OG668n/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/PairedSync.framework/Support/pairedsyncd"/>
+            <process name="git" pid="85203" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85167" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="zsh" pid="85023" path="Unknown"/>
+            <process name="git" pid="85119" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85159" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85224" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85228" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85286" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="grep" pid="85048" path="Unknown"/>
+            <process name="git" pid="85294" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85171" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="infocmp" pid="85069" path="Unknown"/>
+            <process name="gh" pid="85054" path="/opt/homebrew/Cellar/gh/2.102.0/bin/gh"/>
+            <process name="git" pid="85266" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="ps" pid="85077" path="Unknown"/>
+            <process name="git" pid="85240" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85281" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="python3.12" pid="85062" path="/Users/jdumay/.local/share/uv/python/cpython-3.12.15-macos-aarch64-none/bin/python3.12"/>
+            <process name="security" pid="85055" path="Unknown"/>
+            <process name="git" pid="85029" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85208" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85028" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="cat" pid="85083" path="Unknown"/>
+            <process name="infocmp" pid="85072" path="Unknown"/>
+            <process name="git" pid="85143" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85163" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="mdworker_shared" pid="85051" path="/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared"/>
+            <process name="ps" pid="85058" path="Unknown"/>
+            <process name="jy" pid="85081" path="/Users/jdumay/.local/bin/jy"/>
+            <process name="git" pid="85043" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="security" pid="85073" path="Unknown"/>
+            <process name="git" pid="85256" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85034" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="gh" pid="85033" path="/opt/homebrew/Cellar/gh/2.102.0/bin/gh"/>
+            <process name="git" pid="85035" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="gh" pid="85068" path="/opt/homebrew/Cellar/gh/2.102.0/bin/gh"/>
+            <process name="proactiveeventtrackerd" pid="85057" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.OG668n/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/proactiveeventtrackerd"/>
+            <process name="proactiveeventtrackerd" pid="85059" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.GFTadA/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/proactiveeventtrackerd"/>
+            <process name="security" pid="85040" path="Unknown"/>
+            <process name="grep" pid="85039" path="Unknown"/>
+            <process name="netstat" pid="85044" path="Unknown"/>
+            <process name="git" pid="85021" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="pairedsyncd" pid="85067" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.GFTadA/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/PairedSync.framework/Support/pairedsyncd"/>
+            <process name="gh" pid="85019" path="/opt/homebrew/Cellar/gh/2.102.0/bin/gh"/>
+            <process name="git" pid="85139" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85252" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85030" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="mdworker_shared" pid="85050" path="/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared"/>
+            <process name="git" pid="85107" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85216" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85042" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85111" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="security" pid="85053" path="Unknown"/>
+            <process name="git" pid="85248" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85195" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85147" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="managedappdistributiond" pid="85082" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.OG668n/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/ManagedAppDistribution.framework/Support/managedappdistributiond"/>
+            <process name="git" pid="85274" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="gh" pid="85041" path="/opt/homebrew/Cellar/gh/2.102.0/bin/gh"/>
+            <process name="jy" pid="85078" path="/Users/jdumay/.local/bin/jy"/>
+            <process name="git" pid="85095" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85232" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="mdworker_shared" pid="85049" path="/System/Library/Frameworks/CoreServices.framework/Versions/A/Frameworks/Metadata.framework/Versions/A/Support/mdworker_shared"/>
+            <process name="com.apple.dt.instruments.dtsecur" pid="84930" path="com.apple.dt.ins"/>
+            <process name="jy" pid="85080" path="/Users/jdumay/.local/bin/jy"/>
+            <process name="git" pid="85302" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85183" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85087" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85131" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="git" pid="85220" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="zsh" pid="85046" path="Unknown"/>
+            <process name="git" pid="85103" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="mlhostd" pid="85075" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.GFTadA/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/mlhostd"/>
+            <process name="grep" pid="85025" path="Unknown"/>
+            <process name="git" pid="85244" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="kernel" pid="0" path="/System/Library/Kernels/kernel.release.t6050"/>
+        </processes>
+        <data>
+            <table codes="&quot;0x06,0x1b&quot; &quot;0x2b,0x24&quot;" schema="kdebug" documentation="Tracing the kernel and some system frameworks."/>
+            <table codes="&quot;0x07,0x00&quot; &quot;0x1f,0x05&quot;" target="ALL" schema="kdebug" documentation="Tracing the kernel and some system frameworks."/>
+            <table schema="tick" frequency="10" documentation="Provides modelers with a regular reference time for modeling fixed time-based statistics. The ticks are evenly spaced with a configurable frequency specifying the number of events to generate per second, so a tick schema with a frequency of 10 will generate a row every 100ms."/>
+            <table codes="&quot;0x06,0x1b&quot; &quot;0x2b,0x24&quot;" schema="kdebug-strings" documentation="Associates numeric arguments with strings in kdebug trace points."/>
+            <table codes="&quot;0x1f,0x05&quot;" target="ALL" schema="kdebug-strings" documentation="Associates numeric arguments with strings in kdebug trace points."/>
+            <table schema="thread-info" documentation="Associates threads with their owning process."/>
+            <table schema="ane-hw-intervals" documentation="Denotes an interesting period of activity in the ANE"/>
+            <table schema="dyld-library-load" target-pid="ALL"/>
+            <table schema="process-info" documentation="Associates processes with their process names."/>
+        </data>
+        <tracks/>
+    </run>
+</trace-toc>

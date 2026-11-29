@@ -38,6 +38,8 @@ Compressed JSON preserves full precision and carries stored/decompressed hashes 
 
 The previously missed target remains retained in [V13](../zero-touch-ane-m5-max-v13/README.md). No success is inferred for missing hardware or untested models.
 
-The [fresh original-model supplement](fresh-heldout/README.md) retains its complete graph-only report and source. It is separate from this complete-task aggregate. The original strict hardware gate remains UNPROVEN: the legacy inspector conflated unavailable compute-plan usage with unrecognized device enums. A separately registered richer inspection and matched confirmation are pending; no original failure is rewritten.
+The [fresh original-model supplement](fresh-heldout/README.md) retains its complete graph-only report and source. It is separate from this complete-task aggregate. The original strict hardware gate remains UNPROVEN. The richer fixed-suite inspection and independent closure are complete and preserve the CPU-only findings; complete matched qualification is still unfinished. No original failure is rewritten.
 
 The [retained hardware findings](hardware-observations/README.md) show that the smaller MiniLM cases executed without observed ANE activity. Their fast Core ML CPU results remain in the timing aggregate and block complete success under the unchanged protocol. The goal remains active; the hardware audit is not reinterpreted as an all-input ANE pass.
+
+The isolated [generic convolution experiment](experiments/generic-linear-conv/README.md) retains its failed smallest-input hardware hypothesis, complete pilot timings and passing fixture checks. It is not integrated into this measured runtime.

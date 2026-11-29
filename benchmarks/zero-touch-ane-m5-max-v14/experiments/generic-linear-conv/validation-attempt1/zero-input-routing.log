@@ -1,0 +1,18 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running unittests src/lib.rs (/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv/target/debug/deps/mesh_onnx-f8756a0fafb16f52)
+
+running 2 tests
+Error: Invalid dimension #1; all dimensions must be >= 1 when creating a tensor from raw data
+test execution::graph::tests::empty_input_routes_original_once_before_candidate_without_pinning_anonymous_shape ... FAILED
+Error: Invalid dimension #1; all dimensions must be >= 1 when creating a tensor from raw data
+test execution::graph::tests::empty_input_can_reuse_original_fallback_session_without_executing_the_candidate ... FAILED
+
+failures:
+
+failures:
+    execution::graph::tests::empty_input_can_reuse_original_fallback_session_without_executing_the_candidate
+    execution::graph::tests::empty_input_routes_original_once_before_candidate_without_pinning_anonymous_shape
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 168 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--lib`

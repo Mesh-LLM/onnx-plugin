@@ -1,0 +1,10 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--features",
+    "coreml",
+    "--lib"
+  ],
+  "pid": 37881
+}

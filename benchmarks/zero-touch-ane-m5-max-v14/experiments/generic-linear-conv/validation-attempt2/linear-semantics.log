@@ -1,0 +1,47 @@
+   Compiling mesh-onnx v0.2.1 (/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv/source)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.26s
+     Running unittests src/lib.rs (/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv/target/debug/deps/mesh_onnx-f8756a0fafb16f52)
+
+running 7 tests
+| MatMul synthetic shape [3, 5] shared=false | Timing seconds | Status |
+test execution::linear::tests::gathered_integer_rows_cannot_prove_a_dynamic_internal_slice_nonempty ... ok
+|---|---:|---|
+test execution::linear::tests::arbitrary_name_collisions_and_external_weight_descriptors_are_retained ... ok
+test execution::linear::tests::rejects_unproven_or_overridable_contracts_without_mutating_the_model ... ok
+| Shape-driven synthetic [1, 3] | Seconds | Status |
+|---|---:|---|
+test execution::linear::tests::nonempty_public_inputs_do_not_imply_nonempty_internal_compress_or_slice ... ok
+test execution::linear::tests::precision_is_selected_before_layout_and_the_pass_never_inserts_rounding ... ok
+| original | 0.000013611 | measured |
+| original | 0.000022930 | measured |
+| lowered | 0.000020403 | measured |
+| lowered | 0.000023347 | measured |
+| Shape-driven synthetic [2, 1] | Seconds | Status |
+|---|---:|---|
+| MatMul synthetic shape [2, 3, 5] shared=true | Timing seconds | Status |
+|---|---:|---|
+| original | 0.000016320 | measured |
+| original | 0.000018513 | measured |
+| lowered | 0.000020000 | measured |
+| MatMul synthetic shape [2, 3, 4, 5] shared=false | Timing seconds | Status |
+| lowered | 0.000019403 | measured |
+|---|---:|---|
+| Shape-driven synthetic [2, 5] | Seconds | Status |
+|---|---:|---|
+| original | 0.000013486 | measured |
+| original | 0.000023444 | measured |
+| lowered | 0.000014514 | measured |
+| MatMul synthetic shape [1, 7, 5] shared=true | Timing seconds | Status |
+|---|---:|---|
+| original | 0.000018250 | measured |
+| lowered | 0.000052750 | measured |
+test execution::linear::tests::shape_gather_slice_lineage_supports_symbolic_projection_without_intermediate_shapes ... ok
+| lowered | 0.000024069 | measured |
+| MatMul synthetic shape [3, 2, 5] shared=true | Timing seconds | Status |
+|---|---:|---|
+| original | 0.000014305 | measured |
+| lowered | 0.000019125 | measured |
+test execution::linear::tests::cpu_semantics_time_all_rank_shape_and_shared_weight_variants_before_assertions ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 164 filtered out; finished in 0.04s
+

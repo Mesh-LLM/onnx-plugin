@@ -1,0 +1,63 @@
+<?xml version="1.0"?>
+
+<trace-toc>
+    <run number="1">
+        <info>
+            <target>
+                <device platform="macOS" model="MacBook Pro" memory-size="137438953472" name="carbon (2)" os-version="27.2.1 (26B131)" uuid="15C56942-8551-5312-AF9D-36ED5844FAB2"/>
+                <all-processes/>
+            </target>
+            <summary>
+                <start-date>2026-11-29T18:35:36.152+11:00</start-date>
+                <end-date>2026-11-29T18:35:44.470+11:00</end-date>
+                <duration>8.318127</duration>
+                <end-reason>Time limit reached</end-reason>
+                <instruments-version>27.2 (27B52)</instruments-version>
+                <template-name>Blank</template-name>
+                <recording-mode>Deferred</recording-mode>
+                <time-limit>8 seconds</time-limit>
+            </summary>
+        </info>
+        <processes>
+            <process name="head" pid="89334" path="Unknown"/>
+            <process name="sed" pid="89335" path="Unknown"/>
+            <process name="git" pid="89364" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="head" pid="89338" path="Unknown"/>
+            <process name="git" pid="89358" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="mlhostd" pid="89367" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.OG668n/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/mlhostd"/>
+            <process name="proactiveeventtrackerd" pid="89366" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.GFTadA/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/proactiveeventtrackerd"/>
+            <process name="ps" pid="89365" path="Unknown"/>
+            <process name="netstat" pid="89368" path="Unknown"/>
+            <process name="git" pid="89352" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="SkyComputerUseClient" pid="89340" path="/Users/jdumay/.codex/computer-use/Codex Computer Use.app/Contents/SharedSupport/SkyComputerUseClient.app/Contents/MacOS/SkyComputerUseClient"/>
+            <process name="com.apple.dt.instruments.dtsecur" pid="89322" path="com.apple.dt.ins"/>
+            <process name="ps" pid="89369" path="Unknown"/>
+            <process name="managedappdistributiond" pid="89325" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.GFTadA/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/ManagedAppDistribution.framework/Support/managedappdistributiond"/>
+            <process name="sed" pid="89336" path="Unknown"/>
+            <process name="proactiveeventtrackerd" pid="89339" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.OG668n/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/proactiveeventtrackerd"/>
+            <process name="bash" pid="89329" path="Unknown"/>
+            <process name="kernel" pid="0" path="/System/Library/Kernels/kernel.release.t6050"/>
+            <process name="ps" pid="89323" path="Unknown"/>
+            <process name="rg" pid="89337" path="/opt/homebrew/Caskroom/codex/0.169.0/codex-path/rg"/>
+            <process name="git" pid="89346" path="/opt/homebrew/Cellar/git/2.56.0_1/bin/git"/>
+            <process name="pairedsyncd" pid="89370" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.GFTadA/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/PairedSync.framework/Support/pairedsyncd"/>
+            <process name="zsh" pid="89327" path="Unknown"/>
+            <process name="path_helper" pid="89328" path="Unknown"/>
+            <process name="ps" pid="89326" path="Unknown"/>
+            <process name="rg" pid="89333" path="/opt/homebrew/Caskroom/codex/0.169.0/codex-path/rg"/>
+            <process name="netstat" pid="89324" path="Unknown"/>
+        </processes>
+        <data>
+            <table codes="&quot;0x07,0x00&quot; &quot;0x1f,0x05&quot;" target="ALL" schema="kdebug" documentation="Tracing the kernel and some system frameworks."/>
+            <table codes="&quot;0x06,0x1b&quot; &quot;0x2b,0x24&quot;" schema="kdebug" documentation="Tracing the kernel and some system frameworks."/>
+            <table codes="&quot;0x06,0x1b&quot; &quot;0x2b,0x24&quot;" schema="kdebug-strings" documentation="Associates numeric arguments with strings in kdebug trace points."/>
+            <table schema="tick" frequency="10" documentation="Provides modelers with a regular reference time for modeling fixed time-based statistics. The ticks are evenly spaced with a configurable frequency specifying the number of events to generate per second, so a tick schema with a frequency of 10 will generate a row every 100ms."/>
+            <table codes="&quot;0x1f,0x05&quot;" target="ALL" schema="kdebug-strings" documentation="Associates numeric arguments with strings in kdebug trace points."/>
+            <table schema="thread-info" documentation="Associates threads with their owning process."/>
+            <table schema="ane-hw-intervals" documentation="Denotes an interesting period of activity in the ANE"/>
+            <table schema="dyld-library-load" target-pid="ALL"/>
+            <table schema="process-info" documentation="Associates processes with their process names."/>
+        </data>
+        <tracks/>
+    </run>
+</trace-toc>

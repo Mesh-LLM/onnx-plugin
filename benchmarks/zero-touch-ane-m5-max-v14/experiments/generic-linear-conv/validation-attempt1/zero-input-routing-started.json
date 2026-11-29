@@ -1,0 +1,13 @@
+{
+  "command": [
+    "cargo",
+    "test",
+    "--features",
+    "coreml",
+    "--lib",
+    "execution::graph::tests::empty_input",
+    "--",
+    "--nocapture"
+  ],
+  "pid": 24531
+}
