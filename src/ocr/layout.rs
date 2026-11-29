@@ -108,7 +108,7 @@ fn assemble_ordered(
     }
 }
 
-fn line_features(lines: &[Line], width: f32, height: f32) -> Vec<f32> {
+pub(super) fn line_features(lines: &[Line], width: f32, height: f32) -> Vec<f32> {
     let mut heights = lines
         .iter()
         .map(|line| (line.bbox[3] - line.bbox[1]).max(0.001))

@@ -11,14 +11,51 @@ mod graph;
 pub use graph::{ExecutionInfo, Graph};
 #[cfg(all(feature = "coreml", target_os = "macos"))]
 pub(crate) mod cache;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+mod layer_norm;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+mod normalize;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+mod precision;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+mod safety;
+
+/// Resolved generic compiler policy. This does not establish hardware placement.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct PreparationInfo {
+    pub normalized_nodes: usize,
+    pub transformed_nodes: usize,
+    pub inserted_casts: usize,
+    pub precision: String,
+    pub shape_specialization: bool,
+    pub coreml_candidate: bool,
+    pub retry_safe: bool,
+    pub outputs_checkable: bool,
+    pub reasons: Vec<String>,
+}
+impl Default for PreparationInfo {
+    fn default() -> Self {
+        Self {
+            normalized_nodes: 0,
+            transformed_nodes: 0,
+            inserted_casts: 0,
+            precision: "original".into(),
+            shape_specialization: false,
+            coreml_candidate: false,
+            retry_safe: false,
+            outputs_checkable: false,
+            reasons: Vec::new(),
+        }
+    }
+}
 
 /// Core ML representation. NeuralNetwork permits Core ML's internal mixed precision;
 /// MLProgram retains the precision encoded by the ONNX graph.
 #[derive(Clone, Copy, Debug, Default, Serialize, Hash)]
 #[serde(rename_all = "snake_case")]
 pub enum CoreMlFormat {
-    #[default]
     NeuralNetwork,
+    #[default]
     MlProgram,
 }
 
@@ -35,8 +72,8 @@ pub struct GraphOptions {
 impl Default for GraphOptions {
     fn default() -> Self {
         Self {
-            format: CoreMlFormat::NeuralNetwork,
-            specialize_shapes: false,
+            format: CoreMlFormat::MlProgram,
+            specialize_shapes: true,
             memory_pattern: true,
         }
     }
@@ -181,6 +218,11 @@ impl SessionOptions {
                 .with_model_cache_dir(cache.to_str().context("Core ML cache path must be UTF-8")?);
             let provider = coreml.build().error_on_failure();
             builder = builder
+                // ORT workers have no work during synchronous Core ML calls.
+                // Sleeping avoids competing with CPU fallback and Core ML's
+                // own CPU work between small accelerator partitions.
+                .with_intra_op_spinning(false)
+                .map_err(ort::Error::<()>::from)?
                 .with_optimization_level(ort::session::builder::GraphOptimizationLevel::Level1)
                 .map_err(ort::Error::<()>::from)?
                 .with_execution_providers([provider])

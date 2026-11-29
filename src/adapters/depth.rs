@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use crate::execution::{Graph as Session, GraphOptions, SessionOptions};
+use crate::execution::{Graph as Session, SessionOptions};
 use anyhow::{Context, Result, bail};
 use image::{DynamicImage, GrayImage, imageops::FilterType};
 use ort::value::Tensor;
@@ -94,13 +94,7 @@ impl Depth {
             );
         }
         Ok(Self {
-            session: options.load_with_options(
-                &path,
-                GraphOptions {
-                    specialize_shapes: true,
-                    ..Default::default()
-                },
-            )?,
+            session: options.load(&path)?,
             processor: Processor::load(directory)?,
         })
     }

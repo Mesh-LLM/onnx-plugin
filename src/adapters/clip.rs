@@ -3,7 +3,7 @@
 use std::path::Path;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use crate::execution::{Graph as Session, GraphOptions, SessionOptions};
+use crate::execution::{Graph as Session, SessionOptions};
 use anyhow::{Context, Result, bail};
 use image::DynamicImage;
 use ort::value::Tensor;
@@ -63,20 +63,8 @@ impl Clip {
             .token_to_id("<|endoftext|>")
             .context("CLIP end-of-text token missing")?;
         Ok(Self {
-            vision: options.load_with_options(
-                &graph(directory, "vision_model", variant),
-                GraphOptions {
-                    specialize_shapes: true,
-                    ..Default::default()
-                },
-            )?,
-            text: options.load_with_options(
-                &graph(directory, "text_model", variant),
-                GraphOptions {
-                    specialize_shapes: true,
-                    ..Default::default()
-                },
-            )?,
+            vision: options.load(&graph(directory, "vision_model", variant))?,
+            text: options.load(&graph(directory, "text_model", variant))?,
             tokenizer,
             text_limit,
             projection_dim,

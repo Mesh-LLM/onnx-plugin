@@ -1,5 +1,5 @@
 //! General ONNX sessions with optional shape specialization and bounded residency.
-use super::{Device, GraphOptions, SessionOptions};
+use super::{Device, GraphOptions, PreparationInfo, SessionOptions};
 use anyhow::{Context, Result, ensure};
 use ort::{
     session::{Session, SessionInputs, SessionOutputs},
@@ -11,15 +11,139 @@ use std::{
     path::{Path, PathBuf},
 };
 const MAX_SHAPES: usize = 32;
+#[cfg(all(test, feature = "coreml", target_os = "macos"))]
+mod tests;
 type Dimensions = Vec<(String, i64)>;
+
+fn run_borrowed<'s, const N: usize>(
+    session: &'s mut Session,
+    inputs: &SessionInputs<'_, '_, N>,
+) -> ort::Result<SessionOutputs<'s>> {
+    match inputs {
+        SessionInputs::ValueMap(entries) => session.run(
+            entries
+                .iter()
+                .map(|(name, value)| (name.as_ref(), value.view()))
+                .collect::<Vec<_>>(),
+        ),
+        SessionInputs::ValueArray(entries) => session.run(entries.as_slice()),
+        SessionInputs::ValueSlice(entries) => session.run(*entries),
+    }
+}
+
+enum CpuTarget<'s> {
+    Reuse(&'s mut Session),
+    Lazy {
+        slot: &'s mut Option<Session>,
+        path: &'s Path,
+        options: SessionOptions,
+        graph: GraphOptions,
+    },
+}
+
+fn run_cpu<'s, const N: usize>(
+    target: CpuTarget<'s>,
+    inputs: &SessionInputs<'_, '_, N>,
+) -> Result<SessionOutputs<'s>> {
+    match target {
+        CpuTarget::Reuse(session) => Ok(run_borrowed(session, inputs)?),
+        CpuTarget::Lazy {
+            slot,
+            path,
+            options,
+            graph,
+        } => {
+            if slot.is_none() {
+                *slot =
+                    Some(options.build_session(path, &[], graph, Some("original-cpu-fallback"))?);
+            }
+            Ok(run_borrowed(
+                slot.as_mut().context("original CPU fallback missing")?,
+                inputs,
+            )?)
+        }
+    }
+}
+
+fn nonfinite_output(outputs: &SessionOutputs<'_>) -> Result<Option<String>> {
+    #[cfg(all(feature = "coreml", target_os = "macos"))]
+    {
+        match super::safety::inspect(outputs)? {
+            super::safety::Check::Finite => Ok(None),
+            super::safety::Check::Nonfinite(name) => Ok(Some(name)),
+            super::safety::Check::Unchecked(name) => {
+                anyhow::bail!("accelerated output has an unchecked type: {name}")
+            }
+        }
+    }
+    #[cfg(not(all(feature = "coreml", target_os = "macos")))]
+    {
+        let _ = outputs;
+        anyhow::bail!("ANE finite-output checking is unavailable in this build")
+    }
+}
+
+fn guarded_run<'s, const N: usize>(
+    candidate: &'s mut Session,
+    cpu: CpuTarget<'s>,
+    inputs: &SessionInputs<'_, '_, N>,
+    dimensions: Dimensions,
+    cpu_shapes: &mut BTreeMap<Dimensions, String>,
+    info: &mut FiniteGuardInfo,
+) -> Result<SessionOutputs<'s>> {
+    let outputs = run_borrowed(candidate, inputs)?;
+    let Some(name) = nonfinite_output(&outputs)? else {
+        info.last_device = Some(Device::Ane);
+        return Ok(outputs);
+    };
+    drop(outputs);
+    let reason = format!("accelerated {name}; original optimized CPU selected");
+    tracing::warn!(%reason,"ONNX numerical fallback");
+    if cpu_shapes.len() == MAX_SHAPES {
+        cpu_shapes.pop_first();
+    }
+    cpu_shapes.insert(dimensions, reason.clone());
+    info.nonfinite_retries += 1;
+    info.cpu_routed_calls += 1;
+    info.last_fallback_reason = Some(reason);
+    info.last_device = Some(Device::Cpu);
+    let outputs = run_cpu(cpu, inputs)?;
+    if nonfinite_output(&outputs)?.is_none() {
+        info.finite_recoveries += 1;
+    } else {
+        info.nonfinite_cpu_retry_results += 1;
+    }
+    Ok(outputs)
+}
+
+#[derive(Clone, Debug, Default, Serialize)]
+pub struct FiniteGuardInfo {
+    pub nonfinite_retries: u64,
+    pub finite_recoveries: u64,
+    pub nonfinite_cpu_retry_results: u64,
+    pub cpu_routed_calls: u64,
+    pub last_device: Option<Device>,
+    pub last_fallback_reason: Option<String>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct CpuShapeRoute {
+    pub dimensions: Vec<(String, i64)>,
+    pub reason: String,
+}
 
 /// Configuration/residency facts. Core ML registration is not ANE placement proof.
 #[derive(Debug, Serialize)]
 pub struct ExecutionInfo {
     pub requested_device: Device,
+    pub resolved_device: Device,
     pub graph_options: GraphOptions,
     pub resident_specializations: usize,
     pub hardware_placement: &'static str,
+    pub preparation: PreparationInfo,
+    pub finite_guard: FiniteGuardInfo,
+    pub cpu_shape_routes: Vec<CpuShapeRoute>,
+    pub cpu_fallback_resident: bool,
 }
 
 /// A graph-agnostic ONNX execution session. No tokenizer, modality or output names
@@ -31,26 +155,59 @@ pub struct Graph {
     path: PathBuf,
     cache_identity: Option<String>,
     specialized: VecDeque<(Dimensions, Session)>,
+    preparation: PreparationInfo,
+    resolved_device: Device,
+    original_path: PathBuf,
+    cpu_fallback: Option<Session>,
+    cpu_shapes: BTreeMap<Dimensions, String>,
+    finite_guard: FiniteGuardInfo,
 }
 impl Graph {
     pub(super) fn load(
         options: &SessionOptions,
         path: &Path,
-        graph_options: GraphOptions,
+        mut graph_options: GraphOptions,
     ) -> Result<Self> {
         options.validate()?;
         #[cfg(all(feature = "coreml", target_os = "macos"))]
-        let (path, cache_identity) = if options.device == Device::Ane {
-            let (prepared, identity) = super::cache::prepare(path)?;
-            (prepared, Some(identity))
+        let (path, original_path, cache_identity, preparation) = if options.device == Device::Ane {
+            let (prepared, original, identity, info) =
+                super::cache::prepare_ane(path, graph_options.format)?;
+            graph_options.specialize_shapes &= info.shape_specialization;
+            (prepared, original, Some(identity), info)
         } else {
-            (path.to_owned(), None)
+            (
+                path.to_owned(),
+                path.to_owned(),
+                None,
+                PreparationInfo::default(),
+            )
         };
         #[cfg(not(all(feature = "coreml", target_os = "macos")))]
-        let (path, cache_identity) = (path.to_owned(), None);
+        let (path, original_path, cache_identity, preparation) = {
+            let _ = &mut graph_options;
+            (
+                path.to_owned(),
+                path.to_owned(),
+                None,
+                PreparationInfo::default(),
+            )
+        };
+        let resolved_device = if options.device == Device::Ane
+            && (!preparation.coreml_candidate
+                || !preparation.retry_safe
+                || !preparation.outputs_checkable)
+        {
+            Device::Cpu
+        } else {
+            options.device
+        };
+        if resolved_device == Device::Cpu {
+            graph_options.specialize_shapes = false;
+        }
         let path = path.as_path();
         // Exact-shape sessions are created lazily. The prototype supplies input metadata.
-        let prototype_options = if options.device == Device::Ane && graph_options.specialize_shapes
+        let prototype_options = if resolved_device == Device::Ane && graph_options.specialize_shapes
         {
             SessionOptions {
                 device: Device::Cpu,
@@ -58,11 +215,25 @@ impl Graph {
                 ..options.clone()
             }
         } else {
-            options.clone()
+            SessionOptions {
+                device: resolved_device,
+                ..options.clone()
+            }
         };
-        let prototype =
-            prototype_options.build_session(path, &[], graph_options, cache_identity.as_deref())?;
-        tracing::info!(graph = %path.display(), device = ?options.device, format = ?graph_options.format,
+        // Metadata comes from the original tensor contract. The CPU prototype
+        // never executes a specialization and need not compile FP16 kernels.
+        let prototype_path = if resolved_device == Device::Cpu || graph_options.specialize_shapes {
+            original_path.as_path()
+        } else {
+            path
+        };
+        let prototype = prototype_options.build_session(
+            prototype_path,
+            &[],
+            graph_options,
+            cache_identity.as_deref(),
+        )?;
+        tracing::info!(graph = %prototype_path.display(), requested = ?options.device, resolved = ?resolved_device, format = ?graph_options.format,
             "ONNX graph loaded; Core ML availability does not establish ANE placement");
         Ok(Self {
             prototype,
@@ -71,6 +242,12 @@ impl Graph {
             path: path.to_owned(),
             cache_identity,
             specialized: VecDeque::new(),
+            preparation,
+            resolved_device,
+            original_path,
+            cpu_fallback: None,
+            cpu_shapes: BTreeMap::new(),
+            finite_guard: FiniteGuardInfo::default(),
         })
     }
     pub fn inputs(&self) -> &[Outlet] {
@@ -82,9 +259,23 @@ impl Graph {
     pub fn execution_info(&self) -> ExecutionInfo {
         ExecutionInfo {
             requested_device: self.options.device,
+            resolved_device: self.resolved_device,
             graph_options: self.graph_options,
+            preparation: self.preparation.clone(),
+            finite_guard: self.finite_guard.clone(),
+            cpu_shape_routes: self
+                .cpu_shapes
+                .iter()
+                .map(|(dimensions, reason)| CpuShapeRoute {
+                    dimensions: dimensions.clone(),
+                    reason: reason.clone(),
+                })
+                .collect(),
+            cpu_fallback_resident: self.cpu_fallback.is_some()
+                || self.resolved_device == Device::Cpu
+                || (self.graph_options.specialize_shapes && self.options.diagnostics.is_none()),
             resident_specializations: self.specialized.len(),
-            hardware_placement: if self.options.device == Device::Cpu {
+            hardware_placement: if self.resolved_device == Device::Cpu {
                 "cpu"
             } else {
                 "unverified; inspect compute plans and hardware traces"
@@ -105,6 +296,9 @@ impl Graph {
         for (_, session) in &mut self.specialized {
             paths.push(session.end_profiling()?);
         }
+        if let Some(session) = &mut self.cpu_fallback {
+            paths.push(session.end_profiling()?);
+        }
         Ok(paths)
     }
     pub fn run<'s, 'i, 'v: 'i, const N: usize>(
@@ -112,10 +306,46 @@ impl Graph {
         values: impl Into<SessionInputs<'i, 'v, N>>,
     ) -> Result<SessionOutputs<'s>> {
         let values = values.into();
-        if self.options.device != Device::Ane || !self.graph_options.specialize_shapes {
+        if self.resolved_device == Device::Cpu {
+            self.finite_guard.last_device = Some(Device::Cpu);
+            if self.options.device == Device::Ane {
+                self.finite_guard.cpu_routed_calls += 1;
+            }
             return Ok(self.prototype.run(values)?);
         }
-        let dimensions = self.dimensions(&values)?;
+        let dimensions = if self.graph_options.specialize_shapes {
+            self.dimensions(&values)?
+        } else {
+            Vec::new()
+        };
+        let cpu_options = SessionOptions {
+            device: Device::Cpu,
+            ..self.options.clone()
+        };
+        let original_cpu = |slot| CpuTarget::Lazy {
+            slot,
+            path: &self.original_path,
+            options: cpu_options.clone(),
+            graph: self.graph_options,
+        };
+        if self.cpu_shapes.contains_key(&dimensions) {
+            self.finite_guard.cpu_routed_calls += 1;
+            self.finite_guard.last_device = Some(Device::Cpu);
+            if self.graph_options.specialize_shapes && self.options.diagnostics.is_none() {
+                return Ok(run_borrowed(&mut self.prototype, &values)?);
+            }
+            return run_cpu(original_cpu(&mut self.cpu_fallback), &values);
+        }
+        if !self.graph_options.specialize_shapes {
+            return guarded_run(
+                &mut self.prototype,
+                original_cpu(&mut self.cpu_fallback),
+                &values,
+                dimensions,
+                &mut self.cpu_shapes,
+                &mut self.finite_guard,
+            );
+        }
         if let Some(index) = self
             .specialized
             .iter()
@@ -136,14 +366,26 @@ impl Graph {
             if self.specialized.len() == MAX_SHAPES {
                 self.specialized.pop_front();
             }
-            self.specialized.push_back((dimensions, session));
+            self.specialized.push_back((dimensions.clone(), session));
         }
-        Ok(self
+        let candidate = &mut self
             .specialized
             .back_mut()
             .context("specialized session missing")?
-            .1
-            .run(values)?)
+            .1;
+        let cpu = if self.options.diagnostics.is_none() {
+            CpuTarget::Reuse(&mut self.prototype)
+        } else {
+            original_cpu(&mut self.cpu_fallback)
+        };
+        guarded_run(
+            candidate,
+            cpu,
+            &values,
+            dimensions,
+            &mut self.cpu_shapes,
+            &mut self.finite_guard,
+        )
     }
     fn dimensions<const N: usize>(&self, values: &SessionInputs<'_, '_, N>) -> Result<Dimensions> {
         let mut dimensions = BTreeMap::new();

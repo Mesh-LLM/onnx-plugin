@@ -12,7 +12,7 @@ use serde::Serialize;
 use tokenizers::Tokenizer;
 
 use super::{Variant, graph, read_json};
-use crate::execution::{Graph as Session, GraphOptions, SessionOptions};
+use crate::execution::{Graph as Session, SessionOptions};
 
 /// A completed short-audio transcription. Streaming/timestamps are not advertised.
 #[derive(Debug, Clone, Serialize)]
@@ -84,13 +84,7 @@ impl Whisper {
             bail!("Whisper recipe requires the merged decoder with use_cache_branch");
         }
         Ok(Self {
-            encoder: options.load_with_options(
-                &graph(directory, "encoder_model", variant),
-                GraphOptions {
-                    specialize_shapes: true,
-                    ..Default::default()
-                },
-            )?,
+            encoder: options.load(&graph(directory, "encoder_model", variant))?,
             decoder,
             tokenizer,
             generation: Generation::from_config(&config, &generation)?,

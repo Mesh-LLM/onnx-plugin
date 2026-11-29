@@ -211,6 +211,222 @@ fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
     file.persist(path).map_err(|e| e.error)?;
     Ok(())
 }
+
+/// Compiler preparation is selected from ONNX semantics, never from model names.
+/// External tensors have already been embedded byte-exactly by `prepare`.
+pub(super) fn prepare_ane(
+    path: &Path,
+    format: super::CoreMlFormat,
+) -> Result<(PathBuf, PathBuf, String, super::PreparationInfo)> {
+    const VERSION: &str = "generic-fp16-v1";
+    let (embedded, source_identity) = prepare(path)?;
+    let compiler = digest(
+        &[
+            include_bytes!("precision.rs").as_slice(),
+            include_bytes!("cache.rs").as_slice(),
+            include_bytes!("normalize.rs").as_slice(),
+            include_bytes!("../execution.rs").as_slice(),
+            include_bytes!("graph.rs").as_slice(),
+            include_bytes!("layer_norm.rs").as_slice(),
+            include_bytes!("safety.rs").as_slice(),
+        ]
+        .concat(),
+    );
+    let identity = digest(format!("{VERSION}:{compiler}:{format:?}:{source_identity}").as_bytes());
+    let directory = root()?.join("prepared").join(&identity);
+    std::fs::create_dir_all(&directory)?;
+    let target = directory.join(path.file_name().context("graph has no filename")?);
+    let original = directory
+        .join("source")
+        .join(path.file_name().context("graph has no filename")?);
+    let manifest_path = directory.join("preparation.json");
+    if let (Ok(artifact), Ok(source), Ok(manifest)) = (
+        std::fs::read(&target),
+        std::fs::read(&original),
+        std::fs::read(&manifest_path),
+    ) && let Ok((expected, expected_source, info)) =
+        serde_json::from_slice::<(String, String, super::PreparationInfo)>(&manifest)
+        && expected == digest(&artifact)
+        && expected_source == digest(&source)
+    {
+        return Ok((target, original, identity, info));
+    }
+    let source_bytes = std::fs::read(embedded)?;
+    let mut model = ModelProto::parse_from_bytes(&source_bytes)?;
+    let safety = super::safety::assess(&model);
+    let control_flow = model.graph.as_ref().is_some_and(|graph| {
+        graph.node.iter().any(|node| {
+            matches!(node.op_type.as_str(), "If" | "Loop" | "Scan")
+                || node
+                    .attribute
+                    .iter()
+                    .any(|attribute| attribute.g.is_some() || !attribute.graphs.is_empty())
+        })
+    });
+    let fused_norms = super::layer_norm::fuse_float32_layer_norm(&mut model)?;
+    let normalized_nodes = fused_norms
+        + explicit_convolution_padding(&mut model)
+        + super::normalize::lower_hardswish(&mut model)?;
+    let mut info = super::PreparationInfo {
+        normalized_nodes,
+        precision: "original".into(),
+        shape_specialization: !control_flow,
+        retry_safe: safety.retry_safe,
+        outputs_checkable: safety.outputs_checkable,
+        ..Default::default()
+    };
+    if matches!(format, super::CoreMlFormat::MlProgram) {
+        let report = super::precision::lower(&mut model)?;
+        info.transformed_nodes = report.converted_nodes;
+        info.inserted_casts = report.inserted_casts;
+        info.reasons = report.reasons;
+        if fused_norms > 0 {
+            info.reasons.push("ORT-targeted FP32 LayerNormalization fusion; original opset and public IO retained".into());
+        }
+        if report.converted_nodes > 0 {
+            info.precision = "mixed_fp16".into();
+        }
+    }
+    info.coreml_candidate = matches!(format, super::CoreMlFormat::NeuralNetwork)
+        || !model.functions.is_empty()
+        || !model.training_info.is_empty()
+        || model.graph.as_ref().is_some_and(has_float16);
+    if !info.coreml_candidate {
+        info.reasons.push(
+            "MLProgram has no FP16 computation; use original graph on optimized CPU directly"
+                .into(),
+        );
+    }
+    info.reasons.extend(safety.reasons);
+    model
+        .metadata_props
+        .retain(|entry| entry.key != "CACHE_KEY");
+    model
+        .metadata_props
+        .push(onnx_protobuf::StringStringEntryProto {
+            key: "CACHE_KEY".into(),
+            value: identity.clone(),
+            ..Default::default()
+        });
+    let artifact = model.write_to_bytes()?;
+    std::fs::create_dir_all(
+        original
+            .parent()
+            .context("original snapshot has no directory")?,
+    )?;
+    atomic_write(&original, &source_bytes)?;
+    atomic_write(&target, &artifact)?;
+    atomic_write(
+        &manifest_path,
+        &serde_json::to_vec_pretty(&(digest(&artifact), digest(&source_bytes), &info))?,
+    )?;
+    Ok((target, original, identity, info))
+}
+
+/// ONNX defaults omitted Conv pads to zero. Make that default explicit for Core
+/// ML compilers which require the MIL `pad` argument even for valid convolution.
+fn has_float16(graph: &GraphProto) -> bool {
+    let half_value = |value: &onnx_protobuf::ValueInfoProto| {
+        match value.type_.as_ref().and_then(|t| t.value.as_ref()) {
+            Some(onnx_protobuf::type_proto::Value::TensorType(t)) => {
+                t.elem_type == 10 || t.elem_type == 0
+            }
+            _ => true, // Unknown/compound values can contain FP16; retain provider eligibility.
+        }
+    };
+    !graph.sparse_initializer.is_empty()
+        || graph
+            .initializer
+            .iter()
+            .any(|tensor| tensor.data_type == 10)
+        || graph
+            .input
+            .iter()
+            .chain(&graph.output)
+            .chain(&graph.value_info)
+            .any(half_value)
+        || graph.node.iter().any(|node| {
+            (node.op_type == "Cast"
+                && matches!(node.domain.as_str(), "" | "ai.onnx")
+                && node
+                    .attribute
+                    .iter()
+                    .any(|attr| attr.name == "to" && attr.i == 10))
+                || node.attribute.iter().any(|attr| {
+                    attr.sparse_tensor.is_some()
+                        || !attr.sparse_tensors.is_empty()
+                        || attr.tp.is_some()
+                        || !attr.type_protos.is_empty()
+                        || attr.t.as_ref().is_some_and(|tensor| tensor.data_type == 10)
+                        || attr.tensors.iter().any(|tensor| tensor.data_type == 10)
+                        || attr.g.as_ref().is_some_and(has_float16)
+                        || attr.graphs.iter().any(has_float16)
+                })
+        })
+}
+
+fn explicit_convolution_padding(model: &mut ModelProto) -> usize {
+    let Some(graph) = model.graph.as_mut() else {
+        return 0;
+    };
+    let mut ranks = std::collections::BTreeMap::new();
+    for value in graph
+        .input
+        .iter()
+        .chain(&graph.output)
+        .chain(&graph.value_info)
+    {
+        if let Some(onnx_protobuf::type_proto::Value::TensorType(tensor)) =
+            value.type_.as_ref().and_then(|t| t.value.as_ref())
+            && let Some(shape) = tensor.shape.as_ref()
+            && !shape.dim.is_empty()
+        {
+            ranks.insert(value.name.as_str(), shape.dim.len());
+        }
+    }
+    for tensor in &graph.initializer {
+        ranks.insert(tensor.name.as_str(), tensor.dims.len());
+    }
+    let mut changed = 0;
+    for node in &mut graph.node {
+        if !matches!(node.domain.as_str(), "" | "ai.onnx")
+            || node.op_type != "Conv"
+            || node.attribute.iter().any(|a| a.name == "pads")
+        {
+            continue;
+        }
+        if node
+            .attribute
+            .iter()
+            .any(|a| a.name == "auto_pad" && !matches!(a.s.as_slice(), b"" | b"NOTSET"))
+        {
+            continue;
+        }
+        let rank = node
+            .attribute
+            .iter()
+            .find(|a| a.name == "kernel_shape")
+            .map(|a| a.ints.len())
+            .or_else(|| {
+                node.input
+                    .iter()
+                    .take(2)
+                    .find_map(|name| ranks.get(name.as_str()).and_then(|r| r.checked_sub(2)))
+            });
+        if let Some(rank) = rank.filter(|r| *r > 0) {
+            node.attribute.push(AttributeProto {
+                name: "pads".into(),
+                ints: vec![0; rank * 2],
+                type_: protobuf::EnumOrUnknown::new(
+                    onnx_protobuf::attribute_proto::AttributeType::INTS,
+                ),
+                ..Default::default()
+            });
+            changed += 1;
+        }
+    }
+    changed
+}
 fn embed_tensor(tensor: &mut TensorProto, base: &Path) -> Result<()> {
     use std::io::{Seek, SeekFrom};
     if tensor.data_location.value() != 1 {
@@ -302,6 +518,56 @@ mod tests {
     use super::*;
     use onnx_protobuf::{StringStringEntryProto, TensorProto};
     use protobuf::{EnumOrUnknown, MessageField};
+    #[test]
+    fn missing_convolution_padding_is_explicit_without_changing_other_modes() {
+        let conv = NodeProto {
+            op_type: "Conv".into(),
+            attribute: vec![AttributeProto {
+                name: "kernel_shape".into(),
+                ints: vec![3, 3],
+                type_: EnumOrUnknown::new(onnx_protobuf::attribute_proto::AttributeType::INTS),
+                ..Default::default()
+            }],
+            ..Default::default()
+        };
+        let mut same = conv.clone();
+        same.attribute.push(AttributeProto {
+            name: "auto_pad".into(),
+            s: b"SAME_UPPER".to_vec(),
+            type_: EnumOrUnknown::new(onnx_protobuf::attribute_proto::AttributeType::STRING),
+            ..Default::default()
+        });
+        let mut custom = conv.clone();
+        custom.domain = "example.custom".into();
+        let mut explicit = conv.clone();
+        explicit.attribute.push(AttributeProto {
+            name: "pads".into(),
+            ints: vec![1, 1, 1, 1],
+            type_: EnumOrUnknown::new(onnx_protobuf::attribute_proto::AttributeType::INTS),
+            ..Default::default()
+        });
+        let original = [same, custom, explicit];
+        let mut model = ModelProto {
+            graph: MessageField::some(GraphProto {
+                node: std::iter::once(conv).chain(original.clone()).collect(),
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        assert_eq!(explicit_convolution_padding(&mut model), 1);
+        let nodes = &model.graph.as_ref().unwrap().node;
+        assert_eq!(
+            nodes[0]
+                .attribute
+                .iter()
+                .find(|a| a.name == "pads")
+                .unwrap()
+                .ints,
+            [0, 0, 0, 0]
+        );
+        assert_eq!(&nodes[1..], &original);
+        assert_eq!(explicit_convolution_padding(&mut model), 0);
+    }
     #[test]
     fn default_tensor_storage_does_not_follow_inactive_external_metadata() {
         let dir = tempfile::tempdir().unwrap();
