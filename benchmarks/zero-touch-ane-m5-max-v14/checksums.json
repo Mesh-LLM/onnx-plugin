@@ -1,0 +1,114 @@
+{
+  "files": [
+    {
+      "file": "default-proof-summary.json.gz",
+      "sha256": "85a379f76b8d992420bd8a81c1a93258e3fbfb5bf6bb572811074d64620b4521",
+      "uncompressed_sha256": "ea7f021b08e60bf4606eaa9ee4adad754bd8b3d47c05b7ca0de7c81458eb88e5"
+    },
+    {
+      "file": "default-proof-registration.json.gz",
+      "sha256": "e36af499880a08a281e051f426d654cb66c9157a0d10ad88a72ab520549354fe",
+      "uncompressed_sha256": "d3d8abae545767d107bbe59903b7ada38084a669adeb052b2f0fa1b8a560596d"
+    },
+    {
+      "file": "plan.json.gz",
+      "sha256": "36c57f33be4ec3c90a915ec219ebe7ea04334cc5c59a251f61e6888b26eccd77",
+      "uncompressed_sha256": "8364cdd19cb1144302f2c3c7d95fa352abdd9443cdda9dce4e91fa5cedb53ca1"
+    },
+    {
+      "file": "thread-selection.json.gz",
+      "sha256": "eab1ea2d48aafcd184bed37af025705b71c5b25bb1b66c817974490e49623cbf",
+      "uncompressed_sha256": "5ea7ddf05cb6de6926ce1abda0792a661c160eaa87f5434f4ea104226b538cdc"
+    },
+    {
+      "file": "cpu-tuning-audit.json.gz",
+      "sha256": "035328a64671d3a3a29d4419aeff95181b17f0de138865ba9295265f57758e3c",
+      "uncompressed_sha256": "71ba88adf5bf7ce3020626f88803333e961bbaf918dd10add3157d46b8a91532"
+    },
+    {
+      "file": "native-build-binding.json.gz",
+      "sha256": "dc1ca2caf08bf7e6a630efe930bc073b561e66dd2f0e73bea63f1831aa20320b",
+      "uncompressed_sha256": "6e1adae02548f5723241c38bd0ba2045c9a00844f4030de0c0003adb8c5118d6"
+    },
+    {
+      "file": "depth-review/packet-manifest.json.gz",
+      "sha256": "e8a612e8a5e08d82f0cfa81ca278dbdddae0f59b373498712c2b4de6f8d2613e",
+      "uncompressed_sha256": "436e2e730533634013236acfb36a28d103772b3fccefd54f2f7c7214f0a95383"
+    },
+    {
+      "file": "depth-review/method.json.gz",
+      "sha256": "02908ac9e848daa1e70bfc9a9363b182c1c1b9d617c2b2b3d88f212961b0210b",
+      "uncompressed_sha256": "23e2d6d431cb9da506318deaa206221b9af3137dbabe27e2d4d9e3d0be1b1dcb"
+    },
+    {
+      "file": "depth-review/unblinding.json.gz",
+      "sha256": "f1a9e269933018a4938902f6d184de66538460d75aee3932675aa0d01f53375c",
+      "uncompressed_sha256": "85d7137ee91b4251b782815685655410c39528bb98090aa186fcaaefba15f255"
+    },
+    {
+      "file": "depth-review/blinded-review.json.gz",
+      "sha256": "d9984ce1daadf64e94efabcf4762b13969f214930f71b0fafe141c028f570036",
+      "uncompressed_sha256": "bdccd87fd6e5272fb62a54d477a22446580dadc634f027eb5830710b7973b7b7"
+    },
+    {
+      "file": "depth-review/quality-synthesis.json.gz",
+      "sha256": "7e31e2cd5ae9132cab51db33e8abdacd0b4c7e4965922095e8dea980e242f9fe",
+      "uncompressed_sha256": "541b61b93d865c1d4d506592f80d05d98b5d11265ea4c6d82c64960fe4109c92"
+    },
+    {
+      "file": "experiment-ledger.jsonl.gz",
+      "sha256": "99f0285798b13a902bbeb739b13aad411a5f61b037c421fcfcfb9f545f41e8a1",
+      "uncompressed_sha256": "8831b94c50270bf2caa4f6a5f3abff8f3dadd475971c8dae17b35916a7f125f8"
+    },
+    {
+      "file": "audit-edge-selftests.json.gz",
+      "sha256": "ad454e13774aed2239911c9145cc5b9541a31fe67a5efa794a265a352802d498",
+      "uncompressed_sha256": "e4e5c8909a9237205af7ca83e05bcce07ad41b50f8e595e7dd0757ad7927000e"
+    },
+    {
+      "file": "expected-loaded-graphs.json.gz",
+      "sha256": "bb3cdd7ddc9b395a212d8341a1690dc9df70d5bd35774002ab68a2528e962316",
+      "uncompressed_sha256": "00ff82c3d91a133ee119c56dc0b8b48795044a66729d3897381dae2c82aaa204"
+    },
+    {
+      "file": "obsolete-cache-reclamation.json.gz",
+      "sha256": "5c6bcb6ea6db876e111c023ec2c58fabc0199ace037562b9b9990ab6aa405117",
+      "uncompressed_sha256": "26f196d2c63bc5c00b8e27bbd0eb8ccbefb059515da4ca19455c5cbd34d667a1"
+    },
+    {
+      "file": "depth-review/panel-c7fb287c7933e9f4.png",
+      "sha256": "078e7056b0287a364eea6da28b40ebd98baf78dbae138e635a9bce5c369a7132"
+    },
+    {
+      "file": "depth-review/panel-10bed32592180e64.png",
+      "sha256": "0f3a0fc273f9779dc17faa0712bf75ba3094d5b4e4474f87591a3be5d7c51a83"
+    },
+    {
+      "file": "depth-review/panel-9cac851b7efc9f1f.png",
+      "sha256": "41e6934c12d501f93046f4195fae291a4d36d95937af49a65f119223c0994ca7"
+    },
+    {
+      "file": "default-proof-summary.md",
+      "sha256": "f96162fb8c0b9d8e9ce21889a00a68def8a4e0cc6ab4bcdcebabbd4cff81a01f"
+    },
+    {
+      "file": "audits/audit_cpu_tuning.py",
+      "sha256": "da7f699dc5834199e6f37aa987010b70c2627095ffe69440b705319787a254c5"
+    },
+    {
+      "file": "audits/audit_loaded_graphs.py",
+      "sha256": "00e3a84927f12a9d0541ba30d2f8bce24f2eb59aec3d21bea4610a7e20f20a43"
+    },
+    {
+      "file": "audits/synthesize_v14_depth.py",
+      "sha256": "85e788fc888fe2738e4069d6c5dfb12a8403acf6dc1ceea1387abde7c365b3e7"
+    },
+    {
+      "file": "README.md",
+      "sha256": "18c767212ff419b239e0b89d4c5c55c76e2554275749545f8ed38c642b0418a2"
+    }
+  ],
+  "source_commit": "a235f69a98154a4d2b3faf417838151e07b4fcb8",
+  "source_sha256": "72425ed7ebd11142a8b3d2544de9b9ad5af50e75e3bc5f88471cce81808f013b",
+  "scope": "Timing and bounded fixture quality supplement only. Hardware/routing qualification and fresh heldout coverage remain pending."
+}
