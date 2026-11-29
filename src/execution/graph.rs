@@ -9,8 +9,10 @@ use serde::Serialize;
 use std::{
     collections::{BTreeMap, VecDeque},
     path::{Path, PathBuf},
+    sync::atomic::{AtomicU64, Ordering},
 };
 const MAX_SHAPES: usize = 32;
+static NEXT_DIAGNOSTIC_ID: AtomicU64 = AtomicU64::new(0);
 #[cfg(all(test, feature = "coreml", target_os = "macos"))]
 mod tests;
 type Dimensions = Vec<(String, i64)>;
@@ -135,6 +137,8 @@ pub struct CpuShapeRoute {
 /// Configuration/residency facts. Core ML registration is not ANE placement proof.
 #[derive(Debug, Serialize)]
 pub struct ExecutionInfo {
+    /// Calls attempted through this Graph, including calls that return errors.
+    pub attempted_calls: u64,
     pub requested_device: Device,
     pub resolved_device: Device,
     pub graph_options: GraphOptions,
@@ -161,6 +165,8 @@ pub struct Graph {
     cpu_fallback: Option<Session>,
     cpu_shapes: BTreeMap<Dimensions, String>,
     finite_guard: FiniteGuardInfo,
+    attempted_calls: u64,
+    diagnostic_receipt: Option<PathBuf>,
 }
 impl Graph {
     pub(super) fn load(
@@ -248,6 +254,14 @@ impl Graph {
             cpu_fallback: None,
             cpu_shapes: BTreeMap::new(),
             finite_guard: FiniteGuardInfo::default(),
+            attempted_calls: 0,
+            diagnostic_receipt: options.diagnostics.as_ref().map(|directory| {
+                directory.join(format!(
+                    "graph-{}-{}.execution-info",
+                    std::process::id(),
+                    NEXT_DIAGNOSTIC_ID.fetch_add(1, Ordering::Relaxed)
+                ))
+            }),
         })
     }
     pub fn inputs(&self) -> &[Outlet] {
@@ -258,6 +272,7 @@ impl Graph {
     }
     pub fn execution_info(&self) -> ExecutionInfo {
         ExecutionInfo {
+            attempted_calls: self.attempted_calls,
             requested_device: self.options.device,
             resolved_device: self.resolved_device,
             graph_options: self.graph_options,
@@ -305,6 +320,7 @@ impl Graph {
         &'s mut self,
         values: impl Into<SessionInputs<'i, 'v, N>>,
     ) -> Result<SessionOutputs<'s>> {
+        self.attempted_calls += 1;
         let values = values.into();
         if self.resolved_device == Device::Cpu {
             self.finite_guard.last_device = Some(Device::Cpu);
@@ -431,5 +447,38 @@ impl Graph {
             }
         }
         Ok(dimensions.into_iter().collect())
+    }
+}
+
+impl Drop for Graph {
+    fn drop(&mut self) {
+        let Some(path) = &self.diagnostic_receipt else {
+            return;
+        };
+        // A separate JSON receipt preserves routing counters for adapters that
+        // own private Graphs. The distinct extension keeps existing ORT trace
+        // readers from treating this object as an array of profiling events.
+        // Never overwrite a receipt from another Graph or prior process.
+        let write = || -> Result<()> {
+            let file = std::fs::OpenOptions::new()
+                .write(true)
+                .create_new(true)
+                .open(path)?;
+            serde_json::to_writer_pretty(
+                file,
+                &serde_json::json!({
+                    "schema": "mesh-onnx.graph-execution.v1",
+                    "source_graph": self.original_path,
+                    "prepared_graph": self.path,
+                    "preparation_identity": self.cache_identity,
+                    "execution": self.execution_info(),
+                    "limits": "Final graph call/routing counters, not operator/device timing or hardware attribution. Retried requests can execute both candidate and original CPU. attempted_calls includes errors."
+                }),
+            )?;
+            Ok(())
+        };
+        if let Err(error) = write() {
+            tracing::warn!(receipt = %path.display(), %error, "could not save final ONNX execution counters");
+        }
     }
 }

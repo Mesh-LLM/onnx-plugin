@@ -76,6 +76,8 @@ fn surrogate(original: &ModelProto, candidate: &ModelProto) -> Result<Graph> {
         cpu_fallback: None,
         cpu_shapes: BTreeMap::new(),
         finite_guard: FiniteGuardInfo::default(),
+        attempted_calls: 0,
+        diagnostic_receipt: None,
     })
 }
 
@@ -125,6 +127,9 @@ fn nonfinite_candidate_retries_original_and_routes_named_owned_and_borrowed_inpu
     }];
     candidate.node = vec![node("Identity", &["result"], "copy")];
     let mut graph = surrogate(&original, &prepared)?;
+    let diagnostics = tempfile::tempdir()?;
+    let receipt = diagnostics.path().join("routing.execution-info");
+    graph.diagnostic_receipt = Some(receipt.clone());
     let assert_values = |outputs: SessionOutputs<'_>| -> Result<()> {
         assert_eq!(outputs.len(), 2);
         for name in ["result", "copy"] {
@@ -141,11 +146,27 @@ fn nonfinite_candidate_retries_original_and_routes_named_owned_and_borrowed_inpu
     assert_values(graph.run(owned.as_slice())?)?;
     assert_eq!(graph.finite_guard.nonfinite_retries, 1);
     assert_eq!(graph.finite_guard.cpu_routed_calls, 3);
+    assert_eq!(graph.execution_info().attempted_calls, 3);
     assert_eq!(graph.execution_info().cpu_shape_routes.len(), 1);
     assert_eq!(
         graph.execution_info().finite_guard.last_device,
         Some(Device::Cpu)
     );
+    drop(graph);
+    let counters: serde_json::Value = serde_json::from_slice(&std::fs::read(&receipt)?)?;
+    assert_eq!(counters["schema"], "mesh-onnx.graph-execution.v1");
+    assert_eq!(counters["execution"]["attempted_calls"], 3);
+    assert_eq!(
+        counters["execution"]["finite_guard"]["nonfinite_retries"],
+        1
+    );
+    assert_eq!(counters["execution"]["finite_guard"]["cpu_routed_calls"], 3);
+    // Reusing a destination must not silently replace the first graph's proof.
+    let original_receipt = std::fs::read(&receipt)?;
+    let mut other = surrogate(&original, &original)?;
+    other.diagnostic_receipt = Some(receipt.clone());
+    drop(other);
+    assert_eq!(std::fs::read(receipt)?, original_receipt);
     Ok(())
 }
 
@@ -189,6 +210,16 @@ fn coreml_overflow_uses_immutable_original_and_profiles_the_cpu_retry() -> Resul
     }
     assert!(providers.contains("CPUExecutionProvider"));
     assert!(providers.contains("CoreMLExecutionProvider"));
+    drop(graph);
+    let receipts = std::fs::read_dir(temp.path().join("profiles"))?
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| path.extension().is_some_and(|ext| ext == "execution-info"))
+        .collect::<Vec<_>>();
+    assert_eq!(receipts.len(), 1);
+    let receipt: serde_json::Value = serde_json::from_slice(&std::fs::read(&receipts[0])?)?;
+    assert_eq!(receipt["execution"]["attempted_calls"], 2);
+    assert_eq!(receipt["execution"]["finite_guard"]["cpu_routed_calls"], 2);
+    assert_eq!(receipt["execution"]["finite_guard"]["nonfinite_retries"], 1);
     Ok(())
 }
 

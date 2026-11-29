@@ -146,6 +146,12 @@ compilation to recur. Startup reports must distinguish an empty plugin cache
 from OS/global Core ML caches, which may remain warm.
 
 `Graph::execution_info()` reports resolved options, preparation and residency.
+It also counts attempted graph calls, including calls returning errors. A
+diagnostic graph writes its final information as JSON in a unique
+`*.execution-info` file when it is dropped. This preserves whole-graph CPU
+routing and numerical retry counters even inside task adapters. Recovered
+requests may execute both the candidate and the original CPU; these are call
+counters, not percentages of device time. Receipts never overwrite prior files.
 Hardware placement remains explicitly unverified. `diagnostics` plus
 `Graph::end_profiling()` records executed ORT CPU/Core ML partitions. Compute
 plans describe preferred placement; separate matched hardware captures are
