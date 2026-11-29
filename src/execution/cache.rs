@@ -362,6 +362,7 @@ pub(super) fn prepare_ane(
             include_bytes!("attention.rs").as_slice(),
             include_bytes!("skip_layer_norm.rs").as_slice(),
             include_bytes!("../execution.rs").as_slice(),
+            include_bytes!("cpu.rs").as_slice(),
             include_bytes!("graph.rs").as_slice(),
             include_bytes!("layer_norm.rs").as_slice(),
             include_bytes!("safety.rs").as_slice(),

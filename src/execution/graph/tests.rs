@@ -52,7 +52,7 @@ fn model(graph: GraphProto) -> ModelProto {
     }
 }
 fn cpu(model: &ModelProto) -> Result<Session> {
-    Ok(Session::builder()?
+    Ok(crate::execution::cpu_session_builder()?
         .with_intra_threads(1)
         .map_err(ort::Error::<()>::from)?
         .with_optimization_level(GraphOptimizationLevel::Level1)

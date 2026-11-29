@@ -294,7 +294,14 @@ fn main() -> Result<()> {
             CpuOptimization::Basic => GraphOptimizationLevel::Level1,
             CpuOptimization::All => GraphOptimizationLevel::Level3,
         };
-        let mut builder = Session::builder()?
+        let builder = if args.coreml_cpu_only {
+            Session::builder()?
+                .with_no_environment_execution_providers()
+                .map_err(ort::Error::<()>::from)?
+        } else {
+            mesh_onnx::execution::cpu_session_builder()?
+        };
+        let mut builder = builder
             .with_intra_threads(args.cpu_threads)
             .map_err(ort::Error::<()>::from)?
             .with_optimization_level(level)

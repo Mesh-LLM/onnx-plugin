@@ -961,7 +961,7 @@ mod tests {
 
     #[test]
     fn periodic_argument_arithmetic_keeps_phase_precision() -> Result<()> {
-        use ort::{session::Session, value::Tensor};
+        use ort::value::Tensor;
         use protobuf::Message;
 
         for operator in ["Sin", "Cos", "Tan"] {
@@ -997,7 +997,7 @@ mod tests {
             assert!(graph.node.contains(&phase) && graph.node.contains(&periodic));
             let x = vec![0.123_456_f32, 0.575_449_6, 0.91, 0.751_234];
             let evaluate = |model: &ModelProto| -> Result<Vec<f32>> {
-                let mut session = Session::builder()?
+                let mut session = crate::execution::cpu_session_builder()?
                     .with_intra_threads(1)
                     .map_err(ort::Error::<()>::from)?
                     .commit_from_memory(&model.write_to_bytes()?)?;
@@ -1019,7 +1019,7 @@ mod tests {
 
     #[test]
     fn normalization_statistics_keep_original_precision_and_public_tensor_types() -> Result<()> {
-        use ort::{session::Session, value::Tensor};
+        use ort::value::Tensor;
         use protobuf::Message;
 
         let mut original = model(
@@ -1057,7 +1057,7 @@ mod tests {
         assert_eq!(&norm.output[1..], &["mean", "inv_std"]);
         let x = vec![-2_f32, -1., 1., 2., 1., 1., 1., 1.];
         let evaluate = |model: &ModelProto| -> Result<Vec<Vec<f32>>> {
-            let mut session = Session::builder()?
+            let mut session = crate::execution::cpu_session_builder()?
                 .with_intra_threads(1)
                 .map_err(ort::Error::<()>::from)?
                 .with_optimization_level(ort::session::builder::GraphOptimizationLevel::Level1)

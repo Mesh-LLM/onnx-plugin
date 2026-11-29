@@ -7,6 +7,9 @@ use clap::ValueEnum;
 use ort::session::Session;
 use serde::{Deserialize, Serialize};
 
+mod cpu;
+#[doc(hidden)]
+pub use cpu::cpu_session_builder;
 mod graph;
 pub use graph::{ExecutionInfo, Graph};
 #[cfg(all(feature = "coreml", target_os = "macos"))]
@@ -177,7 +180,13 @@ impl SessionOptions {
         if !path.is_file() {
             bail!("model asset missing: {}", path.display());
         }
-        let mut builder = Session::builder()?
+        let builder = match self.device {
+            Device::Cpu => cpu_session_builder()?,
+            Device::Ane => Session::builder()?
+                .with_no_environment_execution_providers()
+                .map_err(ort::Error::<()>::from)?,
+        };
+        let mut builder = builder
             .with_intra_threads(self.cpu_threads)
             .map_err(ort::Error::<()>::from)?
             .with_memory_pattern(graph.memory_pattern)

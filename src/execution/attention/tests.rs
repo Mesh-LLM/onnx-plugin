@@ -122,7 +122,7 @@ fn cpu_equivalence_times_every_self_cross_bias_and_scale_variant_before_quality_
         let mut observed = Vec::new();
         for (label, variant) in [("original", &original), ("lowered", &lowered)] {
             let built = (|| -> anyhow::Result<Session> {
-                Ok(Session::builder()?
+                Ok(crate::execution::cpu_session_builder()?
                     .with_optimization_level(GraphOptimizationLevel::Disable)
                     .map_err(ort::Error::<()>::from)?
                     .with_intra_threads(1)

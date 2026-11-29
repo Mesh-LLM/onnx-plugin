@@ -440,10 +440,7 @@ mod tests {
 
     #[test]
     fn cpu_equivalence_covers_boundaries_saturation_and_large_finite_values() {
-        use ort::{
-            session::{Session, builder::GraphOptimizationLevel},
-            value::Tensor,
-        };
+        use ort::{session::builder::GraphOptimizationLevel, value::Tensor};
         for kind in [FLOAT, FLOAT16] {
             let limit = if kind == FLOAT16 { 65504.0 } else { f32::MAX };
             let inputs = vec![
@@ -470,13 +467,13 @@ mod tests {
                     .iter()
                     .any(|n| n.op_type == "HardSwish")
             );
-            let mut reference = Session::builder()
+            let mut reference = crate::execution::cpu_session_builder()
                 .unwrap()
                 .with_optimization_level(GraphOptimizationLevel::Disable)
                 .unwrap()
                 .commit_from_memory(&original.write_to_bytes().unwrap())
                 .unwrap();
-            let mut candidate = Session::builder()
+            let mut candidate = crate::execution::cpu_session_builder()
                 .unwrap()
                 .with_optimization_level(GraphOptimizationLevel::Disable)
                 .unwrap()

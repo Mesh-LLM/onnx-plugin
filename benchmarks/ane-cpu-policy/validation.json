@@ -1,0 +1,166 @@
+{
+  "schema": "mesh-onnx.explicit-cpu-policy-proof.v1",
+  "parent_commit": "50b4fdd5fe9096ab4ffd7cd07ae98235e82ef3e0",
+  "validated_source_inventory_sha256": "d1574168a47126d23295a2cc8282dd5a60517efd7c69880aceb654783658d7b7",
+  "source_freeze_sha256": "0c17201c3ea8c8b4823779b3f7ab82c794d3e7ddc6e3e7382c80ef3e529efde3",
+  "raw_validation_summary_sha256": "ed48be614e47fca5d28a05834df0a1fd06ee5e981855fc71de508550bef19016",
+  "cargo_and_rust_files_sha256": {
+    "Cargo.lock": "6ce5e894420f332958f2e7d0de19f4cd9b08f47937b882548883346067594b9c",
+    "Cargo.toml": "201dbbfa82a08a41bcc274eac3040044622179d54cea90a96c0189e116d50f98",
+    "examples/graph_bench.rs": "abd61002905795b0dae37859e2060718a5301c8357e94774230fc0e19adc24a9",
+    "examples/heldout_bench.rs": "5c46dc227f5ca5a062e43c0de4f2620b3f4b870face8cbef41ec52bf71797e8b",
+    "examples/indra_bench.rs": "218201fe0f4e2cc540bb7d2dd075a62286653f43732b4381209941c30be76ce2",
+    "examples/indra_quality.rs": "ff7a1e2521cb8b309d3278db9fdd3e6e2d201cbbe7ab63cbcebdb9e1fe49c65e",
+    "examples/models_bench.rs": "2115c8dacaa63102996d4e5f568171b54dd06191e66ecabc8dbc8a3471ebf341",
+    "examples/prepare_ane_inputs.rs": "fb41a0d33accfb6a83bf44749f240122d7bc99197133da413247d4d182100214",
+    "src/adapters/clip.rs": "8b7de7326f1225f4322009493938c8edf36aea7d1162c34e6b87a52b049ff1d7",
+    "src/adapters/depth.rs": "c3a4fefdf432733563d42c2e43dc01f7d88cf80207cc07a0895d43fccefcf252",
+    "src/adapters/mod.rs": "4074833200a0804e500bd38426a15660947fc24d6d2cd552c14a92469ee70800",
+    "src/adapters/pixels.rs": "776ecad6e58599927cde0f42b53d38e8827f4d5014c5509a1dd15a4b3d637ea2",
+    "src/adapters/whisper/audio.rs": "d6062a45b691c1845b0554275deb13f3b29cc4b809bee869f2d3d74b5e2c13c0",
+    "src/adapters/whisper/mod.rs": "00aa42122a92bd5608d2f069d80b58ed608aea2b800d7c202a0e5ae1bcfcd8f2",
+    "src/execution.rs": "9f3fed1f519e39701587835d4e441b27ebab524e016437f1de92b9800b780275",
+    "src/execution/attention.rs": "fd7f2fc04ab26825e95ff7462865813cda59bbdc0d8592087330ae3800bd974a",
+    "src/execution/attention/tests.rs": "f946d9ec1022c19363d98b15374b0e3180e67321c9ed79593575524163b9cf0e",
+    "src/execution/cache.rs": "b96ae2ca5335781429dfca6b7b16e1b947b7f97e19157dd927546bfc2c62e844",
+    "src/execution/cpu.rs": "a4ba2c34efba94b2be386a7ac4ca578e840c01d507904fb5d014dfa168b3fbe4",
+    "src/execution/cpu/tests.rs": "92b4f9545af7912b0c9fad402f93c46b547a88c74b1a3c400106fa6a55665a0d",
+    "src/execution/graph.rs": "b3fcbd8d4487e5fe6586aaba1bf61cc79c045bc76fd6a3c9a018fb61f4511714",
+    "src/execution/graph/tests.rs": "ab108d581aa4db6f0c5928364cca3c5615c0b0b6576f720a7f5b2b207ff3d43b",
+    "src/execution/layer_norm.rs": "b15476f39218f92359f74238700fd477d1fbf8f4de7f5167098fc0823400cff2",
+    "src/execution/normalize.rs": "6305ab8f5a3cf77beafa89d3e163911ba3f419d30bb7487c1b8f4ccd7a627f39",
+    "src/execution/precision.rs": "a8a1fb504d3528b6f9eed6609253dcd53af520efba9339a19eb90afd330f8a26",
+    "src/execution/safety.rs": "afced69d7d6c601275a1473d47ffbafcd56c1cc45444e31df9568b7fd9b2d225",
+    "src/execution/skip_layer_norm.rs": "36162e11a789ce4d3606ff6963d33d73bcc714d7bc4d3bf9afc96e6c3242d493",
+    "src/execution/skip_layer_norm/tests.rs": "27b0442f8f9ffe2fd2a76671fe39feb03dc9db14060fdfd7ebf8f90bf7ef9601",
+    "src/lib.rs": "7dc945568ef30f48998900b5dd45b574db38f1d8a07f80407ef9c6b40cc8e045",
+    "src/main.rs": "0b9143ab113e1666d09db5d06b0737166f45156273958992863a68d63c1266b8",
+    "src/ocr/component_tests.rs": "19ffce0e604af5e0ac2892f37c7cb9365c98e18c2e54e32421673d9718af0681",
+    "src/ocr/detection.rs": "1639b38cde19132dbd4469604f99fab6864365d7c6be31440bb7bf36474c667c",
+    "src/ocr/document.rs": "d66d331e9f41beb86008d60e71ac9e7523254523f1b727c320aff8868de397d0",
+    "src/ocr/layout.rs": "13509991040052b3a4c4ee2bfd727cdbfde008f3f73aa0c6bc30cd5112ea9c36",
+    "src/ocr/math.rs": "373b157e834673c3050ac1be760c908425d9856f5b3750feb4d71f11c23639df",
+    "src/ocr/mod.rs": "368b01986c0a0b30eb29ed4f8bb2c28223e668d927e898faad3193ffd58c3c71",
+    "src/ocr/orientation.rs": "8b152af967f9d28fa8fe14552a22b14d2aa157a3a4b52a78df9cb6e48dd8bd99",
+    "src/ocr/recognition.rs": "6ca7d28af2d2a7796c2454fac61d0c3fb3ef0fd29391d05cbaaff03181dd0af2",
+    "src/pdf.rs": "b6d739c5478dda293fd5aec899f9e1015cdf2c8b839fbbdd8da4a2ab45b9ad1d",
+    "src/recipes.rs": "17ee4146f51e01ecfc111ab722af770b591310d7d6919fde47227deaa23565a5",
+    "src/registry.rs": "f9b85f58b17fabe5c62fa0ae80381174a5c53cab6a73b8e70d6a777d48d91e40",
+    "src/representation.rs": "77d874959c6e1176335316332f4cbc4e56d6acc60e92e8c88a30b18ce7fcdd4a",
+    "src/requests.rs": "01ae5b2bd07e920b2a02aec218a7be6deacba7ef04242116195febcb5e7f4b44",
+    "src/residency.rs": "a38bf04891efe05b50e09f6263baf4612c1d97b04224b79b7bc7c61787134ad7",
+    "src/server.rs": "042af72309359741791f7f04036f07e2fec10128bfeae7f6968ebac7616f1aee",
+    "tests/generic_execution.rs": "781767babafa80effef810ee486ec9f12fb8de2bf65e8cb6673bb47f2499c19b",
+    "tests/managed_hot_load_live.rs": "f63cdb6a00e33c21b33efe67c214822c4a841d808bf80bd356cc72d6e4498dfe",
+    "tests/support/mod.rs": "175aff58d78e3d41bd4ebae583d39eeab9def4107ab795f68741f72faecf76e1"
+  },
+  "source_and_bindings_unchanged": true,
+  "runtimes": {
+    "new": {
+      "version": "1.32.0",
+      "linkage": "dynamic",
+      "all_pass": true,
+      "checks": {
+        "format": "PASS",
+        "targeted-cpu-tests": "PASS",
+        "library-tests": "PASS",
+        "default-cpu-check": "PASS",
+        "clippy": "PASS",
+        "release": "PASS"
+      },
+      "library_tests": {
+        "passed": 152,
+        "failed": 0,
+        "ignored": 20
+      },
+      "runtime_build_info": "ORT Build Info: git-branch=HEAD, git-commit-id=fab30a4, fp8-kv-cache=1, build type=Release",
+      "profile_stages": [
+        {
+          "stage": "targeted-cpu-tests",
+          "verdict": "SCOPED_CPU_PROVIDER_EVIDENCE",
+          "raw_profiles": 4,
+          "retained_output_snapshots": 28
+        },
+        {
+          "stage": "library-tests",
+          "verdict": "SCOPED_CPU_PROVIDER_EVIDENCE",
+          "raw_profiles": 4,
+          "retained_output_snapshots": 28
+        }
+      ],
+      "api_override_child_ack": true,
+      "binaries": {
+        "graph_bench": {
+          "sha256": "871f3ed986dc6d4389eef27035a35261d971a53f734c0bb221ef1b68ac91e242",
+          "link_witness": "PASS"
+        },
+        "heldout_bench": {
+          "sha256": "f9bc778d798ab0bd5fd8de4289376ca68737c645ba7450a5c0ae1d2e9359354a",
+          "link_witness": "PASS"
+        },
+        "models_bench": {
+          "sha256": "1687a8c13e940dfdbfd56c415d21393cccfbb87088115878c9c7b735c5e4f73b",
+          "link_witness": "PASS"
+        }
+      }
+    },
+    "old": {
+      "version": "1.24.2",
+      "linkage": "static",
+      "all_pass": true,
+      "checks": {
+        "format": "PASS",
+        "targeted-cpu-tests": "PASS",
+        "library-tests": "PASS",
+        "default-cpu-check": "PASS",
+        "clippy": "PASS",
+        "release": "PASS"
+      },
+      "library_tests": {
+        "passed": 152,
+        "failed": 0,
+        "ignored": 20
+      },
+      "runtime_build_info": "ORT Build Info: git-branch=rel-1.24.2, git-commit-id=058787c, build type=Release",
+      "profile_stages": [
+        {
+          "stage": "targeted-cpu-tests",
+          "verdict": "SCOPED_CPU_PROVIDER_EVIDENCE",
+          "raw_profiles": 4,
+          "retained_output_snapshots": 28
+        },
+        {
+          "stage": "library-tests",
+          "verdict": "SCOPED_CPU_PROVIDER_EVIDENCE",
+          "raw_profiles": 4,
+          "retained_output_snapshots": 28
+        }
+      ],
+      "api_override_child_ack": true,
+      "binaries": {
+        "graph_bench": {
+          "sha256": "7767091c6629fd01827869b5aaa14f7c649dc8d4009b95f8dd826ceddca48abe",
+          "link_witness": "PASS"
+        },
+        "heldout_bench": {
+          "sha256": "ff70424d1fc4a685e952ef705b8dd2315b9311d77c059046b0297d11ddb97383",
+          "link_witness": "PASS"
+        },
+        "models_bench": {
+          "sha256": "f828f7f7dd7ae16242b27f679a3ad6bf51325d2bf6b01ab9166ff012ffc66f4d",
+          "link_witness": "PASS"
+        }
+      }
+    }
+  },
+  "scope": "Synthetic provider/output regressions, unchanged existing library tests and build/link validation. Whole-task performance, general model quality and physical ANE qualification are separate. Runtime dependency/package selection is unchanged.",
+  "raw_evidence_location": "build/zero-touch-ane/experiments/generic-explicit-cpu-policy/validation-attempt1",
+  "previous_new_package_failures": [
+    "Normalization equivalence boundary/large-finite fixture",
+    "LayerNorm equivalence near-constant fixture",
+    "SkipLayerNorm equivalence ordinary/large-offset fixtures"
+  ],
+  "previous_failure_scope": "Prior wrapper-default MaxEfficiency could select CoreML and round FP32 echo. Explicit CPU tests retain existing numerical tolerances.",
+  "independent_audit_manifest_sha256": "8d27847c5550a99a4977c095e34f7c6438bd93a4ca062fb82d5137cd599cf59f",
+  "independent_audit_scope": "Reviewed patch composition and formatter-only delta; raw synthetic profiles, output bits, test counts, copied-API child and binary link witnesses recomputed; bound inputs unchanged."
+}

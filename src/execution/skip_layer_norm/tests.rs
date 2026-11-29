@@ -190,7 +190,7 @@ fn timed_cpu_equivalence_covers_optional_inputs_residual_sum_epsilon_and_add_ord
             ("prepared", &prepared),
         ] {
             let built = (|| -> anyhow::Result<Session> {
-                Ok(Session::builder()?
+                Ok(crate::execution::cpu_session_builder()?
                     .with_intra_threads(1)
                     .map_err(ort::Error::<()>::from)?
                     .with_optimization_level(GraphOptimizationLevel::Disable)

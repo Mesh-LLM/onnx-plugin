@@ -894,10 +894,7 @@ mod tests {
     use onnx_protobuf::{
         Message, OperatorSetIdProto, TensorShapeProto, tensor_shape_proto::Dimension,
     };
-    use ort::{
-        session::{Session, builder::GraphOptimizationLevel},
-        value::Tensor,
-    };
+    use ort::{session::builder::GraphOptimizationLevel, value::Tensor};
     use std::time::Instant;
 
     fn value(name: &str, dims: &[i64]) -> ValueInfoProto {
@@ -1045,13 +1042,13 @@ mod tests {
                         assert_eq!(source.output, actual.output);
                     }
                 }
-                let mut reference = Session::builder()
+                let mut reference = crate::execution::cpu_session_builder()
                     .unwrap()
                     .with_optimization_level(GraphOptimizationLevel::Disable)
                     .unwrap()
                     .commit_from_memory(&original.write_to_bytes().unwrap())
                     .unwrap();
-                let mut candidate = Session::builder()
+                let mut candidate = crate::execution::cpu_session_builder()
                     .unwrap()
                     .with_optimization_level(GraphOptimizationLevel::Disable)
                     .unwrap()

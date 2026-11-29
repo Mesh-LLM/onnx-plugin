@@ -33,6 +33,11 @@ The output records the CPU-only policy explicitly:
 | Prepared CPU control | `--device ane` | `1` | Core ML `CPUOnly`, plus permitted ORT CPU fallback |
 | Ordinary requested ANE | `--device ane` | unset or `0` | Core ML `CPUAndNeuralEngine`, plus permitted ORT CPU fallback |
 
+Original CPU sessions explicitly register the native CPU provider and exclude
+application-environment providers. This also applies to metadata prototypes and
+original-model fallback. See [CPU execution policy](ane-cpu-policy.md) for the
+wrapper-default selection issue, API identity guard and native validation.
+
 Run the ordinary requested mode with the control unset or explicitly `0`, using
 the same input and output work. CPU-only and ordinary modes share prepared
 graphs. Their compiled Core ML cache directories and compilation locks are

@@ -156,6 +156,11 @@ An intentional NaN from the original model remains an original-model result;
 recovery never loops. Finite outputs can still have numerical or task errors,
 so this guard does not replace task-quality qualification or prove ANE placement.
 
+Intended CPU sessions explicitly register the standard CPU provider, including
+metadata prototypes and original-model fallback. Explicit CPU and ANE requests
+exclude application-environment providers. The [CPU policy notes](ane-cpu-policy.md)
+cover automatic wrapper selection, library identity and native regression evidence.
+
 ## Cache and diagnostics
 
 Cache identity includes the complete original model, external tensor contents,
