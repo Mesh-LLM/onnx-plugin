@@ -1,5 +1,6 @@
 //! Explicit compatible model bundles. A model selection never downloads a repository snapshot.
 
+use crate::execution::Device;
 use anyhow::{Result, bail};
 use mesh_llm_plugin::models::{AssetPlan, ManagedModelConfig};
 use serde::Deserialize;
@@ -36,25 +37,30 @@ impl Kind {
 pub struct Recipe {
     pub kind: Kind,
     pub plan: AssetPlan,
-    pub threads: usize,
+    pub cpu_threads: usize,
     pub math: bool,
     pub int8: bool,
+    pub device: Device,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RuntimeOptions {
-    #[serde(default = "default_threads")]
-    threads: usize,
+    #[serde(default = "default_threads", alias = "threads")]
+    cpu_threads: usize,
+    #[serde(default)]
+    device: Device,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct IndraOptions {
-    #[serde(default = "default_threads")]
-    threads: usize,
+    #[serde(default = "default_threads", alias = "threads")]
+    cpu_threads: usize,
     #[serde(default)]
     math: bool,
+    #[serde(default)]
+    device: Device,
 }
 
 fn default_threads() -> usize {
@@ -94,16 +100,18 @@ impl Recipe {
             _ => bail!("unsupported model variant: {}", config.variant),
         };
         let values = serde_json::to_value(&config.options)?;
-        let (threads, math) = if kind == Kind::Indra {
+        let (cpu_threads, math, device) = if kind == Kind::Indra {
             let options: IndraOptions = serde_json::from_value(values)?;
-            crate::ocr::validate_load_options(options.threads, options.math)?;
-            (options.threads, options.math)
+            crate::ocr::validate_load_options(options.cpu_threads, options.math)?;
+            options.device.validate()?;
+            (options.cpu_threads, options.math, options.device)
         } else {
             let options: RuntimeOptions = serde_json::from_value(values)?;
-            if !(1..=256).contains(&options.threads) {
-                bail!("threads must be between 1 and 256");
+            if !(1..=256).contains(&options.cpu_threads) {
+                bail!("cpu_threads must be between 1 and 256");
             }
-            (options.threads, false)
+            options.device.validate()?;
+            (options.cpu_threads, false, options.device)
         };
         let mut asset_files = files(kind, int8);
         if math {
@@ -132,9 +140,10 @@ impl Recipe {
         Ok(Self {
             kind,
             plan,
-            threads,
+            cpu_threads,
             math,
             int8,
+            device,
         })
     }
 }
@@ -241,11 +250,64 @@ mod tests {
     fn rejects_unsupported_revisions_variants_and_model_knobs_before_acquisition() {
         assert!(Recipe::for_model(&config("datalab-to/indra-ocr@main")).is_err());
         let mut config = config("datalab-to/indra-ocr@bd02167fdf2005a19962cc15188f8496a2c87d3b");
-        assert_eq!(Recipe::for_model(&config).unwrap().threads, 4);
+        assert_eq!(Recipe::for_model(&config).unwrap().cpu_threads, 4);
         config.variant = "int8".into();
         assert!(Recipe::for_model(&config).is_err());
         config.variant = "fp32".into();
         config.options.insert("temperature".into(), 1.into());
         assert!(Recipe::for_model(&config).is_err());
+    }
+
+    #[test]
+    fn cpu_threads_is_canonical_and_legacy_threads_is_unambiguous() {
+        for model in [
+            "datalab-to/indra-ocr@bd02167fdf2005a19962cc15188f8496a2c87d3b",
+            "Xenova/clip-vit-base-patch32@6b7c523703ae26e39be4b03774966f8571c7f523",
+            "onnx-community/whisper-tiny@ff4177021cc41f7db950912b73ea4fdf7d01d8e7",
+            "onnx-community/depth-anything-v2-small-ONNX@c3b67641fd837b2368757101311e5d21e511441e",
+        ] {
+            let mut cfg = config(model);
+            cfg.options.insert("cpu_threads".into(), 2.into());
+            assert_eq!(Recipe::for_model(&cfg).unwrap().cpu_threads, 2);
+            cfg.options.insert("threads".into(), 4.into());
+            assert!(Recipe::for_model(&cfg).is_err());
+            cfg.options.remove("cpu_threads");
+            assert_eq!(Recipe::for_model(&cfg).unwrap().cpu_threads, 4);
+            cfg.options.insert("threads".into(), 0.into());
+            assert!(Recipe::for_model(&cfg).is_err());
+            cfg.options.insert("threads".into(), 4.into());
+            cfg.options.insert("device".into(), "ane".into());
+            assert_eq!(
+                Recipe::for_model(&cfg).is_ok(),
+                cfg!(all(feature = "coreml", target_os = "macos"))
+            );
+        }
+    }
+
+    #[test]
+    fn indra_device_is_explicit_and_validated_before_acquisition() {
+        let mut config = config("datalab-to/indra-ocr@bd02167fdf2005a19962cc15188f8496a2c87d3b");
+        assert_eq!(Recipe::for_model(&config).unwrap().device, Device::Cpu);
+        config.options.insert("device".into(), "ane".into());
+        let recipe = Recipe::for_model(&config);
+        if cfg!(all(feature = "coreml", target_os = "macos")) {
+            assert_eq!(recipe.unwrap().device, Device::Ane);
+        } else {
+            assert!(
+                recipe
+                    .unwrap_err()
+                    .to_string()
+                    .contains("--features coreml")
+            );
+        }
+        config.options.insert("device".into(), "gpu".into());
+        assert!(Recipe::for_model(&config).is_err());
+        config.model =
+            "Xenova/clip-vit-base-patch32@6b7c523703ae26e39be4b03774966f8571c7f523".into();
+        config.options.insert("device".into(), "ane".into());
+        assert_eq!(
+            Recipe::for_model(&config).is_ok(),
+            cfg!(all(feature = "coreml", target_os = "macos"))
+        );
     }
 }

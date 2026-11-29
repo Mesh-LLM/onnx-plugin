@@ -1,0 +1,39 @@
+{
+  "format": "mesh-onnx-native-ocr-v1",
+  "model": {
+    "id": "datalab-to/indra-ocr",
+    "revision": "bd02167fdf2005a19962cc15188f8496a2c87d3b",
+    "assets": "assets.json"
+  },
+  "hardware": {
+    "machine": "arm64",
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "chip": "Apple M5 Max",
+    "memory_bytes": 137438953472
+  },
+  "protocol": "plan.json",
+  "results": "summary.json",
+  "quality": "quality.json",
+  "reproduce": "reproduce.sh",
+  "harness": "Custom native OCR engine timer, not inferencekit benchmark records. No token workload or server ports.",
+  "configurations": [
+    {
+      "label": "cpu-tuned",
+      "device": "cpu",
+      "threads": 8,
+      "precision": "FP32; auxiliary recognizer output pruning"
+    },
+    {
+      "label": "ane-hybrid",
+      "device": "ane",
+      "threads": 4,
+      "precision": "FP16 recognizers with FP32 public IO; FP32 geometry/classification/layout CPU"
+    }
+  ],
+  "costs": {
+    "rented_device_usd": 0,
+    "reason": "Existing local Mac; no paid device service used. Electricity and agent/API costs not measured."
+  },
+  "validation_scope": "One scan for repeated latency; six cases from two fixtures for quality; no global engine comparison or broad OCR-accuracy claim.",
+  "implementation_commit": "522508449be4045404d965b32d000a52a39e0ca7"
+}

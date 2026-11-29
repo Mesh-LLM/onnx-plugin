@@ -14,6 +14,24 @@ cargo clippy --locked --offline --all-targets -- -D warnings
 The default suite needs no model weights or Pdfium. Opt-in tests fail when their
 required fixture variables are missing; they never silently certify absent models.
 
+## Core ML / ANE checks
+
+On macOS, also check the opt-in build and compare the real Indra scan:
+
+```sh
+cargo test --locked --offline --features coreml
+cargo clippy --locked --offline --features coreml --all-targets -- -D warnings
+ONNX_OCR_MODEL_DIR=/absolute/path/to/indra-model \
+  cargo test --locked --offline --features coreml --lib ocr::tests:: -- --include-ignored
+```
+
+The Indra checks assert known CPU output plus exact CPU/ANE text, Markdown,
+line text/order, block labels and orientation on repeated requests. Finite
+confidence/boxes are required. This does not prove hardware placement; the
+[benchmark and placement workflow](ANE.md) records that evidence separately.
+The [M5 Max record](../benchmarks/indra-m5-max/README.md) reports the measured
+latency regression and the remaining hardware-prediction verification gap.
+
 ## Real model and PDF fixtures
 
 Provide the exact recipe bundles, preserving upstream relative filenames.

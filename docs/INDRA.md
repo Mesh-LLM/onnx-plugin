@@ -1,5 +1,8 @@
 # Indra OCR
 
+CPU is the default backend. The opt-in macOS [Core ML / ANE path](ANE.md)
+includes a reproducible CPU comparison, OCR content checks and placement diagnostics.
+
 Source: [datalab-to/indra-ocr, v1.1.0](https://huggingface.co/datalab-to/indra-ocr/tree/v1.1.0). The revision is intentional: newer model metadata or graphs may require a different adapter.
 
 ## When to use it
@@ -19,7 +22,7 @@ model = "datalab-to/indra-ocr@bd02167fdf2005a19962cc15188f8496a2c87d3b"
 provider = "onnx"
 variant = "fp32"
 [models.options]
-threads = 4
+cpu_threads = 4
 math = true
 [models.request_defaults]
 dpi = 200

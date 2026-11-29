@@ -1,0 +1,8 @@
+{
+  "native_timer": "PASS: registered CPU/ANE OCR protocol; all source/binary hashes and native task checks retained.",
+  "inferencekit_harness": "NOT RUN: no adapter for this native OCR pipeline. Custom timing is not inferencekit harness evidence.",
+  "intake": "FAIL: intake schema rejected OCR bucket and local zero hourly rate; no normalized intake was created. Native STATE.json preserves local authorization and no deadline. Resume error: missing intake.normalized.json.",
+  "manifest_strict": "FAIL: native manifest is not inferencekit schema; requires manifest_version/engines/workload/agent_run and a token/server harness object. No fake token workload or server added. Native reproduction lives in reproduce.sh and plan.json.",
+  "review_build": "NOT RUN: no inputs/, outputs/ or metrics/ in inferencekit format; native quality/content and samples retained as JSON.",
+  "independent_engines": "NOT RUN: existing ONNX-plugin scope uses ORT CPU and Core ML providers. No supported third exact OCR/ANE implementation established. No global best-engine claim."
+}

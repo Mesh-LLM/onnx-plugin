@@ -3,14 +3,11 @@
 use super::{
     Line,
     recognition::{crop_line, line_inputs},
-    session_with_threads,
 };
+use crate::execution::{Graph as Session, SessionOptions};
 use anyhow::{Context, Result, bail};
 use image::GrayImage;
-use ort::{
-    session::Session,
-    value::{DynValue, Tensor},
-};
+use ort::value::{DynValue, Tensor};
 use std::path::Path;
 
 pub(super) struct MathReader {
@@ -34,7 +31,16 @@ struct Cache {
 }
 
 impl MathReader {
+    #[cfg(test)]
     pub fn load(directory: &Path, threads: usize, classifier_height: usize) -> Result<Self> {
+        Self::load_with_execution(directory, &SessionOptions::cpu(threads), classifier_height)
+    }
+
+    pub fn load_with_execution(
+        directory: &Path,
+        options: &SessionOptions,
+        classifier_height: usize,
+    ) -> Result<Self> {
         let metadata: serde_json::Value = serde_json::from_slice(
             &std::fs::read(directory.join("math_meta.json"))
                 .context("read Indra math_meta.json")?,
@@ -74,10 +80,10 @@ impl MathReader {
                 .collect::<Result<Vec<_>>>()?,
         );
         Ok(Self {
-            classifier: session_with_threads(directory.join("mathcls.onnx"), threads)?,
-            encoder: session_with_threads(directory.join("math_enc.onnx"), threads)?,
-            initial: session_with_threads(directory.join("math_dec_init.onnx"), threads)?,
-            decoder: session_with_threads(directory.join("math_dec_step.onnx"), threads)?,
+            classifier: super::cpu_session(options, &directory.join("mathcls.onnx"))?,
+            encoder: super::cpu_session(options, &directory.join("math_enc.onnx"))?,
+            initial: super::cpu_session(options, &directory.join("math_dec_init.onnx"))?,
+            decoder: super::cpu_session(options, &directory.join("math_dec_step.onnx"))?,
             height,
             classifier_height,
             max_tokens,

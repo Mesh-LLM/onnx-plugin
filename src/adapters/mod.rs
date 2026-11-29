@@ -8,9 +8,9 @@ pub mod whisper;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::AtomicBool;
 
+use crate::execution::SessionOptions;
 use anyhow::{Context, Result, bail};
 use image::DynamicImage;
-use ort::session::Session;
 use serde::{Deserialize, Serialize};
 
 pub use clip::LabelScore;
@@ -68,15 +68,25 @@ impl Engine {
         threads: usize,
         variant: Variant,
     ) -> Result<Self> {
+        Self::load_with_execution(kind, directory, &SessionOptions::cpu(threads), variant)
+    }
+
+    pub fn load_with_execution(
+        kind: ModelKind,
+        directory: &Path,
+        options: &SessionOptions,
+        variant: Variant,
+    ) -> Result<Self> {
+        options.validate()?;
         match kind {
-            ModelKind::Clip => Ok(Self::Clip(Box::new(clip::Clip::load(
-                directory, threads, variant,
+            ModelKind::Clip => Ok(Self::Clip(Box::new(clip::Clip::load_with_execution(
+                directory, options, variant,
             )?))),
-            ModelKind::Whisper => Ok(Self::Whisper(Box::new(whisper::Whisper::load(
-                directory, threads, variant,
-            )?))),
-            ModelKind::Depth => Ok(Self::Depth(Box::new(depth::Depth::load(
-                directory, threads, variant,
+            ModelKind::Whisper => Ok(Self::Whisper(Box::new(
+                whisper::Whisper::load_with_execution(directory, options, variant)?,
+            ))),
+            ModelKind::Depth => Ok(Self::Depth(Box::new(depth::Depth::load_with_execution(
+                directory, options, variant,
             )?))),
         }
     }
@@ -134,20 +144,6 @@ impl Engine {
             _ => bail!("model does not support transcription"),
         }
     }
-}
-
-fn session(path: &Path, threads: usize) -> Result<Session> {
-    if !(1..=256).contains(&threads) {
-        bail!("threads must be between 1 and 256");
-    }
-    if !path.is_file() {
-        bail!("model asset missing: {}", path.display());
-    }
-    Session::builder()?
-        .with_intra_threads(threads)
-        .map_err(|error| anyhow::anyhow!("{error}"))?
-        .commit_from_file(path)
-        .with_context(|| format!("load ONNX graph {}", path.display()))
 }
 
 fn graph(directory: &Path, stem: &str, variant: Variant) -> PathBuf {

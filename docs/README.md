@@ -13,6 +13,8 @@ Each guide starts with the use cases that task is actually good for and the cons
 
 These changes require the accompanying Mesh managed-model implementation. The ordinary plugin package installer does not download model weights. See [configuration and lifecycle](CONFIGURATION.md) and [validation](TESTING.md).
 
+Indra also has an opt-in macOS [Core ML / ANE backend and CPU benchmark](ANE.md).
+
 The examples call Mesh's public inference listener on port 9337, not the plugin's private loopback port. Bindings and model IDs are identical for local and remote requests. Configure the model once on the serving node; a connected mesh client can invoke its task by ID.
 
 ## Implementation validation status

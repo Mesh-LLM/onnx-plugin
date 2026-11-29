@@ -203,9 +203,13 @@ impl Model {
 fn load_engine(recipe: &Recipe, directory: &Path) -> Result<Engine> {
     let kind = match recipe.kind {
         Kind::Indra => {
-            return Ok(Engine::Indra(Box::new(ocr::Engine::load_with_options(
+            return Ok(Engine::Indra(Box::new(ocr::Engine::load_with_execution(
                 directory,
-                recipe.threads,
+                &crate::execution::SessionOptions {
+                    cpu_threads: recipe.cpu_threads,
+                    device: recipe.device,
+                    diagnostics: None,
+                },
                 recipe.math,
             )?)));
         }
@@ -218,10 +222,14 @@ fn load_engine(recipe: &Recipe, directory: &Path) -> Result<Engine> {
     } else {
         adapters::Variant::Fp32
     };
-    Ok(Engine::Other(adapters::Engine::load(
+    Ok(Engine::Other(adapters::Engine::load_with_execution(
         kind,
         directory,
-        recipe.threads,
+        &crate::execution::SessionOptions {
+            cpu_threads: recipe.cpu_threads,
+            device: recipe.device,
+            diagnostics: None,
+        },
         variant,
     )?))
 }

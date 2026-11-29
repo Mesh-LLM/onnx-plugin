@@ -1,0 +1,90 @@
+{
+  "created_utc": "2026-11-28T21:31:14.411084+00:00",
+  "rounds": 6,
+  "order": [
+    [
+      "cpu",
+      "ane"
+    ],
+    [
+      "ane",
+      "cpu"
+    ],
+    [
+      "cpu",
+      "ane"
+    ],
+    [
+      "ane",
+      "cpu"
+    ],
+    [
+      "cpu",
+      "ane"
+    ],
+    [
+      "ane",
+      "cpu"
+    ]
+  ],
+  "threads": 4,
+  "warmups": 2,
+  "iterations": 5,
+  "timer": "engine-timed; grayscale pixels to complete OCR page; excludes image decode and session loading",
+  "quality_contract": "exact text, Markdown, line text/order, block labels, rotation and vertical flag, across devices and iterations; finite confidence and boxes",
+  "placement_contract": "executed Core ML partition whose compute plan prefers ANE for at least one convolution; no GPU provider or allowed GPU compute units",
+  "decision_rule": "ratio = median CPU round latency / median ANE round latency; 95% paired round bootstrap; speedup only if lower CI >1.02 and quality + placement pass",
+  "numerics": "identical original FP32 ONNX assets; NeuralNetwork format permits Core ML to use FP16 internally on ANE; numerics changed, exact fixture content required",
+  "hardware": {
+    "machine": "arm64",
+    "os": "macOS-27.2.1-arm64-arm-64bit",
+    "chip": "Apple M5 Max",
+    "memory_bytes": 137438953472
+  },
+  "binary_sha256": "32e60a3efbdf6fc1b67ac613872ba094f1978f4bea001815f9ed2f43f77621b3",
+  "image_sha256": "5580833d8920e9f0e74605b1045bc226944cd137a3e3426ba766782e7aa9e171",
+  "assets": {
+    "assets.json": "23cb30e05b30d3b2cfafb831d61ab25d040ada8258bc5fca742dc1b4e5f86d6e",
+    "det.onnx": "f2bd4cba23e9c328cf7ec824634e423e191a2c6aacbbf35c62bd79dd70f62f59",
+    "meta.json": "4ce4c94b46f5d644033c02e718322014ff4081270f385038c571912b56696339",
+    "order.onnx": "a42db2e8b536ad3d84045a4b7f9b0a72667cf8be4aa02d63f7b38004719fb180",
+    "orient.onnx": "20eaf670f55a7cf9facfe1bdd6c7b8e40be75bbf4d48a3df43f66aa3bbd874fd",
+    "rec.onnx": "475972a2710be4a3cbfeb2bc7f3624ffd563de07de42476fc7a290d4e1ece484",
+    "rec_cjk.onnx": "4a035516a17e62cdf33a4fe2d88077654cb8841cff024685cdef4e351694ef50",
+    "rec_rtl.onnx": "468796bd684486a8388c30c8b4ed2a26e3eeb1f8ff02831c24c2e12c79a2a834",
+    "rec_world.onnx": "c8d1e59f21b04966f179d2d2d8e22b230d22110b3f89855bbbf2624a58c40043",
+    "script.onnx": "b6ce4e926e19c243faaf37bd46880398bf2cb4ae56a29e1177a3b017c1280e36"
+  },
+  "source_commit": "ac2bf74d4e0c477e054bd72b7974ee07de2f3352",
+  "source_diff_sha256": "8964aab566289fe564f941a4e0c3fbd26542cfb981ce9f3ededd449e9ed4303c",
+  "source_files_sha256": {
+    "Cargo.lock": "df87e743f425ae6e982bf45ee7567a0aad2834623b09150980b7eb32401b453f",
+    "Cargo.toml": "97ae0b40c9f8427f67245ed09ac70685b177caea59ab9dd4f1feb45ff76a7455",
+    "examples/indra_bench.rs": "fd2d61ab36363a3938941afa0fbb0b3a74d496268f6f28521d31d338b62f8bc7",
+    "scripts/benchmark_indra.py": "a0aadbfc76cceaa2453667bbf9b8e1fb3fb12ca03240de28e8adeefad9526144",
+    "scripts/coreml_placement.swift": "e291d3a56ecae393f5f0cb90e0a006e3c888b7ad9be076b168ebea32011e0ca4",
+    "src/adapters/clip.rs": "4782babf4413577e0d0651560f2173fc9865fec68274d171190de9b51076e334",
+    "src/adapters/depth.rs": "d924a2321e6107a37996aeec7c7da7675bc014f1ea17e4cbeec620dbcf6eba0a",
+    "src/adapters/mod.rs": "c1810caa44b53b94761eb29c40e4f46f2a38f696836a3b902895919815c063d6",
+    "src/adapters/pixels.rs": "776ecad6e58599927cde0f42b53d38e8827f4d5014c5509a1dd15a4b3d637ea2",
+    "src/adapters/whisper/audio.rs": "2c7f3fb1862c5f348e3f7604e4f372f77cc7cec84b469c5434e8422c8b806609",
+    "src/adapters/whisper/mod.rs": "f4d2758afb37a685fba86b8bb5a9236d4893089e8a280a5dd9a5ce9739b7e3ea",
+    "src/execution.rs": "69dfe324af71da86ae1d45d790c1ff6d3548c704cd6c807b3a098eaba0b833ea",
+    "src/lib.rs": "7dc945568ef30f48998900b5dd45b574db38f1d8a07f80407ef9c6b40cc8e045",
+    "src/main.rs": "0b9143ab113e1666d09db5d06b0737166f45156273958992863a68d63c1266b8",
+    "src/ocr/detection.rs": "5b11eeb4e04b3f5b1f8add60511c6590845396cf594d14e422f1e8185bf038a2",
+    "src/ocr/document.rs": "d66d331e9f41beb86008d60e71ac9e7523254523f1b727c320aff8868de397d0",
+    "src/ocr/layout.rs": "e5d478719de0c6b3b2bab9a1c0a464f6e7cde3bdf55c645a69fab302c090628a",
+    "src/ocr/math.rs": "21deb6cf0d999b8d4660fec1a9a9b101b03030f35892ab6a8e6054219dadc257",
+    "src/ocr/mod.rs": "da05ada1c4e0aeb7e06669190fb0901908fa908fe20b0720ede1951b4f341caf",
+    "src/ocr/orientation.rs": "f192432131e8f21a42f9cbcaf6542614e9d8d0a86742c0b7bddeedcd8d01617c",
+    "src/ocr/recognition.rs": "eb0581115b188b4baee27f292d723acde85be8d268fd82181fd0218f942baec2",
+    "src/pdf.rs": "b6d739c5478dda293fd5aec899f9e1015cdf2c8b839fbbdd8da4a2ab45b9ad1d",
+    "src/recipes.rs": "5608447b66ef3a41458e468593d8670e7aaed611ccff6eefad6295f1789895de",
+    "src/registry.rs": "6f3a67352c4c17aee9289eeb08dc4d8cdedf4c29285085e2dc75b8ce6106df28",
+    "src/representation.rs": "77d874959c6e1176335316332f4cbc4e56d6acc60e92e8c88a30b18ce7fcdd4a",
+    "src/requests.rs": "01ae5b2bd07e920b2a02aec218a7be6deacba7ef04242116195febcb5e7f4b44",
+    "src/residency.rs": "a38bf04891efe05b50e09f6263baf4612c1d97b04224b79b7bc7c61787134ad7",
+    "src/server.rs": "042af72309359741791f7f04036f07e2fec10128bfeae7f6968ebac7616f1aee"
+  }
+}

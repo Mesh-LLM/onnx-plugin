@@ -1,0 +1,67 @@
+{
+  "rows": [
+    {
+      "device": "cpu",
+      "threads": 8,
+      "mode": "empty-plugin-cache",
+      "load_ms": 86.75616699999999,
+      "first_page_ms": 175.861875,
+      "load_plus_first_page_ms": 262.618042,
+      "following_pages_ms": [
+        161.690916,
+        156.374917
+      ],
+      "three_page_process_wall_ms": 618.229625,
+      "cache_bytes_after": 25657873,
+      "quality_exact": true
+    },
+    {
+      "device": "cpu",
+      "threads": 8,
+      "mode": "cached-fresh-process",
+      "load_ms": 81.783916,
+      "first_page_ms": 175.62325,
+      "load_plus_first_page_ms": 257.407166,
+      "following_pages_ms": [
+        162.464167,
+        162.202667
+      ],
+      "three_page_process_wall_ms": 610.913834,
+      "cache_bytes_after": 25657873,
+      "quality_exact": true
+    },
+    {
+      "device": "ane",
+      "threads": 4,
+      "mode": "empty-plugin-cache",
+      "load_ms": 112.195584,
+      "first_page_ms": 9298.836707999999,
+      "load_plus_first_page_ms": 9411.032291999998,
+      "following_pages_ms": [
+        112.98712499999999,
+        107.22054200000001
+      ],
+      "three_page_process_wall_ms": 9692.258791999999,
+      "cache_bytes_after": 205111473,
+      "quality_exact": true
+    },
+    {
+      "device": "ane",
+      "threads": 4,
+      "mode": "cached-fresh-process",
+      "load_ms": 101.99412500000001,
+      "first_page_ms": 843.350958,
+      "load_plus_first_page_ms": 945.345083,
+      "following_pages_ms": [
+        110.800625,
+        107.135792
+      ],
+      "three_page_process_wall_ms": 1209.0246669999995,
+      "cache_bytes_after": 205111473,
+      "quality_exact": true
+    }
+  ],
+  "binary_sha256": "9cf41dc5824261d828efd2b0c76daac5435cd15b1c83d701137f56eab431c23a",
+  "image_sha256": "5580833d8920e9f0e74605b1045bc226944cd137a3e3426ba766782e7aa9e171",
+  "limits": "Dedicated empty plugin caches; OS and Core ML global compiler caches are not flushed. Three-page process wall time includes process startup and decoding; load+first_page excludes those costs."
+}

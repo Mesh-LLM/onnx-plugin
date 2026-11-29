@@ -1,0 +1,195 @@
+{
+  "rows": [
+    {
+      "round": 1,
+      "device": "cpu",
+      "threads": 4,
+      "median_ms": 160.960125,
+      "quality_exact": true
+    },
+    {
+      "round": 1,
+      "device": "ane",
+      "threads": 2,
+      "median_ms": 124.125125,
+      "quality_exact": true
+    },
+    {
+      "round": 1,
+      "device": "cpu",
+      "threads": 8,
+      "median_ms": 160.863541,
+      "quality_exact": true
+    },
+    {
+      "round": 1,
+      "device": "ane",
+      "threads": 4,
+      "median_ms": 112.53916699999999,
+      "quality_exact": true
+    },
+    {
+      "round": 1,
+      "device": "cpu",
+      "threads": 12,
+      "median_ms": 165.068209,
+      "quality_exact": true
+    },
+    {
+      "round": 1,
+      "device": "ane",
+      "threads": 8,
+      "median_ms": 114.14,
+      "quality_exact": true
+    },
+    {
+      "round": 1,
+      "device": "cpu",
+      "threads": 18,
+      "median_ms": 187.40591700000002,
+      "quality_exact": true
+    },
+    {
+      "round": 2,
+      "device": "cpu",
+      "threads": 18,
+      "median_ms": 190.37375,
+      "quality_exact": true
+    },
+    {
+      "round": 2,
+      "device": "ane",
+      "threads": 8,
+      "median_ms": 115.533125,
+      "quality_exact": true
+    },
+    {
+      "round": 2,
+      "device": "cpu",
+      "threads": 12,
+      "median_ms": 167.33433300000002,
+      "quality_exact": true
+    },
+    {
+      "round": 2,
+      "device": "ane",
+      "threads": 4,
+      "median_ms": 109.25741599999999,
+      "quality_exact": true
+    },
+    {
+      "round": 2,
+      "device": "cpu",
+      "threads": 8,
+      "median_ms": 165.648458,
+      "quality_exact": true
+    },
+    {
+      "round": 2,
+      "device": "ane",
+      "threads": 2,
+      "median_ms": 114.50699999999999,
+      "quality_exact": true
+    },
+    {
+      "round": 2,
+      "device": "cpu",
+      "threads": 4,
+      "median_ms": 160.761125,
+      "quality_exact": true
+    },
+    {
+      "round": 3,
+      "device": "cpu",
+      "threads": 4,
+      "median_ms": 170.971917,
+      "quality_exact": true
+    },
+    {
+      "round": 3,
+      "device": "ane",
+      "threads": 2,
+      "median_ms": 116.00583400000001,
+      "quality_exact": true
+    },
+    {
+      "round": 3,
+      "device": "cpu",
+      "threads": 8,
+      "median_ms": 160.066084,
+      "quality_exact": true
+    },
+    {
+      "round": 3,
+      "device": "ane",
+      "threads": 4,
+      "median_ms": 110.76720800000001,
+      "quality_exact": true
+    },
+    {
+      "round": 3,
+      "device": "cpu",
+      "threads": 12,
+      "median_ms": 179.855459,
+      "quality_exact": true
+    },
+    {
+      "round": 3,
+      "device": "ane",
+      "threads": 8,
+      "median_ms": 115.693375,
+      "quality_exact": true
+    },
+    {
+      "round": 3,
+      "device": "cpu",
+      "threads": 18,
+      "median_ms": 191.151917,
+      "quality_exact": true
+    }
+  ],
+  "summary": [
+    {
+      "device": "cpu",
+      "threads": 4,
+      "median_ms": 160.960125,
+      "quality_exact": true
+    },
+    {
+      "device": "ane",
+      "threads": 2,
+      "median_ms": 116.00583400000001,
+      "quality_exact": true
+    },
+    {
+      "device": "cpu",
+      "threads": 8,
+      "median_ms": 160.863541,
+      "quality_exact": true
+    },
+    {
+      "device": "ane",
+      "threads": 4,
+      "median_ms": 110.76720800000001,
+      "quality_exact": true
+    },
+    {
+      "device": "cpu",
+      "threads": 12,
+      "median_ms": 167.33433300000002,
+      "quality_exact": true
+    },
+    {
+      "device": "ane",
+      "threads": 8,
+      "median_ms": 115.533125,
+      "quality_exact": true
+    },
+    {
+      "device": "cpu",
+      "threads": 18,
+      "median_ms": 190.37375,
+      "quality_exact": true
+    }
+  ]
+}

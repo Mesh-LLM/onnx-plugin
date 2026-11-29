@@ -1,8 +1,9 @@
 //! Indra page orientation classifier and quarter-turn correction.
 
+use crate::execution::Graph as Session;
 use anyhow::{Context, Result};
 use image::{GrayImage, imageops::FilterType};
-use ort::{inputs, session::Session, value::Tensor};
+use ort::{inputs, value::Tensor};
 
 const SIDE: usize = 768;
 const TURN_THRESHOLD: f32 = 0.95;

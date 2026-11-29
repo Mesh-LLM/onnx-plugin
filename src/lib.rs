@@ -1,6 +1,7 @@
 //! Managed ONNX model providers for Mesh's typed inference tasks.
 
 pub mod adapters;
+pub mod execution;
 pub mod ocr;
 mod pdf;
 mod recipes;

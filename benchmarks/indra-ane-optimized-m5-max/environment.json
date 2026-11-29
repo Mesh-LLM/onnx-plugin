@@ -1,0 +1,10 @@
+{
+  "os": "ProductName:\t\tmacOS\nProductVersion:\t\t27.2.1\nBuildVersion:\t\t26B131\n",
+  "rustc": "rustc 1.99.0 (b940084d7 2026-09-28) (Homebrew)",
+  "swift": "Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)\nTarget: arm64-apple-macosx27.2.0",
+  "runtime": "ORT Build Info: git-branch=rel-1.24.2, git-commit-id=058787c, build type=Release",
+  "source_parent_commit": "ac2bf74d4e0c477e054bd72b7974ee07de2f3352",
+  "source_state": "Benchmark measured the uncommitted implementation snapshot, then committed it locally. All registered source hashes match implementation_commit.",
+  "implementation_commit": "522508449be4045404d965b32d000a52a39e0ca7",
+  "plugin_binary_sha256": "40c57c316547a656d0fa9feb83220368c5af5084323bec7933f104d36e9463d0"
+}
