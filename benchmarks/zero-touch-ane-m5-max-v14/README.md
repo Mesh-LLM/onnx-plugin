@@ -1,6 +1,6 @@
 # Generic ONNX default-ANE proof: integrated candidate
 
-The timing target passes for the original fixed suite under the recorded competing host workload. Full ANE qualification remains pending hardware and complete routing qualification; the separately reserved fresh graph supplement has completed timing and fixture-quality checks. CPU and ANE use the same shared audio frontend; original model files are unchanged.
+The timing target passes for the original fixed suite under the recorded competing host workload. Full ANE qualification is blocked by CPU-only small MiniLM cases and pending complete hardware/routing qualification; the separately reserved fresh graph supplement has completed timing and fixture-quality checks. CPU and ANE use the same shared audio frontend; original model files are unchanged.
 
 | Model | CPU warm ms | Default ANE-path warm ms | CPU / ANE | Fixed fixture agreement |
 |---|---:|---:|---:|---|
@@ -22,7 +22,7 @@ The timing target passes for the original fixed suite under the recorded competi
 | ANE host workers | Native default 4; worker flag omitted |
 | Independent CPU tuning audit | PASS; all 264 cells retained and winner recomputed |
 | Fixed fixture task agreement | PASS with separate Depth synthesis |
-| Actual ANE / complete routing qualification | Pending |
+| Actual ANE / complete routing qualification | UNPROVEN; three MiniLM cases have no ANE activity and CPU-preferred plans |
 | Fresh held-out model coverage | Original ResNet50 and MiniLM-L12 graph timings and fixture quality complete; physical attribution pending |
 | Final qualified speed claim / goal completion | UNPROVEN / incomplete |
 
@@ -39,3 +39,5 @@ Compressed JSON preserves full precision and carries stored/decompressed hashes 
 The previously missed target remains retained in [V13](../zero-touch-ane-m5-max-v13/README.md). No success is inferred for missing hardware or untested models.
 
 The [fresh original-model supplement](fresh-heldout/README.md) retains its complete graph-only report and source. It is separate from this complete-task aggregate. The original strict hardware gate remains UNPROVEN: the legacy inspector conflated unavailable compute-plan usage with unrecognized device enums. A separately registered richer inspection and matched confirmation are pending; no original failure is rewritten.
+
+The [retained hardware findings](hardware-observations/README.md) show that the smaller MiniLM cases executed without observed ANE activity. Their fast Core ML CPU results remain in the timing aggregate and block complete success under the unchanged protocol. The goal remains active; the hardware audit is not reinterpreted as an all-input ANE pass.

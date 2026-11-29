@@ -1,0 +1,15 @@
+test_bad_nil_schema_or_duplicate_structure_paths_fail (test_placement_usage.AssessmentTests) ... ok
+test_frozen_check_contract_rejects_missing_extra_or_truthy_values (test_placement_usage.AssessmentTests) ... ok
+test_legacy_names_are_compared_when_available (test_placement_usage.AssessmentTests) ... ok
+test_model_set_identity_cpu_control_config_and_other_static_gates_survive (test_placement_usage.AssessmentTests) ... ok
+test_multiset_handles_traversal_order_but_never_drops_duplicates (test_placement_usage.AssessmentTests) ... ok
+test_nil_usage_preserves_old_failure_and_stays_unassigned (test_placement_usage.AssessmentTests) ... ok
+test_preferred_gpu_and_future_enum_fail_supported_gpu_is_only_capability (test_placement_usage.AssessmentTests) ... ok
+test_completed_failures_are_not_retried_and_partials_are_untouched (test_placement_usage.LifecycleTests) ... ok
+test_inspector_failure_keeps_exact_error_and_next_case_still_runs (test_placement_usage.LifecycleTests) ... ok
+test_inventory_detects_content_and_exact_model_set_changes (test_placement_usage.LifecycleTests) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.011s
+
+OK

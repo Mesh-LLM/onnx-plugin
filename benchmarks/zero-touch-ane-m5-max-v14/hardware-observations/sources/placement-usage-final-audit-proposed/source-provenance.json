@@ -1,0 +1,35 @@
+{
+  "schema": "mesh-onnx.placement-usage-final-audit-provenance.v1",
+  "registered_plan": {
+    "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/v14-placement-usage-evidence/collection-plan.json",
+    "bytes": 1755011,
+    "sha256": "e4f5ce61a68c08e29207d48b85c7244143d2074bb5cc97bf461bff0da4847098"
+  },
+  "registered_integrity": {
+    "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/v14-placement-usage-evidence/collection-plan-integrity.json",
+    "bytes": 83,
+    "sha256": "d3daaec22050d2df4c1eb943e778be41089af95e96309c8cee5ec28ddee63a76"
+  },
+  "collector": {
+    "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/placement-usage-v3-proposed/collect_placement_usage.py",
+    "bytes": 29952,
+    "sha256": "404bf2e2f0b8e81674e7149ed7270d6efe26a2ff507bdbb198032644e74c925f"
+  },
+  "assessment": {
+    "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/placement-usage-v3-proposed/placement_usage_assessment.py",
+    "bytes": 12229,
+    "sha256": "5f0594c05a32dc3f46f86814c64716e3b68af762b263522f8fe26b0a1f167c84"
+  },
+  "collector_manifest": {
+    "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/placement-usage-v3-proposed/proposal-manifest.json",
+    "bytes": 1644,
+    "sha256": "3d0f60d71aaad5d148e4963e1d65ebe54c7c0b24abb3b1d135d47bccee71eab3"
+  },
+  "original_report_failure": {
+    "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/v14-placement-usage-collect-attempt1.log",
+    "bytes": 800,
+    "sha256": "3e1da59956b147fd1aeda7440618d79fc9d040c4fa0cf3f47497c6643a201868"
+  },
+  "changes": "Read-only closure only; canonical JSON identity preserves real false static gates. No original artifact rewritten and no device inspection repeated.",
+  "execution": "PENDING; no proposed imports/tests/native/build/profiling performed during preparation"
+}

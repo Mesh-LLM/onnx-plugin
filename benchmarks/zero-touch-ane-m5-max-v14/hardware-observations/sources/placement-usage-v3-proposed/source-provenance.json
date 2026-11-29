@@ -1,0 +1,19 @@
+{
+  "scope": "Isolated evidence-only reassessment; original source, old protocols, original artifacts and root Swift inspector are unchanged.",
+  "runtime_source_sha256": "72425ed7ebd11142a8b3d2544de9b9ad5af50e75e3bc5f88471cce81808f013b",
+  "runtime_source_commit": "a235f69a98154a4d2b3faf417838151e07b4fcb8",
+  "original_plan_sha256": "8364cdd19cb1144302f2c3c7d95fa352abdd9443cdda9dce4e91fa5cedb53ca1",
+  "references": {
+    "build/zero-touch-ane/coreml_placement_usage.swift": "948d8275e3413beb1ec6118c725a7a99403ceecf8591c6e7300254a939ffe97b",
+    "build/zero-touch-ane/registered-v14-default/source/scripts/collect_default_ane_evidence.py": "34291080494bc6750ae85a88f03a599886392c34c48fefdba50983ef5b6c1015",
+    "build/zero-touch-ane/registered-v14-default/source/scripts/benchmark_zero_touch.py": "c18375535bfdee6e8b09ada6be9487f2ae2a509cbe2aa8ef58ca937522a9e079",
+    "build/zero-touch-ane/registered-v14-default/source/scripts/collect_models_evidence.py": "fdb023894dff23f29f4e304b9839357528cc8d6377f2e192ad2a3f2e69c18ca2",
+    "build/zero-touch-ane/heldout-v14/proposed/scripts/benchmark_fresh_heldout_graphs.py": "907cb4562f231270a90cb13958a476fc3812fa37753d9fd23ebd0e8387bb8a6c"
+  },
+  "root_built_inspector_sha256": "856ba44c91cd77e01efb76b762cd8a51ee728334a87c44569841ec7c417a9e5f",
+  "build_provenance": "Root-owned build binding/log are required and freshly fingerprinted at future registration; no build was performed by this implementation agent.",
+  "module_api": "placement_assessment(raw, oldraw, provider_root, cpu_counts, *, joiner, qualified_checks, selected_valid=True)",
+  "comparison": "Exact compiled-model paths and operation/type/legacy-name/legacy-preference multisets; richer unavailable maps only to legacy unknown for this compatibility comparison, never to CPU/ANE.",
+  "old_failures": "Legacy joined placement and all original strict static checks are retained. This proposal creates a new prospective evidence contract; it never edits or relabels old failures.",
+  "execution": "PENDING. No proposed imports, tests, builds, inference, inspection or profiling executed during preparation."
+}

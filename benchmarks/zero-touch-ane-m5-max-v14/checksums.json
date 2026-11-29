@@ -2,7 +2,7 @@
   "files": [
     {
       "file": "README.md",
-      "sha256": "5c82df17b64959ff61f726aa2711d9f62cdb935959f3909e4ad081a1d5dc2c72"
+      "sha256": "aff7646023e6123ce156f5a89f73f90b6344f41b5cbb82ae1cf9d166be409eb1"
     },
     {
       "file": "audit-edge-selftests.json.gz",
@@ -186,6 +186,143 @@
       "uncompressed_sha256": "f8e3d7fddb17da0fb75dec9d25e7d91658df6cfa436ab351f1d2ed0d1e1e5a23"
     },
     {
+      "file": "hardware-observations/README.md",
+      "sha256": "b67c1432725cd7cf50f80501097ad29e425d18010b97c713304fc7f039bebbe1"
+    },
+    {
+      "file": "hardware-observations/closure-source-tests.log",
+      "sha256": "9745939fcbadf7606245920e0fd840bd65780a023f6e794674b33322aff60fd5"
+    },
+    {
+      "file": "hardware-observations/corrected-placement-summary.json.gz",
+      "sha256": "bdaf3ffb19873fb5b52e32f68399d4f2330e9832ff49fdef799d38b9b4c60470",
+      "uncompressed_sha256": "13d1cf1152c145f2d757b92475c6585ff61cc480380a97aee151dc3d2ff0ef10"
+    },
+    {
+      "file": "hardware-observations/inspector-build-binding-v2.json.gz",
+      "sha256": "ecfbdd6cfe7f14f21c05596be22298d5ba29b2952fb3c8d28aa7fd646bd4c36c",
+      "uncompressed_sha256": "8dcd969392dd56e3c8efdfb86c3116010f02795a91479d0a8cdad1d009199855"
+    },
+    {
+      "file": "hardware-observations/inspector-build-binding.json.gz",
+      "sha256": "ed2edf928a20ae9bf62febed3c00b1c1617c59d132477a515517b429e56025e1",
+      "uncompressed_sha256": "0d6bc377cbc200ea830c21eca1ac2898b42121f58402099b909af29460fa2eb0"
+    },
+    {
+      "file": "hardware-observations/interrupted-capture-notice.json.gz",
+      "sha256": "18ec0fe655f95e2c9cc7187e4786b802bf54c3a16d07395ca346f7422da45a97",
+      "uncompressed_sha256": "2036e2270b75be5511e62a8de3352dd92377336466f419c64e283006fddcd793"
+    },
+    {
+      "file": "hardware-observations/original-report-failure.log",
+      "sha256": "3e1da59956b147fd1aeda7440618d79fc9d040c4fa0cf3f47497c6643a201868"
+    },
+    {
+      "file": "hardware-observations/placement-closure.md",
+      "sha256": "8c515356449a99a3cc108865df83d163f5567ae1bd2391e82e602fdef55fa1cc"
+    },
+    {
+      "file": "hardware-observations/placement-final-audit.json.gz",
+      "sha256": "b6eeda0c981721598ae1a8eaa55f87afa32613e8a244fc1357cea5b924cb343d",
+      "uncompressed_sha256": "c8f99b759a4a80083e82ff5e1b3de2c80ef43abc6d5d487f55e236be46eb4a03"
+    },
+    {
+      "file": "hardware-observations/placement-registration.json.gz",
+      "sha256": "e88e2599863075b7e05860ca8c4c15f75811c93ee9c206a57bcbe589933e2770",
+      "uncompressed_sha256": "e4f5ce61a68c08e29207d48b85c7244143d2074bb5cc97bf461bff0da4847098"
+    },
+    {
+      "file": "hardware-observations/placement-source-tests.log",
+      "sha256": "ea05cfbbb248d3ed6c07f21443a72de3068f7aeeb06e83ed890ea521ad5a77e1"
+    },
+    {
+      "file": "hardware-observations/primary-instrumented-quality.json.gz",
+      "sha256": "7d1a40725519f15f6779476033ebc0f66c18f3087fa951cf65dbd1ff86ab012e",
+      "uncompressed_sha256": "115ec3bb4700a4f70d4e5bc4ace820ebb68ca185e5cb0109f2ab6bf7c928db59"
+    },
+    {
+      "file": "hardware-observations/primary-quality-audit.log",
+      "sha256": "c26de83abdc9496cd1301470918ec39ecca1cf389ef0ae1c6504da1800d1c431"
+    },
+    {
+      "file": "hardware-observations/primary-raw-seal-audit.json.gz",
+      "sha256": "96f7581d6d4a684973bad12a93f592e2d59b89787128bf738fd0c3ffc21d2803",
+      "uncompressed_sha256": "53d1aa65f4732c0ab2a426b4da8eaa8ef87b649a3af52606a9b5ff925ebad51f"
+    },
+    {
+      "file": "hardware-observations/primary-terminal-summary.json.gz",
+      "sha256": "a64b7e6b0a8e96a91b6ad721ea04ad7e42779a9adf87dd8e70d6acc1cad47e5b",
+      "uncompressed_sha256": "11b0e1ab3290d2be9d01fd97645c3b72a8c64ba812ab67601aaace61684750a6"
+    },
+    {
+      "file": "hardware-observations/sources/audit_v14_instrumented_quality.py",
+      "sha256": "c2fe5c9ce7b32cd7e66fdbbc449a7169e5ac1cff9466c8eaddea613affc3a1aa"
+    },
+    {
+      "file": "hardware-observations/sources/audit_v14_primary_instrumented_quality.py",
+      "sha256": "f40fe10d6efe531712875ada619062f7fff394153e82f43002c40e708518706f"
+    },
+    {
+      "file": "hardware-observations/sources/coreml_placement_usage.swift",
+      "sha256": "948d8275e3413beb1ec6118c725a7a99403ceecf8591c6e7300254a939ffe97b"
+    },
+    {
+      "file": "hardware-observations/sources/placement-usage-final-audit-proposed/README.md",
+      "sha256": "8737ba39e7b7c6bc0c73f2f18906bfee4cb4fdb2df483bbaa4b7840e5b6e7536"
+    },
+    {
+      "file": "hardware-observations/sources/placement-usage-final-audit-proposed/audit_placement_usage.py",
+      "sha256": "13cb66ff53189ed570d738dc8ffba0f4778f397a6412ce3783d682b4456bcbac"
+    },
+    {
+      "file": "hardware-observations/sources/placement-usage-final-audit-proposed/proposal-manifest.json",
+      "sha256": "c92e5ecd037b9641e862474aac4c59558dd8786158f98704e92d01c26f72894d"
+    },
+    {
+      "file": "hardware-observations/sources/placement-usage-final-audit-proposed/source-provenance.json",
+      "sha256": "b87746f409070110f632409feaa68f04b971a4f0a09320b4720ca4dcda558615"
+    },
+    {
+      "file": "hardware-observations/sources/placement-usage-final-audit-proposed/source-validation.json",
+      "sha256": "bb3c4d89c643962e26837c95d65574e4a2ffe18461cf9ea58ab9e24638f1146c"
+    },
+    {
+      "file": "hardware-observations/sources/placement-usage-final-audit-proposed/test_audit_placement_usage.py",
+      "sha256": "f989eb78abffc8f1f2e91673e3bc1884184b0319432e5377155e7fd6d22f2819"
+    },
+    {
+      "file": "hardware-observations/sources/placement-usage-v3-proposed/README.md",
+      "sha256": "8671751155749206a8573a80242bd4ae63b64a1a1631f57e8ff5af30303cb529"
+    },
+    {
+      "file": "hardware-observations/sources/placement-usage-v3-proposed/collect_placement_usage.py",
+      "sha256": "404bf2e2f0b8e81674e7149ed7270d6efe26a2ff507bdbb198032644e74c925f"
+    },
+    {
+      "file": "hardware-observations/sources/placement-usage-v3-proposed/placement_usage_assessment.py",
+      "sha256": "5f0594c05a32dc3f46f86814c64716e3b68af762b263522f8fe26b0a1f167c84"
+    },
+    {
+      "file": "hardware-observations/sources/placement-usage-v3-proposed/proposal-manifest.json",
+      "sha256": "3d0f60d71aaad5d148e4963e1d65ebe54c7c0b24abb3b1d135d47bccee71eab3"
+    },
+    {
+      "file": "hardware-observations/sources/placement-usage-v3-proposed/source-provenance.json",
+      "sha256": "5dd639b36f24db60bde4703e2d2225129d81c801a6ef9a8e4994f2528f1ee797"
+    },
+    {
+      "file": "hardware-observations/sources/placement-usage-v3-proposed/source-validation.json",
+      "sha256": "097ab8fca288ccc0583e13e2ec589287c3fdfe77e988618de38a546fcc0c98bb"
+    },
+    {
+      "file": "hardware-observations/sources/placement-usage-v3-proposed/test_placement_usage.py",
+      "sha256": "62fc83efdf6e7ab8a9031a44b99d8921762cd4999e5a6a1678d7f3458377f759"
+    },
+    {
+      "file": "hardware-observations/sources/test_v14_instrumented_quality.py",
+      "sha256": "c1c1c5a32d50b6e57d78c03a36666e5c98788d61c07a0bd73bbacc0b68ebaa3e"
+    },
+    {
       "file": "native-build-binding.json.gz",
       "sha256": "dc1ca2caf08bf7e6a630efe930bc073b561e66dd2f0e73bea63f1831aa20320b",
       "uncompressed_sha256": "6e1adae02548f5723241c38bd0ba2045c9a00844f4030de0c0003adb8c5118d6"
@@ -208,5 +345,5 @@
   ],
   "source_commit": "a235f69a98154a4d2b3faf417838151e07b4fcb8",
   "source_sha256": "72425ed7ebd11142a8b3d2544de9b9ad5af50e75e3bc5f88471cce81808f013b",
-  "scope": "Original complete-task timing and bounded fixture quality, plus separately reserved fresh graph timing/quality. Physical hardware and final claim remain UNPROVEN."
+  "scope": "Retained timing and fixture quality plus negative hardware/partial-placement findings. CPU-only MiniLM cases block complete success; final claim and goal remain incomplete."
 }

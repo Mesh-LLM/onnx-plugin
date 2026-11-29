@@ -1,0 +1,35 @@
+{
+  "schema": "mesh-onnx.source-only-placement-usage-proposal.v1",
+  "scope": "Isolated evidence-only helper, collector, synthetic fixtures and documentation. No original source/evidence or root Swift inspector was edited.",
+  "files": [
+    {
+      "file": "collect_placement_usage.py",
+      "sha256": "404bf2e2f0b8e81674e7149ed7270d6efe26a2ff507bdbb198032644e74c925f"
+    },
+    {
+      "file": "placement_usage_assessment.py",
+      "sha256": "5f0594c05a32dc3f46f86814c64716e3b68af762b263522f8fe26b0a1f167c84"
+    },
+    {
+      "file": "test_placement_usage.py",
+      "sha256": "62fc83efdf6e7ab8a9031a44b99d8921762cd4999e5a6a1678d7f3458377f759"
+    },
+    {
+      "file": "README.md",
+      "sha256": "8671751155749206a8573a80242bd4ae63b64a1a1631f57e8ff5af30303cb529"
+    },
+    {
+      "file": "source-provenance.json",
+      "sha256": "5dd639b36f24db60bde4703e2d2225129d81c801a6ef9a8e4994f2528f1ee797"
+    },
+    {
+      "file": "source-validation.json",
+      "sha256": "097ab8fca288ccc0583e13e2ec589287c3fdfe77e988618de38a546fcc0c98bb"
+    }
+  ],
+  "runtime_source_sha256": "72425ed7ebd11142a8b3d2544de9b9ad5af50e75e3bc5f88471cce81808f013b",
+  "inspector_source_sha256": "948d8275e3413beb1ec6118c725a7a99403ceecf8591c6e7300254a939ffe97b",
+  "inspector_binary_sha256": "856ba44c91cd77e01efb76b762cd8a51ee728334a87c44569841ec7c417a9e5f",
+  "execution_validation": "PENDING: no proposed imports, tests, builds, inference, plan inspection or profiling performed by this agent.",
+  "edit_stop": "Implementation agent stopped edits after writing this manifest. Root or an independent reviewer must approve and validate before execution."
+}

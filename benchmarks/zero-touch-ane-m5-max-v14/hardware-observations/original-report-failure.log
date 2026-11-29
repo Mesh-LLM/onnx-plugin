@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/placement-usage-v3-proposed/collect_placement_usage.py", line 487, in <module>
+    main()
+  File "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/placement-usage-v3-proposed/collect_placement_usage.py", line 483, in main
+    report(collection)
+  File "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/placement-usage-v3-proposed/collect_placement_usage.py", line 407, in report
+    require(assessment == record['assessment'], 'recomputed placement assessment differs')
+  File "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/placement-usage-v3-proposed/collect_placement_usage.py", line 44, in require
+    raise ProvenanceError(message)
+ProvenanceError: recomputed placement assessment differs

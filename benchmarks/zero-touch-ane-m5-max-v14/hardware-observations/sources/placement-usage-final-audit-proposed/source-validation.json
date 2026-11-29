@@ -1,0 +1,16 @@
+{
+  "AST": "PASS",
+  "imports": "PENDING",
+  "synthetic_tests": "PENDING",
+  "device_or_subprocess_calls": "NONE during preparation; none implemented by audit/verifier",
+  "pure_tests_cover": [
+    "Late mutation after an earlier case",
+    "Exact keyset and failed/partial/extra checkpoints",
+    "Truthy/nonboolean static and integrity gates",
+    "Changed source/tool/summary binding",
+    "Canonical tuple/list comparison without Boolean/integer coercion",
+    "Integrity PASS with real placement UNPROVEN",
+    "Reusable verifier mutation rejection"
+  ],
+  "original_artifacts_changed": false
+}
