@@ -166,6 +166,11 @@ Locations must resolve to files inside the model directory; parent traversal,
 absolute locations and escaping symlinks are rejected. Cached artifacts are
 checksummed and installed atomically; compiled-model creation is serialized.
 
+After lowering, supported flat graphs can omit dense initializer storage proven
+unreferenced by the resulting graph and public contracts. Original files and CPU
+snapshots are retained. This automatic [cache cleanup](ane-cache-pruning.md)
+changes storage only; it does not establish an inference-speed or ANE gain.
+
 The default root is `~/Library/Caches/mesh-onnx/ane-v1`. Set
 `ONNX_ANE_CACHE_DIR` to override it. Disk entries persist without an automatic
 quota. Removing this cache while the plugin is stopped causes preparation and

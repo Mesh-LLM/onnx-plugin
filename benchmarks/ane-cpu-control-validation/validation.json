@@ -1,5 +1,6 @@
 {
   "schema": "mesh-onnx.cpu-control-validation.v1",
+  "source_revision": "bca11fac6bb820aea5258fa8ab4b22db7187c079",
   "qualification": {
     "performance": "UNPROVEN",
     "hardware": "UNPROVEN",

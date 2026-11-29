@@ -5,6 +5,10 @@ generic preparation, task processing and output contract. It helps separate
 compiler/precision gains from accelerator gains. Ordinary plugin configuration
 stays the same. See [commands and policy](../../docs/ane-cpu-controls.md).
 
+This evidence binds the Rust payload in commit
+`bca11fac6bb820aea5258fa8ab4b22db7187c079`. Later compiler changes require their
+own validation; the checks below do not automatically qualify a newer revision.
+
 | Validation | Result |
 |---|---|
 | Default CPU check, clippy and library tests | PASS |

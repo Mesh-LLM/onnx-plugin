@@ -203,6 +203,140 @@ pub(super) fn prepare(path: &Path) -> Result<(PathBuf, String)> {
     atomic_write(&checksum, digest(&artifact).as_bytes())?;
     Ok((target, identity))
 }
+/// No node DCE: even inputs of dead nodes remain roots. Unsupported scopes or
+/// opaque contracts leave the entire initializer list untouched. This runs only
+/// on the derived cache copy; original files and original CPU snapshots survive.
+fn prune_unused_initializers(model: &mut ModelProto) -> usize {
+    use onnx_protobuf::attribute_proto::AttributeType;
+    let unknown =
+        |fields: &protobuf::SpecialFields| fields.unknown_fields().iter().next().is_some();
+    if !model.functions.is_empty()
+        || !model.training_info.is_empty()
+        || unknown(&model.special_fields)
+    {
+        return 0;
+    }
+    let versions = model
+        .opset_import
+        .iter()
+        .filter(|opset| opset.domain.is_empty() || opset.domain == "ai.onnx")
+        .map(|opset| opset.version)
+        .collect::<Vec<_>>();
+    if versions.len() != 1
+        || !(9..=23).contains(&versions[0])
+        || model
+            .opset_import
+            .iter()
+            .any(|opset| unknown(&opset.special_fields))
+    {
+        return 0;
+    }
+    let Some(graph) = model.graph.as_ref() else {
+        return 0;
+    };
+    if !graph.sparse_initializer.is_empty()
+        || !graph.quantization_annotation.is_empty()
+        || unknown(&graph.special_fields)
+    {
+        return 0;
+    }
+    let tensor_unsupported = |tensor: &TensorProto| {
+        unknown(&tensor.special_fields)
+            || tensor.segment.is_some()
+            || tensor.data_location.value() != 0
+            || !tensor.external_data.is_empty()
+    };
+    let mut known = BTreeSet::new();
+    let mut roots = BTreeSet::new();
+    for input in &graph.input {
+        if input.name.is_empty() || !known.insert(input.name.clone()) {
+            return 0;
+        }
+        roots.insert(input.name.clone()); // Graph-input initializer defaults are overridable.
+    }
+    let mut initializers = BTreeSet::new();
+    for tensor in &graph.initializer {
+        if tensor.name.is_empty()
+            || !initializers.insert(tensor.name.clone())
+            || tensor_unsupported(tensor)
+        {
+            return 0;
+        }
+        known.insert(tensor.name.clone());
+    }
+    for node in &graph.node {
+        if !(node.domain.is_empty() || node.domain == "ai.onnx")
+            || !node.overload.is_empty()
+            || matches!(node.op_type.as_str(), "If" | "Loop" | "Scan")
+            || unknown(&node.special_fields)
+        {
+            return 0;
+        }
+        for name in node.input.iter().filter(|name| !name.is_empty()) {
+            if !known.contains(name) {
+                return 0;
+            } // Reject unresolved/forward/lexical input references.
+            roots.insert(name.clone());
+        }
+        for name in node.output.iter().filter(|name| !name.is_empty()) {
+            if !known.insert(name.clone()) {
+                return 0;
+            } // Reject ambiguous producers/initializer collisions.
+        }
+        for attribute in &node.attribute {
+            let Ok(kind) = attribute.type_.enum_value() else {
+                return 0;
+            };
+            if unknown(&attribute.special_fields)
+                || !attribute.ref_attr_name.is_empty()
+                || attribute.g.is_some()
+                || !attribute.graphs.is_empty()
+                || attribute.sparse_tensor.is_some()
+                || !attribute.sparse_tensors.is_empty()
+                || attribute.tp.is_some()
+                || !attribute.type_protos.is_empty()
+                || matches!(
+                    kind,
+                    AttributeType::UNDEFINED
+                        | AttributeType::GRAPH
+                        | AttributeType::GRAPHS
+                        | AttributeType::SPARSE_TENSOR
+                        | AttributeType::SPARSE_TENSORS
+                        | AttributeType::TYPE_PROTO
+                        | AttributeType::TYPE_PROTOS
+                )
+            {
+                return 0;
+            }
+            for tensor in attribute.t.as_ref().into_iter().chain(&attribute.tensors) {
+                if tensor_unsupported(tensor) {
+                    return 0;
+                }
+                // Tensor-attribute names are separate scopes, but retaining any
+                // exact collision also avoids disturbing descriptor associations.
+                if !tensor.name.is_empty() {
+                    roots.insert(tensor.name.clone());
+                }
+            }
+        }
+    }
+    for output in &graph.output {
+        if output.name.is_empty() || !known.contains(&output.name) {
+            return 0;
+        }
+        roots.insert(output.name.clone()); // An initializer itself can be a public output.
+    }
+    roots.extend(graph.value_info.iter().map(|value| value.name.clone()));
+    let Some(graph) = model.graph.as_mut() else {
+        return 0;
+    };
+    let before = graph.initializer.len();
+    graph
+        .initializer
+        .retain(|tensor| roots.contains(&tensor.name));
+    before - graph.initializer.len()
+}
+
 fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
     use std::io::Write;
     let mut file =
@@ -318,6 +452,13 @@ pub(super) fn prepare_ane(
         );
     }
     info.reasons.extend(safety.reasons);
+    // Eligibility/precision policy above stays unchanged; only remove serialized
+    // storage proven unreferenced in a supported flat graph after lowering.
+    let pruned = prune_unused_initializers(&mut model);
+    if pruned > 0 {
+        info.reasons.push(format!("Removed {pruned} explicitly unreferenced dense initializers from prepared serialization; public contracts and nodes retained"));
+    }
+
     model
         .metadata_props
         .retain(|entry| entry.key != "CACHE_KEY");
@@ -710,5 +851,299 @@ mod tests {
         assert_ne!(inspect(&path).unwrap().2, first);
         std::fs::remove_file(weights).unwrap();
         assert!(inspect(&path).is_err());
+    }
+}
+
+#[cfg(test)]
+mod prune_tests {
+    use super::*;
+    use onnx_protobuf::{
+        FunctionProto, OperatorSetIdProto, TensorAnnotation, TypeProto, ValueInfoProto,
+        attribute_proto::AttributeType, type_proto,
+    };
+    use protobuf::{EnumOrUnknown, MessageField};
+
+    fn value(name: &str) -> ValueInfoProto {
+        ValueInfoProto {
+            name: name.into(),
+            type_: MessageField::some(TypeProto {
+                value: Some(type_proto::Value::TensorType(type_proto::Tensor {
+                    elem_type: 1,
+                    ..Default::default()
+                })),
+                ..Default::default()
+            }),
+            ..Default::default()
+        }
+    }
+    fn tensor(name: &str) -> TensorProto {
+        TensorProto {
+            name: name.into(),
+            data_type: 1,
+            dims: vec![2, 2],
+            float_data: vec![0.25; 4],
+            ..Default::default()
+        }
+    }
+    fn node(op: &str, inputs: &[&str], output: &str) -> NodeProto {
+        NodeProto {
+            op_type: op.into(),
+            input: inputs.iter().map(|s| (*s).into()).collect(),
+            output: vec![output.into()],
+            ..Default::default()
+        }
+    }
+    fn fixture() -> ModelProto {
+        ModelProto {
+            ir_version: 10,
+            opset_import: vec![OperatorSetIdProto {
+                domain: String::new(),
+                version: 20,
+                ..Default::default()
+            }],
+            graph: MessageField::some(GraphProto {
+                input: vec![value("x")],
+                output: vec![value("y")],
+                initializer: vec![
+                    tensor("inside"),
+                    tensor("projection"),
+                    TensorProto {
+                        name: "bias".into(),
+                        dims: vec![2],
+                        data_type: 1,
+                        float_data: vec![0.1; 2],
+                        ..Default::default()
+                    },
+                ],
+                node: vec![
+                    node("MatMul", &["x", "inside"], "hidden"),
+                    node("Relu", &["hidden"], "activated"),
+                    node("MatMul", &["activated", "projection"], "projected"),
+                    node("Add", &["projected", "bias"], "y"),
+                ],
+                ..Default::default()
+            }),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn precision_alias_cleanup_only_removes_the_now_unused_fp32_storage() -> Result<()> {
+        let mut prepared = fixture();
+        let report = super::super::precision::lower(&mut prepared)?;
+        assert_eq!(report.converted_nodes, 2);
+        assert_eq!(report.converted_initializers, 1);
+        assert!(
+            prepared
+                .graph
+                .as_ref()
+                .unwrap()
+                .initializer
+                .iter()
+                .any(|t| t.name == "inside")
+        );
+        let mut expected = prepared.clone();
+        expected
+            .graph
+            .as_mut()
+            .unwrap()
+            .initializer
+            .retain(|t| t.name != "inside");
+        assert_eq!(prune_unused_initializers(&mut prepared), 1);
+        assert_eq!(prepared, expected); // Every node, attribute, public declaration, dtype and remaining tensor unchanged.
+        assert_eq!(prune_unused_initializers(&mut prepared), 0);
+        Ok(())
+    }
+
+    #[test]
+    fn public_overridable_metadata_attribute_and_dead_node_references_remain_roots() {
+        let mut model = fixture();
+        let graph = model.graph.as_mut().unwrap();
+        graph.initializer.extend([
+            tensor("overridable"),
+            tensor("public_tensor"),
+            tensor("metadata_tensor"),
+            tensor("attribute_tensor"),
+            tensor("dead_node_weight"),
+            tensor("unused"),
+        ]);
+        graph.input.push(value("overridable"));
+        graph.output.push(value("public_tensor"));
+        graph.value_info.push(value("metadata_tensor"));
+        graph
+            .node
+            .push(node("Identity", &["dead_node_weight"], "dead_value"));
+        let mut constant = node("Constant", &[], "dead_constant");
+        constant.attribute.push(AttributeProto {
+            name: "value".into(),
+            type_: EnumOrUnknown::new(AttributeType::TENSOR),
+            t: MessageField::some(tensor("attribute_tensor")),
+            ..Default::default()
+        });
+        graph.node.push(constant);
+        let mut expected = model.clone();
+        expected
+            .graph
+            .as_mut()
+            .unwrap()
+            .initializer
+            .retain(|t| t.name != "unused");
+        assert_eq!(prune_unused_initializers(&mut model), 1);
+        assert_eq!(model, expected);
+    }
+
+    #[test]
+    fn lexical_subgraph_capture_is_never_pruned() {
+        let mut model = fixture();
+        let graph = model.graph.as_mut().unwrap();
+        graph.initializer.push(tensor("captured"));
+        let mut condition = value("condition");
+        if let Some(type_proto::Value::TensorType(t)) = &mut condition.type_.as_mut().unwrap().value
+        {
+            t.elem_type = 9;
+        }
+        graph.input.push(condition);
+        let branch = GraphProto {
+            node: vec![node("Identity", &["captured"], "branch_output")],
+            output: vec![value("branch_output")],
+            ..Default::default()
+        };
+        let mut control = node("If", &["condition"], "conditional_output");
+        for name in ["then_branch", "else_branch"] {
+            control.attribute.push(AttributeProto {
+                name: name.into(),
+                type_: EnumOrUnknown::new(AttributeType::GRAPH),
+                g: MessageField::some(branch.clone()),
+                ..Default::default()
+            });
+        }
+        graph.node.push(control);
+        let before = model.clone();
+        assert_eq!(prune_unused_initializers(&mut model), 0);
+        assert_eq!(model, before);
+    }
+
+    #[test]
+    fn unsupported_or_ambiguous_contracts_leave_every_initializer_unchanged() {
+        let variants: [fn(&mut ModelProto); 15] = [
+            |m| {
+                m.functions.push(FunctionProto {
+                    name: "IdentityFunction".into(),
+                    domain: "local.test".into(),
+                    input: vec!["arg".into()],
+                    output: vec!["ret".into()],
+                    node: vec![node("Identity", &["arg"], "ret")],
+                    opset_import: m.opset_import.clone(),
+                    ..Default::default()
+                })
+            },
+            |m| m.training_info.push(Default::default()),
+            |m| {
+                m.graph
+                    .as_mut()
+                    .unwrap()
+                    .sparse_initializer
+                    .push(SparseTensorProto {
+                        dims: vec![2],
+                        values: MessageField::some(TensorProto {
+                            name: "sparse".into(),
+                            data_type: 1,
+                            dims: vec![1],
+                            float_data: vec![1.0],
+                            ..Default::default()
+                        }),
+                        indices: MessageField::some(TensorProto {
+                            data_type: 7,
+                            dims: vec![1],
+                            int64_data: vec![0],
+                            ..Default::default()
+                        }),
+                        ..Default::default()
+                    })
+            },
+            |m| {
+                m.graph.as_mut().unwrap().initializer.push(tensor("scale"));
+                m.graph
+                    .as_mut()
+                    .unwrap()
+                    .quantization_annotation
+                    .push(TensorAnnotation {
+                        tensor_name: "inside".into(),
+                        quant_parameter_tensor_names: vec![onnx_protobuf::StringStringEntryProto {
+                            key: "SCALE_TENSOR".into(),
+                            value: "scale".into(),
+                            ..Default::default()
+                        }],
+                        ..Default::default()
+                    });
+            },
+            |m| m.graph.as_mut().unwrap().node[0].domain = "opaque.test".into(),
+            |m| m.graph.as_mut().unwrap().node[0].overload = "opaque".into(),
+            |m| {
+                m.graph.as_mut().unwrap().initializer[0].data_location =
+                    EnumOrUnknown::new(onnx_protobuf::tensor_proto::DataLocation::EXTERNAL)
+            },
+            |m| {
+                m.graph.as_mut().unwrap().initializer[0].external_data.push(
+                    onnx_protobuf::StringStringEntryProto {
+                        key: "location".into(),
+                        value: "weights.bin".into(),
+                        ..Default::default()
+                    },
+                )
+            },
+            |m| m.special_fields.mut_unknown_fields().add_varint(999, 1),
+            |m| {
+                m.graph.as_mut().unwrap().node[0]
+                    .attribute
+                    .push(AttributeProto {
+                        name: "graphs".into(),
+                        type_: EnumOrUnknown::new(AttributeType::GRAPHS),
+                        graphs: vec![GraphProto::default()],
+                        ..Default::default()
+                    })
+            },
+            |m| {
+                m.graph.as_mut().unwrap().node[0]
+                    .attribute
+                    .push(AttributeProto {
+                        name: "sparse_value".into(),
+                        type_: EnumOrUnknown::new(AttributeType::SPARSE_TENSOR),
+                        sparse_tensor: MessageField::some(SparseTensorProto::default()),
+                        ..Default::default()
+                    })
+            },
+            |m| {
+                m.graph.as_mut().unwrap().node[0]
+                    .special_fields
+                    .mut_unknown_fields()
+                    .add_varint(999, 1)
+            },
+            |m| m.graph.as_mut().unwrap().initializer.push(tensor("inside")),
+            |m| m.graph.as_mut().unwrap().node[0].input[0] = "unresolved".into(),
+            |m| {
+                m.graph.as_mut().unwrap().node[0]
+                    .attribute
+                    .push(AttributeProto {
+                        name: "referenced".into(),
+                        ref_attr_name: "bound_by_function".into(),
+                        type_: EnumOrUnknown::new(AttributeType::FLOAT),
+                        ..Default::default()
+                    })
+            },
+        ];
+        for variant in variants {
+            let mut model = fixture();
+            model
+                .graph
+                .as_mut()
+                .unwrap()
+                .initializer
+                .push(tensor("unused"));
+            variant(&mut model);
+            let before = model.clone();
+            assert_eq!(prune_unused_initializers(&mut model), 0);
+            assert_eq!(model, before);
+        }
     }
 }

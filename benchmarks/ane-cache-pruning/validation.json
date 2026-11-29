@@ -1,0 +1,531 @@
+{
+  "artifact_scope": "Documentation and fingerprints only; no models/profiles/compiled blobs included",
+  "author_reads": "Existing JSON/log evidence and source receipts only; no model/original asset/native/build reads or execution",
+  "claims": {
+    "cold_startup": "UNPROVEN",
+    "compiler_cache_hit": "UNPROVEN",
+    "derived_serialization_preservation": "PASS",
+    "full_goal": "UNPROVEN",
+    "hardware_ane": "UNPROVEN",
+    "performance_gain": "UNPROVEN",
+    "saved_fixture_quality": "PASS"
+  },
+  "documentation": [
+    {
+      "bytes": 6806,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/integration-proposed/README.md",
+      "sha256": "6dbede11cb8a48b5a8b053c5b93e0219c162c36c39885ffbbb74069a6215a09f"
+    },
+    {
+      "bytes": 1672,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/integration-proposed/docs/ane-cache-pruning.md",
+      "sha256": "3b7bd2f57b4bc8f9e3668b16e58c8ea82b2957d33b053f4c58250d0df0873a84"
+    }
+  ],
+  "earlier_setup_failure_preserved": {
+    "error": "AssertionError: expected old proposal parent cache.rs hash edbf998..., current main hash a580af...",
+    "native_execution": "NOT RUN",
+    "reviewed_difference": "Old experimental family only adds prepare_ane_in artifact-root helper; main uses root() directly. Pruning patch cleanly applies without importing that helper.",
+    "source_changes": "None; setup guard stopped before applying patch"
+  },
+  "historical_cpu_control_validation": {
+    "applies_to_baseline_commit": "bca11fac6bb820aea5258fa8ab4b22db7187c079",
+    "limit": "Historical validation only; not an assertion of a new integration-head proof",
+    "recorded_validation_source_sha256": "62c0110257787293ce091d26fca85e8bef3b52a5b30407291b6cc1651385b64b",
+    "registration": {
+      "bytes": 12171,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/public-coreml-cpu-control/validation-attempt1/registration.json",
+      "sha256": "7a2c482f65284f9c51145255b83d22e2ecf7e253adf78d559bac1b29b4bf2ed4"
+    },
+    "summary": {
+      "bytes": 12384,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/public-coreml-cpu-control/validation-attempt1/summary.json",
+      "sha256": "753fe0b86196968093d50dda8d064a6161d8c5d1e6f039fc6e6ba57ed4ddbc2f"
+    }
+  },
+  "historical_main_baseline": "bca11fac6bb820aea5258fa8ab4b22db7187c079",
+  "integration_scope": [
+    "src/execution/cache.rs"
+  ],
+  "intended_destinations": {
+    "README.md": "benchmarks/ane-cache-pruning/README.md",
+    "docs/ane-cache-pruning.md": "docs/ane-cache-pruning.md",
+    "validation.json": "benchmarks/ane-cache-pruning/validation.json"
+  },
+  "jointly_registered_source_changes": [
+    "src/execution/cache.rs"
+  ],
+  "limitations": [
+    "Two rounds give one observed startup per cache state, descriptive only; no confidence interval or speed qualification.",
+    "First plugin cache empty does not imply cold OS, services or CoreML system caches.",
+    "Reused prepared artifact is verified; compiler hit/internal cache behavior remains unproven.",
+    "Compiled cache inventory hashes are saved observations, not independently reread here; compiled weight blobs were outside ONNX read authorization.",
+    "Original model assets were checked for presence/size only; original driver final full hash equality is retained, not independently recomputed.",
+    "Prepared ONNX logical byte reduction is not total storage, physical allocation or peak memory savings.",
+    "RSS includes compilation and input/output snapshots; excludes external shared service memory.",
+    "Requested CPUAndNeuralEngine policy is not physical ANE execution proof.",
+    "One MiniLM b4-s32 fixture, fixed workers4, no tuned baseline/full-suite or broad quality claim."
+  ],
+  "local_experiment_root": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune",
+  "observations": [
+    {
+      "cache_state": "not applicable to original ORT CPU",
+      "cell": "ort-r1",
+      "first_request_ms": 4.868957999999999,
+      "load_ms": 49.060209,
+      "mode": "Original ORT CPU",
+      "peak_rss_bytes": 206979072,
+      "plugin_cache_observation": "N/A",
+      "quality": "PASS",
+      "round": 1,
+      "warm_median_ms": 3.9537915000000003
+    },
+    {
+      "cache_state": "not applicable to original ORT CPU",
+      "cell": "ort-r2",
+      "first_request_ms": 4.50325,
+      "load_ms": 45.906124999999996,
+      "mode": "Original ORT CPU",
+      "peak_rss_bytes": 207650816,
+      "plugin_cache_observation": "N/A",
+      "quality": "PASS",
+      "round": 2,
+      "warm_median_ms": 3.8524165
+    },
+    {
+      "cache_state": "empty plugin cache; OS/system caches uncontrolled",
+      "cell": "baseline-cpu-r1",
+      "first_request_ms": 285.829458,
+      "load_ms": 262.107625,
+      "mode": "Prepared CPUOnly, baseline",
+      "peak_rss_bytes": 969326592,
+      "plugin_cache_observation": "empty",
+      "quality": "PASS",
+      "round": 1,
+      "warm_median_ms": 1.897333
+    },
+    {
+      "cache_state": "verified reused prepared cache; compiler hit unproven",
+      "cell": "baseline-cpu-r2",
+      "first_request_ms": 83.953417,
+      "load_ms": 174.682041,
+      "mode": "Prepared CPUOnly, baseline",
+      "peak_rss_bytes": 559022080,
+      "plugin_cache_observation": "verified prepared reuse",
+      "quality": "PASS",
+      "round": 2,
+      "warm_median_ms": 1.900125
+    },
+    {
+      "cache_state": "empty plugin cache; OS/system caches uncontrolled",
+      "cell": "baseline-requested-ane-r1",
+      "first_request_ms": 562.369416,
+      "load_ms": 273.094875,
+      "mode": "Requested CPU+ANE, baseline",
+      "peak_rss_bytes": 970473472,
+      "plugin_cache_observation": "empty",
+      "quality": "PASS",
+      "round": 1,
+      "warm_median_ms": 1.9162919999999999
+    },
+    {
+      "cache_state": "verified reused prepared cache; compiler hit unproven",
+      "cell": "baseline-requested-ane-r2",
+      "first_request_ms": 105.03850000000001,
+      "load_ms": 180.157708,
+      "mode": "Requested CPU+ANE, baseline",
+      "peak_rss_bytes": 561856512,
+      "plugin_cache_observation": "verified prepared reuse",
+      "quality": "PASS",
+      "round": 2,
+      "warm_median_ms": 1.907729
+    },
+    {
+      "cache_state": "empty plugin cache; OS/system caches uncontrolled",
+      "cell": "pruned-cpu-r1",
+      "first_request_ms": 288.589916,
+      "load_ms": 217.561541,
+      "mode": "Prepared CPUOnly, pruned",
+      "peak_rss_bytes": 792444928,
+      "plugin_cache_observation": "empty",
+      "quality": "PASS",
+      "round": 1,
+      "warm_median_ms": 1.920375
+    },
+    {
+      "cache_state": "verified reused prepared cache; compiler hit unproven",
+      "cell": "pruned-cpu-r2",
+      "first_request_ms": 81.890167,
+      "load_ms": 136.087625,
+      "mode": "Prepared CPUOnly, pruned",
+      "peak_rss_bytes": 378486784,
+      "plugin_cache_observation": "verified prepared reuse",
+      "quality": "PASS",
+      "round": 2,
+      "warm_median_ms": 1.930125
+    },
+    {
+      "cache_state": "empty plugin cache; OS/system caches uncontrolled",
+      "cell": "pruned-requested-ane-r1",
+      "first_request_ms": 549.5069169999999,
+      "load_ms": 214.577375,
+      "mode": "Requested CPU+ANE, pruned",
+      "peak_rss_bytes": 793542656,
+      "plugin_cache_observation": "empty",
+      "quality": "PASS",
+      "round": 1,
+      "warm_median_ms": 1.9220625
+    },
+    {
+      "cache_state": "verified reused prepared cache; compiler hit unproven",
+      "cell": "pruned-requested-ane-r2",
+      "first_request_ms": 81.813416,
+      "load_ms": 132.721125,
+      "mode": "Requested CPU+ANE, pruned",
+      "peak_rss_bytes": 384548864,
+      "plugin_cache_observation": "verified prepared reuse",
+      "quality": "PASS",
+      "round": 2,
+      "warm_median_ms": 1.8655
+    }
+  ],
+  "original_structural_failure_preserved": {
+    "error": "ValueError: not enough values to unpack (expected 3, got 2)"
+  },
+  "prepared_storage_table": {
+    "baseline_bytes": 135545686,
+    "baseline_initializers": 189,
+    "bytes_removed": 90243943,
+    "pruned_bytes": 45301743,
+    "pruned_initializers": 102,
+    "removed_initializers": 87
+  },
+  "quality_scope": "Frozen fixture policy on every retained initial and changed output snapshot; not general accuracy/full-suite proof",
+  "raw_evidence_references": [
+    {
+      "bytes": 9534,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/setup.json",
+      "sha256": "9eff3226d7c51f0e9ff05eb75d8576784dd7c3d37a7cc044e7777e1dd8a6a98a"
+    },
+    {
+      "bytes": 407,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/setup-attempt1-rejected-assumption.json",
+      "sha256": "785d9376508e93747fb1f76f308c51c2ca24b1dc1ca121b9e068e00c9ff66e2b"
+    },
+    {
+      "bytes": 1074,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-controller-attempt1.log",
+      "sha256": "471d830a8b74a27f6f9ab6e22626fbe3945d982bd5a030461fc76ced95b16cc6"
+    },
+    {
+      "bytes": 82671,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/registration.json",
+      "sha256": "fa5f3f4387924aa74695c3a0d8a0205f04ff2730f71b2b1cd2ec5e542c64568c"
+    },
+    {
+      "bytes": 156937,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/summary.json",
+      "sha256": "a8a9f84af830d51ecd5e0db8693605da6ccab70c46455851110277d5f90ea239"
+    },
+    {
+      "bytes": 11074,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/validation-attempt1/registration.json",
+      "sha256": "5c480d54b4659a5e8fba1e7c3ffe59e2842813d69fb686f33ca8d4034fb87678"
+    },
+    {
+      "bytes": 6245,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/validation-attempt1/summary.json",
+      "sha256": "f147dda1927c11c5918d699240038af7f9508a08325fb12084fdd4786c73294f"
+    },
+    {
+      "bytes": 915,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/validation-attempt1/prune-contract-tests.log",
+      "sha256": "92c18825e9e18aed2c3079206cfe9d6ad75d31002f5d4c8ba20957c91dd4697b"
+    },
+    {
+      "bytes": 17740,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/validation-attempt1/library-tests.log",
+      "sha256": "b351096e4b73ee21a3cfe67a5ea893923535d831265ee74623e8100e9b9878f3"
+    },
+    {
+      "bytes": 772,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/validation-attempt1/format-result.json",
+      "sha256": "2600cdb3151f6a20a82cab836a4bfd7652f1ada37f99f6a8c296693e6430f5b6"
+    },
+    {
+      "bytes": 1058,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/validation-attempt1/prune-contract-tests-result.json",
+      "sha256": "663823b6cfb8058cc089cdcffda607e6f66b05385ccfe52ab5316acb065f6bc6"
+    },
+    {
+      "bytes": 980,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/validation-attempt1/library-tests-result.json",
+      "sha256": "cebab1a3973320e73398af0bc5617550e99c23dd7189000ba0122988ce9d9f28"
+    },
+    {
+      "bytes": 953,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/validation-attempt1/clippy-result.json",
+      "sha256": "906d3d6991973383e84462c8b1978f9552d7d6f05bba82e319c3badbe02b199c"
+    },
+    {
+      "bytes": 1028,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/validation-attempt1/release-result.json",
+      "sha256": "014dddb945e85e5bb91d645c9e893e9430d8d18c88c8a450de09f9369640ab6c"
+    },
+    {
+      "bytes": 54051,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/structural-audit-attempt1/audit.json",
+      "sha256": "611068884ab19463475b5214cf768dd8cf83a7f6b5672b45011afadfd368610c"
+    },
+    {
+      "bytes": 2362,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/structural-audit-attempt1/manifest.json",
+      "sha256": "30e763fa9a68ad1cfe5090c5fcbebe78767d4b408bba263b22cb3a4500e4c047"
+    },
+    {
+      "bytes": 103202,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/structural-audit-attempt1/input-bindings.json",
+      "sha256": "e379a1a1b6b1db730f2404b9fbf92a9e6fa47500e8779361ff5b4c0faf1cdf0d"
+    },
+    {
+      "bytes": 49619,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/structural-audit-attempt1/quality-recomputed.json",
+      "sha256": "933957832a16547fa0b25b99154f92fc341a5d23d0abd967762a0fecd8ada1e6"
+    },
+    {
+      "bytes": 4997,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/structural-audit-attempt1/README.md",
+      "sha256": "006f70d379855bff03fd1562055460fe3f9b62077d25b7c3681ba1c7e45d6fa7"
+    },
+    {
+      "bytes": 3180,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/ort-r1/record.json",
+      "sha256": "2c0e60314978fd793ae0672cc1baccc4b7d5d68d3991e45f9a4bcd2a8867e079"
+    },
+    {
+      "bytes": 2670313,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/ort-r1/native.json",
+      "sha256": "7d0e553ac1f1b33afdbc11ce4ebe14578ba249c5be897c4d6ced7154cf573602"
+    },
+    {
+      "bytes": 0,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/ort-r1/native.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1431,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/ort-r1/native-started.json",
+      "sha256": "4c4a2ab8165b5d920ca9d3cff8c861313ba05b6c6decb676a5b635a5728dfe0c"
+    },
+    {
+      "bytes": 3170,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/ort-r2/record.json",
+      "sha256": "281ff3ef1108f87933bbb6f9d35036add8d59e22b7a362d3aae50ea8b4d25fd3"
+    },
+    {
+      "bytes": 2670346,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/ort-r2/native.json",
+      "sha256": "859c202c2e23ef8de27b6aeea36bdf1d9b392e5893d00d14535222da2e7846d6"
+    },
+    {
+      "bytes": 0,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/ort-r2/native.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1431,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/ort-r2/native-started.json",
+      "sha256": "328fd5ef5612b9fedfec158d76fbef1f7316e080dcc6ea694c9fe69220b902c1"
+    },
+    {
+      "bytes": 8010,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/baseline-cpu-r1/record.json",
+      "sha256": "dea84552216da10f6afe85463e9ae261a8e9b89882e6e5b90b953bcbe121447d"
+    },
+    {
+      "bytes": 2671073,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/baseline-cpu-r1/native.json",
+      "sha256": "f76127aa02482c0706854989fc8081029b7dce2ec1676e222cf1c8444548f57e"
+    },
+    {
+      "bytes": 14599,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/baseline-cpu-r1/native.log",
+      "sha256": "0f504ee127d0b25ffaddf413bcb9434d3773ebbc0f5bbaa253b9d2eaa5cc6f39"
+    },
+    {
+      "bytes": 1458,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/baseline-cpu-r1/native-started.json",
+      "sha256": "8dcab13f2b498cb9ad1ede4fd73f0f3bd71b01fdf42a542f843781a98616dfa0"
+    },
+    {
+      "bytes": 12841,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/baseline-cpu-r2/record.json",
+      "sha256": "12825b5d2a720b6a5fd7c99b9f0d592e5e5238ef5830c57b5389415d112ccfc8"
+    },
+    {
+      "bytes": 2671072,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/baseline-cpu-r2/native.json",
+      "sha256": "df96f64966d628488179af542fc09d5129414b7583af286c5c31ae366eb3cd96"
+    },
+    {
+      "bytes": 14599,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/baseline-cpu-r2/native.log",
+      "sha256": "f92cfceb8e469c30bf4a380d83b92a27ca5b84b92fc29f44d3e680dba8afb237"
+    },
+    {
+      "bytes": 1458,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/baseline-cpu-r2/native-started.json",
+      "sha256": "21388843083b40cbf88c12a63dab7c60a81c162e960e5f8744fa1094f18a6759"
+    },
+    {
+      "bytes": 8025,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/baseline-requested-ane-r1/record.json",
+      "sha256": "489667385ee8555f671e3de3a9299d3cbf417d0cdb58f3bed0f6c01b44ae4a49"
+    },
+    {
+      "bytes": 2671028,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/baseline-requested-ane-r1/native.json",
+      "sha256": "625b069e683795e1ea9c59815b1c077ce1133ad1a3ba5fac331aaef5aff24762"
+    },
+    {
+      "bytes": 14599,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/baseline-requested-ane-r1/native.log",
+      "sha256": "2bb7b57bcbb406011879d7c9c035ce1f191fbd0f5ef59f03a5747d6b1f6a233d"
+    },
+    {
+      "bytes": 1488,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/baseline-requested-ane-r1/native-started.json",
+      "sha256": "9826a38bdceda1e3d63adc811bad1bea1b31aa18f2040d7275679632e1e0fc90"
+    },
+    {
+      "bytes": 12789,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/baseline-requested-ane-r2/record.json",
+      "sha256": "0c03ff9caa308058ff132fa860c4267ea469f4973256bccad12efddb6f572883"
+    },
+    {
+      "bytes": 2671036,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/baseline-requested-ane-r2/native.json",
+      "sha256": "1aadf95fa6e79ffa41403a3fcfefbc815ffaadf3d0269ee3788f61797ee7262e"
+    },
+    {
+      "bytes": 14599,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/baseline-requested-ane-r2/native.log",
+      "sha256": "5655ffa2b7db610c56c5fc53fdb228a03b1ffba3be6d31788d47e6e59f9daeb5"
+    },
+    {
+      "bytes": 1488,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/baseline-requested-ane-r2/native-started.json",
+      "sha256": "af3ccc5397de5dbce4447dcefdaa8f9bf36ae0e38cd5437e51dece0872f9e47d"
+    },
+    {
+      "bytes": 7994,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/pruned-cpu-r1/record.json",
+      "sha256": "7468543b45df088f3a3735ed5d8b3deed647f3e7c46b24118fcddce0d669d097"
+    },
+    {
+      "bytes": 2671182,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/pruned-cpu-r1/native.json",
+      "sha256": "53078cf8fc81a4227d6f7328099c3e063ad026542dbf5f798e3fb4e17d990dae"
+    },
+    {
+      "bytes": 0,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/pruned-cpu-r1/native.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1470,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/pruned-cpu-r1/native-started.json",
+      "sha256": "a804c42bed6149a9384e549d6a11d69968ae4639dff3076707a647e89047b531"
+    },
+    {
+      "bytes": 12811,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/pruned-cpu-r2/record.json",
+      "sha256": "c75727ea54d844e21c1a4fc7b34bc2a58d640f7d2f610a65784cadce64b29f01"
+    },
+    {
+      "bytes": 2671211,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/pruned-cpu-r2/native.json",
+      "sha256": "9884fe882f2c74d6476b256d9121bd6906d64716823ad9cf00f913a716b34969"
+    },
+    {
+      "bytes": 0,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/pruned-cpu-r2/native.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1470,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/pruned-cpu-r2/native-started.json",
+      "sha256": "d8a02100006870561521f6bc64618a56bc24dcb3490bf03afd957071f21eb527"
+    },
+    {
+      "bytes": 8007,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/pruned-requested-ane-r1/record.json",
+      "sha256": "fcff7eeb83c5a08fd071802d8ec2892ac0ae0ac2c6eb5c8979b52e9b384d4e52"
+    },
+    {
+      "bytes": 2671162,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/pruned-requested-ane-r1/native.json",
+      "sha256": "b08e5c52fb81b4884a26016816b14b7b871f5dde2d2c8ff0807da409a74bef7c"
+    },
+    {
+      "bytes": 0,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/pruned-requested-ane-r1/native.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1500,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/pruned-requested-ane-r1/native-started.json",
+      "sha256": "8378fcd817d7c0a90329975870b0e3a9dc6eef4edb1b9d8cd925f7ad577908fc"
+    },
+    {
+      "bytes": 12748,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/pruned-requested-ane-r2/record.json",
+      "sha256": "5a31f63fe115de6779875caf397c91e14a1070dba1d4bbae0d980b4f46c869ca"
+    },
+    {
+      "bytes": 2671168,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/pruned-requested-ane-r2/native.json",
+      "sha256": "97a080ded3691592bd91b9953762b642ca69a5a9becb5eaf0589df46f9468448"
+    },
+    {
+      "bytes": 0,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/pruned-requested-ane-r2/native.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "bytes": 1500,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-cache-initializer-prune/screen-attempt1/pruned-requested-ane-r2/native-started.json",
+      "sha256": "992f87b440d96cd31e69c4a8104d64fd0c7fe99539702d20731bfe4553677a4b"
+    }
+  ],
+  "schema": "mesh-onnx.cache-prune-integration-documentation.v1",
+  "source_file_binding": {
+    "baseline_sha256": "a580af261b0c888a44dc3cd5cfef49ea0f0a3aad65eba316f47ed08980217681",
+    "candidate_sha256": "fd887b23da48dd3f5ae6a01b64026dcd5d5fa4d2d3b9a135d7f7c1a7f95c3650"
+  },
+  "status": "DOCUMENTATION_PROPOSAL_ONLY",
+  "structural_checks": {
+    "all_non_cache_key_metadata_encoded_fields_exact": true,
+    "all_noninitializer_graph_fields_encoded_bytes_exact": true,
+    "cache_keys_match_registered_prepared_directory_identity": true,
+    "original_cached_source_public_io_encoded_bytes_exact": true,
+    "outer_field_order_and_all_encoded_bytes_except_graph_cache_key_exact": true,
+    "outer_model_non_graph_non_metadata_encoded_fields_exact": true,
+    "public_inputs_outputs_value_info_encoded_bytes_exact": true,
+    "removed_names_absent_all_node_inputs_public_io_value_info_tensor_attributes": true,
+    "retained_initializer_encoded_bytes_exact": true,
+    "retained_initializer_order_exact": true
+  },
+  "uncompared_setup_paths": [
+    ".github/workflows/ci.yml",
+    ".github/workflows/release.yml"
+  ],
+  "validated_candidate_source_sha256": "b31049441a882b5ccfbcb5a57a0af035afa4f9cd159a73dff2cd0fa24d1cbf1e",
+  "validation_summary": {
+    "all_pass": true,
+    "library_ignored": 19,
+    "library_passed": 149,
+    "prune_tests_passed": 4,
+    "source_and_vendor_unchanged": true
+  }
+}
