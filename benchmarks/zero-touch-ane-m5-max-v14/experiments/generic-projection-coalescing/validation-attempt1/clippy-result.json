@@ -1,0 +1,7 @@
+{
+  "elapsed_seconds": 3.353766583999999,
+  "log": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/validation-attempt1/clippy.log",
+  "log_sha256": "d68dad7fd75f8c87aa4acf6310010bec437c16c80581577d115e990ad1e7738e",
+  "returncode": 0,
+  "stage": "clippy"
+}

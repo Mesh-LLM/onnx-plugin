@@ -1,0 +1,6 @@
+{
+  "pid": 19148,
+  "driver": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/run_pilot.py",
+  "driver_sha256": "ddea0fb0d8dfdcda1747eba6448011245ff57d517f7acac84866e9d83972364b",
+  "pilot_source_sha256": "1102542b07a49a0b38563818fa4f2b59ae6dd6ace1f46d7fedbfc09644b09d7e"
+}

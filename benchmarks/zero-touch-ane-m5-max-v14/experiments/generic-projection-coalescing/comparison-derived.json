@@ -1,0 +1,58 @@
+{
+  "aggregation": "median of two process medians; each process has five timed samples",
+  "cells": 48,
+  "quality_source": "Retained frozen-checker decisions; separate read-only audit reproduced every decision.",
+  "report": {
+    "bytes": 421723,
+    "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/pilot/reports/20261129T082715.316567Z/summary.json",
+    "sha256": "67b4c0ea88e349c2a38d6b70c27d16dd14f82a8cc25544fde9e426fc3e3dfd3b"
+  },
+  "rows": [
+    {
+      "case": "b1-s32",
+      "fixture_quality": "PASS",
+      "median_ms": {
+        "candidate_ane_default4": 0.5582499999999999,
+        "conv_ane_default4": 0.6288750000000001,
+        "corridor_ane_default4": 0.5566875,
+        "parent_ane_default4": 0.5769375,
+        "parent_cpu4": 1.530125
+      }
+    },
+    {
+      "case": "b1-s128",
+      "fixture_quality": "PASS",
+      "median_ms": {
+        "candidate_ane_default4": 3.365062,
+        "conv_ane_default4": 3.2621045,
+        "corridor_ane_default4": 3.2761875,
+        "parent_ane_default4": 2.0902709999999995,
+        "parent_cpu4": 4.1313335
+      }
+    },
+    {
+      "case": "b4-s32",
+      "fixture_quality": "PASS",
+      "median_ms": {
+        "candidate_ane_default4": 3.2059795,
+        "conv_ane_default4": 3.5174165,
+        "corridor_ane_default4": 1.9733755,
+        "parent_ane_default4": 2.0452915000000003,
+        "parent_cpu4": 3.9933125
+      }
+    },
+    {
+      "case": "b4-s128",
+      "fixture_quality": "PASS",
+      "median_ms": {
+        "candidate_ane_default4": 6.176978999999999,
+        "conv_ane_default4": 6.349188,
+        "corridor_ane_default4": 6.267208,
+        "parent_ane_default4": 6.2235625,
+        "parent_cpu4": 12.995228999999998
+      }
+    }
+  ],
+  "schema": "mesh-onnx.coalescing-screen-timing-table.v1",
+  "speed_claim": "UNPROVEN"
+}

@@ -1,0 +1,47 @@
+{
+  "all_pass": true,
+  "all_requested_stages_complete": true,
+  "binaries": {
+    "graph_bench": {
+      "bytes": 28303008,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/target/release/examples/graph_bench",
+      "sha256": "a301de5ac866cb47eb4c4dfd7390a97918a5e39a75c3d76ebf49ccc2fcd5c652"
+    },
+    "heldout_bench": {
+      "bytes": 32614128,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/target/release/examples/heldout_bench",
+      "sha256": "3f60f34ac04f39feda5a6130c6f925802853e312a7a63c0ac6240bfc74bf4cb8"
+    },
+    "models_bench": {
+      "bytes": 32985600,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/target/release/examples/models_bench",
+      "sha256": "c12e3af861a0e8362da6bc36c62c65160abcc0da7f92d8c03542afb957843277"
+    }
+  },
+  "results": [
+    {
+      "elapsed_seconds": 39.289180458000004,
+      "log": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/validation-attempt1/coreml-library.log",
+      "log_sha256": "7eeb5bfcd35b18d4451344a99c26e4d7c2bc479cb514ce98e29726fa5d9af9ca",
+      "returncode": 0,
+      "stage": "coreml-library"
+    },
+    {
+      "elapsed_seconds": 3.353766583999999,
+      "log": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/validation-attempt1/clippy.log",
+      "log_sha256": "d68dad7fd75f8c87aa4acf6310010bec437c16c80581577d115e990ad1e7738e",
+      "returncode": 0,
+      "stage": "clippy"
+    },
+    {
+      "elapsed_seconds": 16.251759915999997,
+      "log": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/validation-attempt1/release-benchmarks.log",
+      "log_sha256": "2592db5d3e7ebd54cac1201d66f73a17775e2f7b210caa3317797ec5d595f30f",
+      "returncode": 0,
+      "stage": "release-benchmarks"
+    }
+  ],
+  "source_sha256": "48b1b4c183a7e0578c64ffea28cc8dcb22131245e1780e48b23e02aa204096e3",
+  "source_unchanged": true,
+  "timing_and_hardware": "UNPROVEN; no model benchmark or recorder was launched"
+}

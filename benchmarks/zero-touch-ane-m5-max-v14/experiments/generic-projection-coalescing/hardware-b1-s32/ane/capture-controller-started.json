@@ -1,0 +1,43 @@
+{
+  "command": [
+    "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+    "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/source/scripts/trace_default_ane.py",
+    "--frozen-helper",
+    "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/registered-v14-default/source/scripts/trace_models.py",
+    "--frozen-helper-sha256",
+    "57679d13c43a0418fbc2eadda7aa3a5c375c47b3656dd95832cebc92c4044117",
+    "--native-default-ane",
+    "--task",
+    "minilm",
+    "--device",
+    "ane",
+    "--cpu-threads",
+    "4",
+    "--model-dir",
+    "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/models/minilm",
+    "--binary",
+    "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/target/release/examples/heldout_bench",
+    "--batch",
+    "1",
+    "--sequence-length",
+    "32",
+    "--warmups",
+    "2",
+    "--iterations",
+    "2000",
+    "--capture-seconds",
+    "8",
+    "--release-delay-seconds",
+    "3",
+    "--out",
+    "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/hardware-b1-s32/ane/capture"
+  ],
+  "command_shell": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3 /Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/source/scripts/trace_default_ane.py --frozen-helper /Users/jdumay/code/onnx-plugin/build/zero-touch-ane/registered-v14-default/source/scripts/trace_models.py --frozen-helper-sha256 57679d13c43a0418fbc2eadda7aa3a5c375c47b3656dd95832cebc92c4044117 --native-default-ane --task minilm --device ane --cpu-threads 4 --model-dir /Users/jdumay/code/onnx-plugin/build/zero-touch-ane/models/minilm --binary /Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/target/release/examples/heldout_bench --batch 1 --sequence-length 32 --warmups 2 --iterations 2000 --capture-seconds 8 --release-delay-seconds 3 --out /Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/hardware-b1-s32/ane/capture",
+  "cwd": "/Users/jdumay/code/onnx-plugin",
+  "environment": {
+    "ONNX_ANE_CACHE_DIR": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/pilot/cache/candidate_ane_default4/b1-s32"
+  },
+  "owned_process_group": 20125,
+  "pid": 20125,
+  "timeout_seconds": 1200
+}

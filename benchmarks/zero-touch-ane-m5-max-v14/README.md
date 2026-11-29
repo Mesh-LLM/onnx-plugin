@@ -45,3 +45,5 @@ The [retained hardware findings](hardware-observations/README.md) show that the 
 The isolated [generic convolution experiment](experiments/generic-linear-conv/README.md) retains its failed smallest-input hardware hypothesis, complete pilot timings and passing fixture checks. It is not integrated into this measured runtime.
 
 The subsequent [packed pointwise corridor experiment](experiments/generic-linear-conv-corridor/README.md) reduced declared layout work but again produced no ANE activity on the smallest input. Its complete comparison, passing fixture checks, negative capture and independent evidence audit remain separate from the frozen runtime.
+
+The subsequent [shared-projection coalescing experiment](experiments/generic-projection-coalescing/README.md) grouped projections from identical inputs. Its passing fixture checks, complete comparison and negative hardware capture remain retained separately. It is unintegrated and does not establish actual ANE execution.

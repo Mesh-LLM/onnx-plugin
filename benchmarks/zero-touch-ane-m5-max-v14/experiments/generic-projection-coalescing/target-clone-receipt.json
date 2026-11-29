@@ -1,0 +1,10 @@
+{
+  "source": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/target",
+  "destination": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/target",
+  "method": "Darwin clonefile only; no full-copy fallback",
+  "files": 74276,
+  "logical_bytes": 22639684706,
+  "elapsed_seconds": 9.757711459,
+  "measured_source_binaries_unchanged": true,
+  "driver_sha256": "1347c2d514f9ae82a42b059497fc5959f47296e5b8ac85dea1ece9b40554011e"
+}

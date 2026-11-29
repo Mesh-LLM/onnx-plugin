@@ -1,0 +1,8 @@
+{
+  "pid": 19420,
+  "driver": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/run_hardware_after_pilot_attempt2.py",
+  "driver_sha256": "89ac8f3e556581dd39e1037a391c3b1c8c3316a4af187e81882f10c1aa3d1bec",
+  "screen_sha256": "af1e68c1623edfb649374d7d93cd70c5beafc6dd511bddad1f097921a109c536",
+  "prior_scheduler_failure_retained": true,
+  "prior_native_capture_started": false
+}
