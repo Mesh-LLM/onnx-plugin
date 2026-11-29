@@ -1,0 +1,8 @@
+Starting recording with the Blank template and Neural Engine Instrument. Targeting All Processes. Time limit: 8.0 s
+Ctrl-C to stop the recording
+Reached specified time limit, ending recording...
+Timeline modification failed -- dylibs overlap by 0x188000:
+    0x100260000-0x1003cc000 [0x16c000] (0-9223372036854775807) /usr/lib/dyld
+    0x100244000-0x100310000 [0xcc000] (9811976249600-9223372036854775807) /private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.GFTadA/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/usr/lib/dyld_sim
+Recording completed. Saving output file...
+Output file saved as: hardware.trace

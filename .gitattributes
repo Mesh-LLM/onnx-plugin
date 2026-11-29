@@ -9,4 +9,4 @@ benchmarks/**/*.log linguist-generated=true
 benchmarks/zero-touch-ane-m5-max-v14/** whitespace=-blank-at-eof
 
 # Archived unified diffs retain literal blank context lines.
-benchmarks/zero-touch-ane-m5-max-v14/experiments/generic-linear-conv/*.patch -whitespace
+benchmarks/zero-touch-ane-m5-max-v14/experiments/**/*.patch -whitespace

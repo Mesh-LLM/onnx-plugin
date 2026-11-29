@@ -1,0 +1,14 @@
+{
+  "command": [
+    "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/coreml-placement-usage-v3",
+    "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/pilot/cache/candidate_ane_default4/b1-s32"
+  ],
+  "command_shell": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/coreml-placement-usage-v3 /Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/pilot/cache/candidate_ane_default4/b1-s32",
+  "cwd": "/Users/jdumay/code/onnx-plugin",
+  "environment": {
+    "ONNX_ANE_CACHE_DIR": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/pilot/cache/candidate_ane_default4/b1-s32"
+  },
+  "owned_process_group": 90988,
+  "pid": 90988,
+  "timeout_seconds": 600
+}

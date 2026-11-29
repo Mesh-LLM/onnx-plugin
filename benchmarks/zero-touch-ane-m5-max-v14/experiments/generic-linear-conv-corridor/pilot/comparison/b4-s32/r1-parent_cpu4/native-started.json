@@ -1,0 +1,31 @@
+{
+  "command": [
+    "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/registered-v14-default/bin/heldout_bench",
+    "--task",
+    "minilm",
+    "--model-dir",
+    "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/models/minilm",
+    "--device",
+    "cpu",
+    "--warmups",
+    "2",
+    "--iterations",
+    "5",
+    "--output",
+    "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/pilot/comparison/b4-s32/r1-parent_cpu4/native.json",
+    "--cpu-threads",
+    "4",
+    "--batch",
+    "4",
+    "--sequence-length",
+    "32"
+  ],
+  "command_shell": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/registered-v14-default/bin/heldout_bench --task minilm --model-dir /Users/jdumay/code/onnx-plugin/build/zero-touch-ane/models/minilm --device cpu --warmups 2 --iterations 5 --output /Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/pilot/comparison/b4-s32/r1-parent_cpu4/native.json --cpu-threads 4 --batch 4 --sequence-length 32",
+  "cwd": "/Users/jdumay/code/onnx-plugin",
+  "environment": {
+    "ONNX_ANE_CACHE_DIR": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/pilot/cache/parent_cpu4/b4-s32"
+  },
+  "owned_process_group": 84041,
+  "pid": 84041,
+  "timeout_seconds": 900
+}

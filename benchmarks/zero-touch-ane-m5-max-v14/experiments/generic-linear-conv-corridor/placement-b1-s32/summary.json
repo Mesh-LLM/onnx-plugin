@@ -1,0 +1,210 @@
+{
+  "actual_execution": "UNPROVEN; compute-plan inspection is not physical execution",
+  "bindings_unchanged": true,
+  "by_operation_and_device": [
+    {
+      "count": 604,
+      "operation": "const",
+      "preferred": "unavailable",
+      "supported": []
+    },
+    {
+      "count": 26,
+      "operation": "ios16.reduce_mean",
+      "preferred": "unavailable",
+      "supported": []
+    },
+    {
+      "count": 7,
+      "operation": "ios18.add",
+      "preferred": "cpu",
+      "supported": [
+        "cpu"
+      ]
+    },
+    {
+      "count": 68,
+      "operation": "ios18.add",
+      "preferred": "cpu",
+      "supported": [
+        "cpu",
+        "ane"
+      ]
+    },
+    {
+      "count": 46,
+      "operation": "ios18.cast",
+      "preferred": "cpu",
+      "supported": [
+        "cpu"
+      ]
+    },
+    {
+      "count": 36,
+      "operation": "ios18.conv",
+      "preferred": "cpu",
+      "supported": [
+        "cpu",
+        "ane"
+      ]
+    },
+    {
+      "count": 6,
+      "operation": "ios18.erf",
+      "preferred": "cpu",
+      "supported": [
+        "cpu",
+        "ane"
+      ]
+    },
+    {
+      "count": 2,
+      "operation": "ios18.expand_dims",
+      "preferred": "cpu",
+      "supported": [
+        "cpu"
+      ]
+    },
+    {
+      "count": 2,
+      "operation": "ios18.gather",
+      "preferred": "cpu",
+      "supported": [
+        "cpu"
+      ]
+    },
+    {
+      "count": 13,
+      "operation": "ios18.layer_norm",
+      "preferred": "cpu",
+      "supported": [
+        "cpu"
+      ]
+    },
+    {
+      "count": 6,
+      "operation": "ios18.matmul",
+      "preferred": "cpu",
+      "supported": [
+        "cpu"
+      ]
+    },
+    {
+      "count": 6,
+      "operation": "ios18.matmul",
+      "preferred": "cpu",
+      "supported": [
+        "cpu",
+        "ane"
+      ]
+    },
+    {
+      "count": 1,
+      "operation": "ios18.mul",
+      "preferred": "cpu",
+      "supported": [
+        "cpu"
+      ]
+    },
+    {
+      "count": 12,
+      "operation": "ios18.mul",
+      "preferred": "cpu",
+      "supported": [
+        "cpu",
+        "ane"
+      ]
+    },
+    {
+      "count": 13,
+      "operation": "ios18.pow",
+      "preferred": "unavailable",
+      "supported": []
+    },
+    {
+      "count": 12,
+      "operation": "ios18.real_div",
+      "preferred": "cpu",
+      "supported": [
+        "cpu",
+        "ane"
+      ]
+    },
+    {
+      "count": 13,
+      "operation": "ios18.real_div",
+      "preferred": "unavailable",
+      "supported": []
+    },
+    {
+      "count": 96,
+      "operation": "ios18.reshape",
+      "preferred": "cpu",
+      "supported": [
+        "cpu",
+        "ane"
+      ]
+    },
+    {
+      "count": 6,
+      "operation": "ios18.softmax",
+      "preferred": "cpu",
+      "supported": [
+        "cpu"
+      ]
+    },
+    {
+      "count": 13,
+      "operation": "ios18.sqrt",
+      "preferred": "unavailable",
+      "supported": []
+    },
+    {
+      "count": 1,
+      "operation": "ios18.sub",
+      "preferred": "cpu",
+      "supported": [
+        "cpu",
+        "ane"
+      ]
+    },
+    {
+      "count": 13,
+      "operation": "ios18.sub",
+      "preferred": "unavailable",
+      "supported": []
+    },
+    {
+      "count": 72,
+      "operation": "ios18.transpose",
+      "preferred": "cpu",
+      "supported": [
+        "cpu",
+        "ane"
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "command": [
+        "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/coreml-placement-usage-v3",
+        "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/pilot/cache/candidate_ane_default4/b1-s32"
+      ],
+      "command_shell": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/coreml-placement-usage-v3 /Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/pilot/cache/candidate_ane_default4/b1-s32",
+      "cwd": "/Users/jdumay/code/onnx-plugin",
+      "environment": {
+        "ONNX_ANE_CACHE_DIR": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/pilot/cache/candidate_ane_default4/b1-s32"
+      },
+      "owned_process_group": 90988,
+      "pid": 90988,
+      "returncode": 0,
+      "timeout_seconds": 600
+    }
+  ],
+  "known_preferred": {
+    "cpu": 392,
+    "unavailable": 682
+  },
+  "models": 1,
+  "operations": 1074
+}

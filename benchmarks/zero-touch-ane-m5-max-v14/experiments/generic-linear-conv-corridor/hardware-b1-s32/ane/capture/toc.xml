@@ -1,0 +1,77 @@
+<?xml version="1.0"?>
+
+<trace-toc>
+    <run number="1">
+        <info>
+            <target>
+                <device platform="macOS" model="MacBook Pro" memory-size="137438953472" name="carbon (2)" os-version="27.2.1 (26B131)" uuid="15C56942-8551-5312-AF9D-36ED5844FAB2"/>
+                <all-processes/>
+            </target>
+            <summary>
+                <start-date>2026-11-29T19:03:10.033+11:00</start-date>
+                <end-date>2026-11-29T19:03:18.353+11:00</end-date>
+                <duration>8.319631</duration>
+                <end-reason>Time limit reached</end-reason>
+                <instruments-version>27.2 (27B52)</instruments-version>
+                <template-name>Blank</template-name>
+                <recording-mode>Deferred</recording-mode>
+                <time-limit>8 seconds</time-limit>
+            </summary>
+        </info>
+        <processes>
+            <process name="jq" pid="85066" path="Unknown"/>
+            <process name="managedappdistributiond" pid="85050" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.GFTadA/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/ManagedAppDistribution.framework/Support/managedappdistributiond"/>
+            <process name="zsh" pid="85060" path="Unknown"/>
+            <process name="jy" pid="85065" path="/Users/jdumay/.local/bin/jy"/>
+            <process name="kernel" pid="0" path="/System/Library/Kernels/kernel.release.t6050"/>
+            <process name="ps" pid="85038" path="Unknown"/>
+            <process name="security" pid="85070" path="Unknown"/>
+            <process name="gh" pid="85069" path="/opt/homebrew/Cellar/gh/2.102.0/bin/gh"/>
+            <process name="gh" pid="85042" path="/opt/homebrew/Cellar/gh/2.102.0/bin/gh"/>
+            <process name="proactiveeventtrackerd" pid="85036" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.GFTadA/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/proactiveeventtrackerd"/>
+            <process name="security" pid="85047" path="Unknown"/>
+            <process name="pairedsyncd" pid="85049" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.GFTadA/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/PairedSync.framework/Support/pairedsyncd"/>
+            <process name="ps" pid="85044" path="Unknown"/>
+            <process name="com.apple.WebKit.Networking" pid="85035" path="Unknown"/>
+            <process name="sed" pid="85057" path="Unknown"/>
+            <process name="ps" pid="85072" path="Unknown"/>
+            <process name="head" pid="85062" path="Unknown"/>
+            <process name="security" pid="85043" path="Unknown"/>
+            <process name="jy" pid="85063" path="/Users/jdumay/.local/bin/jy"/>
+            <process name="com.apple.dt.instruments.dtsecur" pid="85030" path="com.apple.dt.ins"/>
+            <process name="ps" pid="85053" path="Unknown"/>
+            <process name="gh" pid="85051" path="/opt/homebrew/Cellar/gh/2.102.0/bin/gh"/>
+            <process name="managedappdistributiond" pid="85034" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.OG668n/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/Frameworks/ManagedAppDistribution.framework/Support/managedappdistributiond"/>
+            <process name="netstat" pid="85045" path="Unknown"/>
+            <process name="jq" pid="85068" path="Unknown"/>
+            <process name="Siri" pid="85037" path="/System/Library/CoreServices/Siri.app/Contents/MacOS/Siri"/>
+            <process name="sed" pid="85061" path="Unknown"/>
+            <process name="pairedsyncd" pid="85048" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.OG668n/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/System/Library/PrivateFrameworks/PairedSync.framework/Support/pairedsyncd"/>
+            <process name="security" pid="85040" path="Unknown"/>
+            <process name="proactiveeventtrackerd" pid="85071" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.8117.0.OG668n/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/proactiveeventtrackerd"/>
+            <process name="security" pid="85052" path="Unknown"/>
+            <process name="mlhostd" pid="85041" path="/private/var/run/com.apple.security.cryptexd/mnt/com.apple.iPhoneOS.SimulatorRuntime-v24.2.91016.19.GFTadA/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 27.2.simruntime/Contents/Resources/RuntimeRoot/usr/libexec/mlhostd"/>
+            <process name="rg" pid="85055" path="/opt/homebrew/Caskroom/codex/0.169.0/codex-path/rg"/>
+            <process name="gh" pid="85046" path="/opt/homebrew/Cellar/gh/2.102.0/bin/gh"/>
+            <process name="gh" pid="85039" path="/opt/homebrew/Cellar/gh/2.102.0/bin/gh"/>
+            <process name="jy" pid="85067" path="/Users/jdumay/.local/bin/jy"/>
+            <process name="rg" pid="85058" path="/opt/homebrew/Caskroom/codex/0.169.0/codex-path/rg"/>
+            <process name="jq" pid="85064" path="Unknown"/>
+            <process name="tail" pid="85056" path="Unknown"/>
+            <process name="head" pid="85059" path="Unknown"/>
+            <process name="zsh" pid="85054" path="Unknown"/>
+        </processes>
+        <data>
+            <table codes="&quot;0x07,0x00&quot; &quot;0x1f,0x05&quot;" target="ALL" schema="kdebug" documentation="Tracing the kernel and some system frameworks."/>
+            <table codes="&quot;0x06,0x1b&quot; &quot;0x2b,0x24&quot;" schema="kdebug" documentation="Tracing the kernel and some system frameworks."/>
+            <table codes="&quot;0x1f,0x05&quot;" target="ALL" schema="kdebug-strings" documentation="Associates numeric arguments with strings in kdebug trace points."/>
+            <table codes="&quot;0x06,0x1b&quot; &quot;0x2b,0x24&quot;" schema="kdebug-strings" documentation="Associates numeric arguments with strings in kdebug trace points."/>
+            <table schema="tick" frequency="10" documentation="Provides modelers with a regular reference time for modeling fixed time-based statistics. The ticks are evenly spaced with a configurable frequency specifying the number of events to generate per second, so a tick schema with a frequency of 10 will generate a row every 100ms."/>
+            <table schema="thread-info" documentation="Associates threads with their owning process."/>
+            <table schema="ane-hw-intervals" documentation="Denotes an interesting period of activity in the ANE"/>
+            <table schema="dyld-library-load" target-pid="ALL"/>
+            <table schema="process-info" documentation="Associates processes with their process names."/>
+        </data>
+        <tracks/>
+    </run>
+</trace-toc>

@@ -1,0 +1,37 @@
+{
+  "root": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/models/minilm",
+  "file_count": 5,
+  "files": [
+    {
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/models/minilm/assets.json",
+      "bytes": 740,
+      "sha256": "a1f17060350163cebdab203f8e2a05b3dac09ef1648d27349c2b01f97e26ea45",
+      "relative_path": "assets.json"
+    },
+    {
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/models/minilm/config.json",
+      "bytes": 650,
+      "sha256": "7135149f7cffa1a573466c6e4d8423ed73b62fd2332c575bf738a0d033f70df7",
+      "relative_path": "config.json"
+    },
+    {
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/models/minilm/onnx/model.onnx",
+      "bytes": 90387606,
+      "sha256": "759c3cd2b7fe7e93933ad23c4c9181b7396442a2ed746ec7c1d46192c469c46e",
+      "relative_path": "onnx/model.onnx"
+    },
+    {
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/models/minilm/tokenizer.json",
+      "bytes": 711661,
+      "sha256": "da0e79933b9ed51798a3ae27893d3c5fa4a201126cef75586296df9b4d2c62a0",
+      "relative_path": "tokenizer.json"
+    },
+    {
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/models/minilm/tokenizer_config.json",
+      "bytes": 366,
+      "sha256": "9261e7d79b44c8195c1cada2b453e55b00aeb81e907a6664974b4d7776172ab3",
+      "relative_path": "tokenizer_config.json"
+    }
+  ],
+  "sha256": "7a692fe319619e20ce249048246e2728f097145a6a5af4165df5cf67dbc92e22"
+}

@@ -1,0 +1,98 @@
+{
+  "bindings_after": {
+    "failures": [],
+    "valid": true
+  },
+  "bindings_before": {
+    "failures": [],
+    "valid": true
+  },
+  "cache": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/pilot/cache/conv_ane_default4/b4-s128",
+  "case": "b4-s128",
+  "command": [
+    "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv/target/release/examples/heldout_bench",
+    "--task",
+    "minilm",
+    "--model-dir",
+    "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/models/minilm",
+    "--device",
+    "ane",
+    "--warmups",
+    "2",
+    "--iterations",
+    "5",
+    "--output",
+    "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/pilot/comparison/b4-s128/r1-conv_ane_default4/native.json",
+    "--batch",
+    "4",
+    "--sequence-length",
+    "128"
+  ],
+  "configuration_errors": [],
+  "configuration_valid": true,
+  "error": null,
+  "files": {
+    "native-started.json": {
+      "bytes": 1355,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/pilot/comparison/b4-s128/r1-conv_ane_default4/native-started.json",
+      "sha256": "4eef0a407a3ff250ae998737ea90140058aab98e92c6022e8659c370208a2fcf"
+    },
+    "native.json.gz": {
+      "bytes": 2888288,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/pilot/comparison/b4-s128/r1-conv_ane_default4/native.json.gz",
+      "sha256": "22152974248655e1a52f18ed2ac682cf19e7881e91ea8fb9ed6f8de1bbbb21ca"
+    },
+    "native.log": {
+      "bytes": 14599,
+      "path": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/pilot/comparison/b4-s128/r1-conv_ane_default4/native.log",
+      "sha256": "0a7fe3384536bd47130dd4b05ddc51f320b58a12df74cd95e0b0c02e1e1ca526"
+    }
+  },
+  "median_ms": 6.2848749999999995,
+  "plugin_cache_empty_before": true,
+  "processes": [
+    {
+      "command": [
+        "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv/target/release/examples/heldout_bench",
+        "--task",
+        "minilm",
+        "--model-dir",
+        "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/models/minilm",
+        "--device",
+        "ane",
+        "--warmups",
+        "2",
+        "--iterations",
+        "5",
+        "--output",
+        "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/pilot/comparison/b4-s128/r1-conv_ane_default4/native.json",
+        "--batch",
+        "4",
+        "--sequence-length",
+        "128"
+      ],
+      "command_shell": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv/target/release/examples/heldout_bench --task minilm --model-dir /Users/jdumay/code/onnx-plugin/build/zero-touch-ane/models/minilm --device ane --warmups 2 --iterations 5 --output /Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/pilot/comparison/b4-s128/r1-conv_ane_default4/native.json --batch 4 --sequence-length 128",
+      "cwd": "/Users/jdumay/code/onnx-plugin",
+      "environment": {
+        "ONNX_ANE_CACHE_DIR": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/pilot/cache/conv_ane_default4/b4-s128"
+      },
+      "owned_process_group": 84096,
+      "pid": 84096,
+      "returncode": 0,
+      "timeout_seconds": 900
+    }
+  ],
+  "registration_sha256": "04b423a357eab4c3d1539a3cb34862aaa63620e7d87eddd039276f931841a3cf",
+  "repeat": 1,
+  "samples_ms": [
+    6.2848749999999995,
+    6.706333,
+    6.250125,
+    6.7747090000000005,
+    6.094125
+  ],
+  "stage": "comparison",
+  "status": "measured",
+  "variant": "conv_ane_default4",
+  "wall_seconds": 2.3297326669999983
+}

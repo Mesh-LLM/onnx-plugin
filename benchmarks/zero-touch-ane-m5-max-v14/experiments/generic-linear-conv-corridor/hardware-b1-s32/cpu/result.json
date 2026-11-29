@@ -1,0 +1,253 @@
+{
+  "all_window": {
+    "prediction_intervals": 0,
+    "schema": "ane-hw-intervals",
+    "table_selection": "Prefer public table, otherwise internal; duplicate tables are never summed."
+  },
+  "bindings_unchanged": true,
+  "commands": [
+    {
+      "command": [
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/source/scripts/trace_default_ane.py",
+        "--frozen-helper",
+        "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/registered-v14-default/source/scripts/trace_models.py",
+        "--frozen-helper-sha256",
+        "57679d13c43a0418fbc2eadda7aa3a5c375c47b3656dd95832cebc92c4044117",
+        "--task",
+        "minilm",
+        "--device",
+        "cpu",
+        "--cpu-threads",
+        "4",
+        "--model-dir",
+        "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/models/minilm",
+        "--binary",
+        "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/target/release/examples/heldout_bench",
+        "--batch",
+        "1",
+        "--sequence-length",
+        "32",
+        "--warmups",
+        "2",
+        "--iterations",
+        "2000",
+        "--capture-seconds",
+        "8",
+        "--release-delay-seconds",
+        "3",
+        "--out",
+        "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/hardware-b1-s32/cpu/capture"
+      ],
+      "command_shell": "/Applications/Xcode.app/Contents/Developer/usr/bin/python3 /Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/source/scripts/trace_default_ane.py --frozen-helper /Users/jdumay/code/onnx-plugin/build/zero-touch-ane/registered-v14-default/source/scripts/trace_models.py --frozen-helper-sha256 57679d13c43a0418fbc2eadda7aa3a5c375c47b3656dd95832cebc92c4044117 --task minilm --device cpu --cpu-threads 4 --model-dir /Users/jdumay/code/onnx-plugin/build/zero-touch-ane/models/minilm --binary /Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/target/release/examples/heldout_bench --batch 1 --sequence-length 32 --warmups 2 --iterations 2000 --capture-seconds 8 --release-delay-seconds 3 --out /Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/hardware-b1-s32/cpu/capture",
+      "cwd": "/Users/jdumay/code/onnx-plugin",
+      "environment": {
+        "ONNX_ANE_CACHE_DIR": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/pilot/cache/candidate_ane_default4/b1-s32"
+      },
+      "owned_process_group": 84331,
+      "pid": 84331,
+      "returncode": 0,
+      "timeout_seconds": 1200
+    }
+  ],
+  "error": null,
+  "execution_info": {
+    "attempted_calls": 2002,
+    "cpu_fallback_resident": true,
+    "cpu_shape_routes": [],
+    "finite_guard": {
+      "cpu_routed_calls": 0,
+      "finite_recoveries": 0,
+      "last_device": "cpu",
+      "last_fallback_reason": null,
+      "nonfinite_cpu_retry_results": 0,
+      "nonfinite_retries": 0
+    },
+    "graph_options": {
+      "format": "ml_program",
+      "memory_pattern": true,
+      "specialize_shapes": false
+    },
+    "hardware_placement": "cpu",
+    "preparation": {
+      "coreml_candidate": false,
+      "inserted_casts": 0,
+      "normalized_nodes": 0,
+      "outputs_checkable": false,
+      "precision": "original",
+      "reasons": [],
+      "retry_safe": false,
+      "shape_specialization": false,
+      "transformed_nodes": 0
+    },
+    "requested_device": "cpu",
+    "resident_specializations": 0,
+    "resolved_device": "cpu"
+  },
+  "gated_window": {
+    "all_window_predictions": 0,
+    "boundary_uncertainty_ns": 1000000,
+    "clock_file_sha256": {
+      "engine.json": "f79bfa04faca4a48686081ccd5467f0e80b03ebe7bb3a2109f65ff22572274fd",
+      "hardware-summary.json": "4f24bb5f583c3f7bad779727bbff37088e915f545274857006bc7a193147d3f2",
+      "start": "46210dddc66714c3d8d226711510cf8421774214016c508c72a833a05370f6b5",
+      "toc.xml": "6e79a4806317bf5f1e1910735d1efd960931dad6e7d80dfc5079644a0fbccf21"
+    },
+    "fully_contained_predictions": 0,
+    "limits": "Diagnostic wall-clock alignment assumes unchanged host clock; no per-PID attribution. Does not relax original all-window-zero CPU control criterion.",
+    "window_end_ns": 4579354662,
+    "window_start_ns": 1389886774
+  },
+  "prepared_inputs": [
+    {
+      "data": [
+        101,
+        1996,
+        4248,
+        2829,
+        4419,
+        14523,
+        2058,
+        1996,
+        13971,
+        3899,
+        1012,
+        102,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dtype": "int64",
+      "name": "input_ids",
+      "shape": [
+        1,
+        32
+      ]
+    },
+    {
+      "data": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dtype": "int64",
+      "name": "attention_mask",
+      "shape": [
+        1,
+        32
+      ]
+    },
+    {
+      "data": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "dtype": "int64",
+      "name": "token_type_ids",
+      "shape": [
+        1,
+        32
+      ]
+    }
+  ],
+  "raw_clock_seal": {
+    "ane-hw-intervals.xml": {
+      "mtime_ns": 1795939388087544500,
+      "sha256": "7d29360ca25649799b64d502fa699936af36ff9a266a587f13b6fbfe06b83629"
+    },
+    "engine.json": {
+      "mtime_ns": 1795939339742354662,
+      "sha256": "f79bfa04faca4a48686081ccd5467f0e80b03ebe7bb3a2109f65ff22572274fd"
+    },
+    "hardware-summary.json": {
+      "mtime_ns": 1795939388223223969,
+      "sha256": "4f24bb5f583c3f7bad779727bbff37088e915f545274857006bc7a193147d3f2"
+    },
+    "start": {
+      "mtime_ns": 1795939336550886774,
+      "sha256": "46210dddc66714c3d8d226711510cf8421774214016c508c72a833a05370f6b5"
+    },
+    "toc.xml": {
+      "mtime_ns": 1795939386352714750,
+      "sha256": "6e79a4806317bf5f1e1910735d1efd960931dad6e7d80dfc5079644a0fbccf21"
+    }
+  },
+  "status": "CAPTURED",
+  "tensor_bundle_sha256": "b23fad48eb4ee6faf2da7b51318b0a44e73505e7055e786b41025fed86da5a4b"
+}

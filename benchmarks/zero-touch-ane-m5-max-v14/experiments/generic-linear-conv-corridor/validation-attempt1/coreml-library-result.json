@@ -1,0 +1,7 @@
+{
+  "elapsed_seconds": 42.038398916999995,
+  "log": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/validation-attempt1/coreml-library.log",
+  "log_sha256": "92048aba391940a72ea2f7f2c4ee8a830faf58b68986a4506e954e6b1113739d",
+  "returncode": 0,
+  "stage": "coreml-library"
+}

@@ -1,0 +1,282 @@
+   Compiling mesh-onnx v0.2.1 (/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/source)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 19.21s
+     Running unittests src/lib.rs (/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/target/debug/deps/mesh_onnx-f8756a0fafb16f52)
+
+running 176 tests
+test adapters::clip::tests::clip_runs_native_dual_encoders ... ignored, requires a pinned CLIP bundle; set ONNX_CLIP_MODEL_DIR and/or ONNX_CLIP_INT8_MODEL_DIR
+test adapters::depth::tests::depth_runs_native_graph_and_external_data ... ignored, requires a pinned Depth bundle; set ONNX_DEPTH_MODEL_DIR and/or ONNX_DEPTH_INT8_MODEL_DIR
+test adapters::whisper::audio::tests::benchmark_all_four_audio_frontends_before_quality_assertions ... ignored, set ONNX_AUDIO_FRONTEND_EVIDENCE_DIR; run release and serially for retained old/new timings
+test adapters::depth::tests::rejects_invalid_shapes_and_unbounded_output ... ok
+test adapters::tests::depth_graph_names_track_the_published_export ... ok
+test adapters::depth::tests::resize_preserves_grid_alignment_and_center_value ... ok
+test adapters::pixels::tests::rejects_empty_images ... ok
+test adapters::clip::tests::cosine_is_normalized_and_rejects_invalid_vectors ... ok
+test adapters::clip::tests::token_limit_is_explicit_and_truncation_preserves_eos ... ok
+test adapters::tests::embedding_output_requires_one_vector_not_just_matching_element_count ... ok
+test adapters::depth::tests::preview_is_display_only_and_constant_maps_are_valid ... ok
+test adapters::whisper::tests::whisper_transcribes_with_request_local_decoder_state ... ignored, requires a Whisper bundle and a short 16 kHz WAV; set ONNX_WHISPER_MODEL_DIR and/or ONNX_WHISPER_INT8_MODEL_DIR, plus ONNX_WHISPER_WAV
+test adapters::depth::tests::preview_normalizes_extreme_and_sub_epsilon_finite_ranges ... ok
+test adapters::whisper::tests::pre_cancelled_requests_fail_without_touching_sessions ... ok
+test adapters::whisper::audio::tests::floating_wav_clips_finite_samples_before_mixing_and_rejects_nonfinite_values ... ok
+test adapters::whisper::audio::tests::mixed_radix_fft_matches_direct_dft ... ok
+test adapters::whisper::audio::tests::extensible_wav_accepts_pcm_and_float_guids_but_rejects_unknown_formats ... ok
+test adapters::whisper::audio::tests::stereo_pcm_is_mixed_and_bad_headers_are_rejected ... ok
+test adapters::whisper::audio::tests::sparse_support_preserves_dense_bin_order_empty_filters_and_nonfinite_power_behavior ... ok
+test adapters::pixels::tests::crop_preserves_center_and_chw_channel_order ... ok
+test adapters::whisper::audio::tests::feature_extraction_rejects_oversize_and_observes_cancellation ... ok
+test adapters::whisper::audio::tests::slaney_filter_bank_is_nonnegative_and_covers_speech ... ok
+test execution::graph::tests::coreml_overflow_uses_immutable_original_and_profiles_the_cpu_retry ... ignored, local Core ML numerical fallback check; not ANE hardware attribution
+test execution::cache::tests::missing_convolution_padding_is_explicit_without_changing_other_modes ... ok
+test execution::cache::tests::default_tensor_storage_does_not_follow_inactive_external_metadata ... ok
+test adapters::whisper::tests::language_detection_uses_only_declared_language_tokens ... ok
+test adapters::whisper::tests::greedy_decode_obeys_suppression_and_timestamp_boundary ... ok
+test execution::cache::tests::embedding_preserves_external_byte_ranges_and_rejects_bad_offsets ... ok
+test execution::attention::tests::bad_or_unknown_shapes_widths_and_bias_lengths_are_rejected ... ok
+test execution::attention::tests::symbolic_dimensions_require_proven_shared_batch_and_kv_length ... ok
+test execution::attention::tests::accepted_rewrite_uses_unique_names_fp32_scalars_and_last_axis_softmax ... ok
+test execution::cache::tests::external_locations_reject_traversal_absolute_and_symlink_escape ... ok
+test execution::layer_norm::tests::immutable_raw_and_constant_nodes_and_overridable_scale_are_supported ... ok
+test execution::layer_norm::tests::infers_matmul_width_without_intermediate_metadata_and_adds_float_output_hint ... ok
+test execution::attention::tests::unsupported_domains_versions_masks_caches_outputs_attributes_and_dtypes_are_transactional ... ok
+test execution::cache::tests::external_weight_changes_invalidate_identity_even_in_nested_graphs ... ok
+test execution::linear::tests::arbitrary_name_collisions_and_external_weight_descriptors_are_retained ... ok
+test execution::layer_norm::tests::matrix_rhs_and_unaries_prove_width_for_unranked_left_input ... ok
+test execution::layer_norm::tests::scale_identity_alias_keeps_runtime_name_and_original_override_contract ... ok
+test execution::layer_norm::tests::rejects_wrong_axes_power_mean_identity_dtype_and_scale_expansion ... ok
+test execution::layer_norm::tests::broadcast_proves_unranked_trailing_width_without_inventing_rank ... ok
+| MatMul synthetic shape [3, 5] shared=false | Timing seconds | Status |
+|---|---:|---|
+test execution::linear::tests::corridor_stops_at_cast_normalization_control_and_opaque_consumers ... ok
+test execution::linear::tests::gathered_integer_rows_cannot_prove_a_dynamic_internal_slice_nonempty ... ok
+| Preselected FP16 corridor [1, 7, 3] | Seconds | Timing |
+|---|---:|---|
+| Corridor [1, 7, 3] public_intermediate=false | Seconds | Timing |
+|---|---:|---|
+test execution::linear::tests::nonempty_public_inputs_do_not_imply_nonempty_internal_compress_or_slice ... ok
+test execution::linear::tests::corridor_refuses_unproven_broadcasts_wrong_dtypes_and_different_prefix_anchors ... ok
+test execution::layer_norm::tests::never_freezes_overridable_epsilon_exponent_or_axes_and_rejects_custom_domains ... ok
+test execution::linear::tests::precision_is_selected_before_layout_and_the_pass_never_inserts_rounding ... ok
+test execution::normalize::tests::collision_safe_names_and_half_scalars_preserve_original_values ... ok
+| Shape-driven synthetic [1, 3] | Seconds | Status |
+|---|---:|---|
+test execution::linear::tests::only_exact_unused_compiler_restorations_are_removed_and_live_boundaries_remain ... ok
+test execution::normalize::tests::inferred_conv_and_cast_types_lower_without_intermediate_metadata ... ok
+test execution::linear::tests::rejects_unproven_or_overridable_contracts_without_mutating_the_model ... ok
+test execution::normalize::tests::unknown_custom_types_custom_hardswish_and_old_opsets_are_untouched ... ok
+test execution::precision::tests::constant_resize_scales_remain_byte_exact ... ok
+test execution::precision::tests::cast_targets_and_constant_of_shape_integer_control_are_preserved ... ok
+test execution::precision::tests::custom_operator_is_opaque_between_typed_standard_islands ... ok
+test execution::precision::tests::default_policy_keeps_output_projection_but_lowers_internal_compute ... ok
+test execution::precision::tests::half_constants_preserve_nonfinite_sentinels_and_reject_overflow ... ok
+test execution::precision::tests::fp32_probabilities_keep_dynamic_reductions_and_allow_static_projections ... ok
+test execution::precision::tests::identity_alias_and_generated_names_do_not_collide ... ok
+test execution::precision::tests::nested_custom_and_sparse_graphs_are_transactionally_unchanged ... ok
+test execution::precision::tests::large_finite_masks_remain_fp32_until_bounded_output ... ok
+test adapters::pixels::tests::thin_images_do_not_expand_the_long_axis_before_cropping ... ok
+test execution::precision::tests::pow_and_log_softmax_propagate_types_without_value_info ... ok
+test execution::precision::tests::preserves_public_float_and_integer_io_and_all_outputs ... ok
+test execution::precision::tests::range_step_and_float_to_integer_shape_cones_keep_original_values ... ok
+test execution::precision::tests::resize_scales_and_roi_keep_fp32_schema_types ... ok
+test adapters::whisper::audio::tests::cached_and_workspace_ffts_preserve_bits_strides_and_reused_scratch_for_every_plan_size ... ok
+test execution::precision::tests::selection_indices_only_protect_data_when_result_controls_structure ... ok
+test execution::safety::tests::control_flow_overloads_and_nested_graphs_are_not_replayed ... ok
+test execution::precision::tests::unknown_operator_in_shape_control_cone_protects_all_ancestors ... ok
+test execution::safety::tests::known_contrib_inference_contracts_require_their_registered_domain_and_version ... ok
+test execution::safety::tests::local_functions_training_definitions_and_missing_graphs_are_unproven ... ok
+test execution::safety::tests::pure_arithmetic_can_replay_but_random_and_unknown_operators_cannot ... ok
+test execution::safety::tests::standard_opset_import_must_be_unique_and_supported ... ok
+test execution::safety::tests::supported_public_tensor_types_have_complete_coverage ... ok
+test execution::safety::tests::unsupported_public_outputs_do_not_claim_complete_coverage ... ok
+test execution::skip_layer_norm::tests::only_introduced_skip_adds_remain_fp32_with_shared_consumers_and_unrelated_norms ... ok
+test execution::skip_layer_norm::tests::preexisting_standard_add_ln_graph_has_no_obligations_and_keeps_prior_half_policy ... ok
+test execution::skip_layer_norm::tests::compiler_report_is_exact_and_stale_or_non_add_obligations_are_transactional ... ok
+test execution::skip_layer_norm::tests::public_contract_metadata_symbols_and_existing_initializers_are_preserved ... ok
+test execution::skip_layer_norm::tests::unsupported_outputs_attributes_dtypes_versions_and_shapes_remain_byte_exact ... ok
+test execution::tests::explicit_device_and_thread_requests_are_validated ... ok
+test ocr::component_tests::diagnose_component_precision_on_fixed_scan ... ignored, local diagnostic: requires ONNX_OCR_MODEL_DIR and ONNX_COMPONENT_REPORT; timings are not performance evidence
+test ocr::document::tests::hybrid_pages_are_marked_and_empty_text_pages_are_representable ... ok
+test ocr::document::tests::invalid_extracted_boxes_are_never_admitted ... ok
+test ocr::document::tests::text_page_preserves_extracted_reading_order_and_geometry ... ok
+test ocr::document::tests::text_quality_accepts_unicode_without_a_latin_bias ... ok
+test ocr::layout::tests::assembled_pages_omit_furniture_from_default_markdown_but_keep_structure ... ok
+test ocr::layout::tests::furniture_affects_markdown_without_removing_structured_blocks ... ok
+test ocr::layout::tests::pairwise_decoder_follows_order_logits ... ok
+test ocr::layout::tests::pairwise_decoder_keeps_order_without_an_improvement ... ok
+test ocr::layout::tests::pairwise_decoder_preserves_last_tied_insertion ... ok
+test ocr::layout::tests::pairwise_decoder_preserves_original_rounding_near_threshold ... ok
+test ocr::math::tests::decoder_probability_is_stable_and_invalid_outputs_fail ... ok
+test ocr::math::tests::latex_tokens_preserve_spacing_and_close_partial_math ... ok
+test ocr::math::tests::real_math_graphs_decode_an_equation_and_reject_truncated_output ... ignored, requires ONNX_OCR_MODEL_DIR with the pinned five math assets
+test ocr::tests::indra_ane_preserves_fixture_content_across_repeated_requests ... ignored, requires ONNX_OCR_MODEL_DIR and Core ML hardware; placement is checked separately by benchmark_indra.py
+test ocr::tests::indra_sample_runs_through_native_ort ... ignored, requires Indra v1.1.0 model assets
+test ocr::tests::load_options_fail_before_reading_assets ... ok
+test pdf::tests::deadline_override_bounds_and_defaults ... ok
+test pdf::tests::duplicate_glyph_crops_are_removed_only_inside_matching_text ... ok
+| original | 0.000041833 | measured |
+SkipLN H=4 beta=false bias=false residual=false epsilon=0.00001 profile=ordinary variant=original mean_seconds=0.000018819333333333335
+| original | 0.000023319 | measured |
+| original | 0.000043514 | measured |
+test execution::graph::tests::legitimate_half_nan_in_later_output_is_returned_once_without_a_retry_loop ... ok
+| preselected-original | 0.000022820 | measured |
+test execution::precision::tests::normalization_statistics_keep_original_precision_and_public_tensor_types ... ok
+SkipLN H=4 beta=false bias=false residual=false epsilon=0.00001 profile=ordinary variant=expanded mean_seconds=0.000011236333333333333
+MHA synthetic B=test pdf::tests::image_text_insertion_preserves_column_reading_order ... ok
+1 Q=3 K=3 H=4 heads=2 bias=false scale=None timing_seconds=[("original", Some(1.test pdf::tests::ink_gaps_inside_words_do_not_invent_spaces ... ok
+5083333333333333e-5)), ("lowered", Some(1.4278e-5))]
+test pdf::tests::malformed_input_is_typed_and_cancellation_precedes_parsing ... ok
+layer_norm contract test opset=13 pow=false original_us=96 fused_us=50; quality follows; diagnostic single-run timing only
+test execution::graph::tests::empty_input_can_reuse_original_fallback_session_without_executing_the_candidate ... ok
+SkipLN H=test pdf::tests::object_traversal_checks_cancellation_and_bounds_visits_without_images ... ok
+test pdf::tests::page_range_out_of_bounds_names_the_real_page_count ... ok
+test execution::graph::tests::empty_input_routes_original_once_before_candidate_without_pinning_anonymous_shape ... ok
+4 beta=false bias=false residual=false epsilon=0.00001 profile=ordinary variant=preparedtest pdf::tests::page_ranges_parse_and_name_their_bounds ... ok
+test pdf::tests::real_clipped_image_does_not_duplicate_differently_spelled_pdf_text ... ignored, requires PDFIUM_LIBRARY and ONNX_OCR_MODEL_DIR; verifies clipped image bounds cannot duplicate authoritative text
+test pdf::tests::real_encrypted_pdf_metadata_requires_a_password ... ignored, requires PDFIUM_LIBRARY; encrypted PDFs name the missing password in metadata mode
+ mean_seconds=0.000013277666666666668
+| corridor-sparse | 0.000059597 | measured |
+test pdf::tests::processing_bounds_and_secret_serialization ... ok
+| lowered | 0.000021347 | measured |
+test pdf::tests::real_encrypted_pdf_requires_the_correct_password ... | loweredignored, requires PDFIUM_LIBRARY; opens a real password-protected PDF
+test pdf::tests::real_hybrid_pdf_adds_image_words_without_reordering_text_columns ... ignored, requires PDFIUM_LIBRARY and ONNX_OCR_MODEL_DIR; real hybrid and blank-image OCR
+ | 0.000014806 | measured |
+test pdf::tests::real_nested_form_extracts_image_bounds_instead_of_surrounding_text ... | Shape-driven synthetic [2, 1] | Seconds | Status |
+|---|---:|---|
+ignored, requires PDFIUM_LIBRARY; inspects image bounds inside two transformed PDF forms
+test pdf::tests::real_pdf_ocrs_a_scanned_document_end_to_end ... ignored, requires ONNX_OCR_MODEL_DIR and PDFIUM_LIBRARY; renders and recognizes a real scan
+SkipLN H=5 beta=true bias=truetest pdf::tests::real_pdf_page_range_and_metadata_use_the_document_page_count ... ignored, requires PDFIUM_LIBRARY; page ranges and metadata inspect a real PDF without weights
+test pdf::tests::real_pdf_text_mode_needs_no_model_and_dpi_scales_coordinates ... ignored, requires PDFIUM_LIBRARY pointing to a native Pdfium library; no model weights needed
+ residual=true epsilon=0.000001 profile=ordinary variant=original mean_seconds=0.000010056
+test pdf::tests::real_text_dimensions_match_rotated_and_capped_bitmaps_without_rendering ... ignored, requires PDFIUM_LIBRARY; compares text geometry dimensions against actual capped rendering
+| MatMul synthetic shape [2, 3, 5] shared=true | Timing seconds | Status |
+|---|---:|---|
+test pdf::tests::real_text_mode_ignores_images_and_groups_styled_segments ... ignored, requires PDFIUM_LIBRARY; exercises image-containing PDFs without ONNX sessions
+| originaltest pdf::tests::rotated_region_boxes_map_back_to_page_pixels ... ok | 0.0000
+11805 | measured |
+test pdf::tests::styled_segments_join_without_merging_distant_columns_or_rows ... ok
+MHA synthetic B=2 Q=3 K=5 H=6 heads=3test execution::normalize::tests::cpu_equivalence_covers_boundaries_saturation_and_large_finite_values ... ok
+ bias=true scale=Some(0.37test pdf::tests::text_mode_rejects_raster_inputs_before_loading_an_engine ... ok
+) timing_seconds=test recipes::tests::depth_plans_the_names_the_repository_actually_publishes ... ok
+[(test recipes::tests::depth_requires_graph_and_external_data_for_each_variant ... ok
+"original", test recipes::tests::every_other_task_keeps_the_int8_file_convention ... ok
+Some(1.587533333333333e-5)), (test recipes::tests::rejects_unsupported_revisions_variants_and_model_knobs_before_acquisition ... ok
+"lowered", Some(2test recipes::tests::indra_device_is_explicit_and_validated_before_acquisition ... ok
+.1069666666666666e-5))]
+test recipes::tests::cpu_threads_is_canonical_and_legacy_threads_is_unambiguous ... ok
+SkipLN H=5 beta=true bias=true residual=true epsilon=0.000001 profile=ordinary variant=expanded mean_seconds=0.000012125000000000002
+test representation::tests::an_empty_header_means_no_preference ... ok
+| original | 0.000012820 | measured |
+test representation::tests::defaults_and_quality_values_choose_a_supported_representation ... ok
+layer_norm contract test opset=13 pow=true original_us=67 fused_us=50; quality follows; diagnostic single-run timing only
+test representation::tests::exact_exclusions_override_wildcards ... ok
+test representation::tests::image_output_is_negotiated_without_affecting_text_tasks ... ok
+test representation::tests::media_parameters_constrain_the_representation_and_precedence ... ok
+| corridor-dense | 0.000023375 | measured |
+test representation::tests::openai_response_format_names_the_same_representations ... ok
+test representation::tests::rejects_invalid_quality ... ok
+| Corridor [3, 2test requests::tests::deadline_default_scales_with_pages_and_caps ... ok
+, 3] public_intermediate=false | Seconds | Timing |
+|---|---:|---|
+| preselected-corridor | 0.000025403 | measured |
+test requests::tests::isolates_task_schemas_and_rejects_unknown_options ... ok
+| Preselected FP16 corridor [test requests::tests::pages_and_max_pages_stay_exclusive_across_defaults_and_requests ... ok
+2, 3, 3] | Seconds | Timing |
+|---|---:|---|
+test requests::tests::ocr_v2_fields_parse_validate_and_stay_task_local ... ok
+SkipLN H=5 beta=true bias=true residual=true epsilon=0.000001test requests::tests::validates_defaults_and_bounded_request_overrides ... ok
+test residency::tests::admission_is_bounded_and_released_when_waiter_is_cancelled ... ok
+ profile=ordinary variant=prepared mean_seconds=0.000013944333333333335
+test execution::graph::tests::nonfinite_candidate_retries_original_and_routes_named_owned_and_borrowed_inputs ... ok
+| lowered | 0.000023889 | measured |
+| Shape-driven synthetic [2, 5] | Seconds | Status |
+|---|---:|---|
+| original | 0.000016403 | measured |
+| lowered | 0.000015986 | measured |
+SkipLN H=4 beta=false bias=true residual=true epsilon=0.125 profile=ordered_cancellation variant=original mean_seconds=0.000011889
+| MatMul synthetic shape [2, 3, 4, 5] shared=false | Timing seconds | Status |
+|---|---:|---|
+SkipLN H=4 beta=false bias=true residual=true epsilon=0.125 profile=ordered_cancellation variant=expanded mean_seconds=0.000012916333333333335
+layer_norm contract test opset=17 pow=test server::tests::human_bytes_picks_the_largest_whole_unit ... ok
+test residency::tests::serializes_loads_and_keeps_active_engines_resident ... ok
+false original_us=42 fused_us=38; quality follows; diagnostic single-run timing only
+| original | 0.000012514 | measured |
+test execution::precision::tests::periodic_argument_arithmetic_keeps_phase_precision ... ok
+| originaltest registry::tests::concurrent_failed_loads_share_the_cause_and_prefetch_marks_failure ... ok
+ | 0.000009445 | measured |
+test residency::tests::cancelled_waiter_does_not_keep_activity_alive ... ok
+| preselected-original | 0.000013305 | measured |
+MHA synthetic B=2 Q=1 K=4 H=8 heads=2 bias=true scale=None timing_seconds=[test server::tests::ndjson_events_carry_the_contract_shapes ... ok
+("original", Some(2.4402333333333332e-5)), ("lowered", Some(1.9861000000000002e-5))]
+SkipLN H=4 beta=false bias=true residual=true epsilon=0.125 profile=ordered_cancellation variant=prepared mean_seconds=0.000010347
+| corridor-sparse | 0.000021889 | measured |
+test server::tests::ndjson_body_streams_events_in_order_one_json_object_per_line ... ok
+| lowered | 0.000020944 | measured |
+| lowered | 0.000017542 | measured |
+test execution::linear::tests::shape_gather_slice_lineage_supports_symbolic_projection_without_intermediate_shapes ... ok
+SkipLN H=1 beta=true bias=false residual=true epsilon=0.00001 profile=constant variant=original mean_seconds=0.000011291666666666666
+| MatMul synthetic shape [1, 7, 5] shared=true | Timing seconds | Status |
+|---|---:|---|
+MHA synthetic B=1 Q=4 K=2 H=4 heads=1 bias=false scale=Some(1.25) timing_seconds=[("original", Some(9.944666666666666e-6)), ("lowered", Some(1.0361e-5))]
+SkipLN H=1 beta=true bias=false residual=test execution::attention::tests::cpu_equivalence_times_every_self_cross_bias_and_scale_variant_before_quality_assertions ... ok
+true epsilon=0.00001 profile=constant variant=expanded mean_seconds=0.000010236333333333334
+| original | 0.000011153 | measured |
+layer_norm contract test opset=17 pow=true original_us=38 fused_us=33; quality follows; diagnostic single-run timing only
+| corridor-dense | 0.000022250 | measured |
+SkipLN H=1 beta=true bias=false residual=true epsilon=0.00001 profile=constant variant=prepared mean_seconds=0.000010555666666666666
+| Corridor [2, 1, 3] public_intermediate=false | Seconds | Timing |
+|---|---:|---|
+| lowered | 0.000011681 | measured |
+SkipLN H=7 beta=true bias=false residual=false epsilon=0.03125 profile=ordinary variant=original mean_seconds=0.0000064726666666666665
+| MatMul synthetic shape [3, 2, 5] shared=true | Timing seconds | Status |
+|---|---:|---|
+SkipLN H=7 beta=true bias=false residual=false epsilon=0.03125 profile=ordinary variant=expanded mean_seconds=0.000015611
+| original | 0.000030930 | measured |
+| original | 0.000010806 | measured |
+SkipLN H=7 beta=true bias=false residual=false epsilon=0.03125 profile=ordinary variant=prepared mean_seconds=0.000008541666666666666
+| preselected-corridor | 0.000042667 | measured |
+test execution::linear::tests::corridor_preserves_preselected_half_islands_and_every_cpu_snapshot ... ok
+SkipLN H=16 beta=true bias=false residual=true epsilon=0.00001 profile=large_offset variant=original mean_seconds=0.000010111
+layer_norm contract test opset=18 pow=false original_us=43 fused_us=43; quality follows; diagnostic single-run timing only
+| lowered | 0.000011930 | measured |
+SkipLN H=16 beta=true bias=false residual=true epsilon=0.00001 profile=large_offset variant=expanded mean_seconds=0.000008708333333333333
+test execution::linear::tests::cpu_semantics_time_all_rank_shape_and_shared_weight_variants_before_assertions ... ok
+| corridor-sparse | 0.000053167 | measured |
+SkipLN H=16 beta=true bias=false residual=true epsilon=0.00001 profile=large_offset variant=prepared mean_seconds=0.000010208333333333334
+test execution::skip_layer_norm::tests::timed_cpu_equivalence_covers_optional_inputs_residual_sum_epsilon_and_add_order ... ok
+layer_norm contract test opset=18 pow=true original_us=41 fused_us=32; quality follows; diagnostic single-run timing only
+| corridor-dense | 0.000022416 | measured |
+test execution::layer_norm::tests::cpu_equivalence_finite_near_constant_all_intermediates_and_public_io ... ok
+| Corridor [1, 7, 3] public_intermediate=true | Seconds | Timing |
+|---|---:|---|
+| original | 0.000012680 | measured |
+| corridor-sparse | 0.000016166 | measured |
+| corridor-dense | 0.000038167 | measured |
+| Corridor [3, 2, 3] public_intermediate=true | Seconds | Timing |
+|---|---:|---|
+| original | 0.000023250 | measured |
+| corridor-sparse | 0.000018736 | measured |
+| corridor-dense | 0.000037750 | measured |
+| Corridor [2, 1, 3] public_intermediate=true | Seconds | Timing |
+|---|---:|---|
+| original | 0.000032153 | measured |
+| corridor-sparse | 0.000020959 | measured |
+| corridor-dense | 0.000034000 | measured |
+test execution::linear::tests::corridor_times_diamond_broadcast_shared_inputs_and_dense_metadata_before_quality ... ok
+test server::tests::stalled_stream_send_stops_at_deadline ... ok
+test server::tests::upload_over_the_cap_is_413_with_the_limit_named ... ok
+test server::tests::unloaded_models_remain_discoverable_without_loading_weights ... ok
+test server::tests::depth_offers_an_image_body_and_ocr_refuses_it ... ok
+test server::tests::legacy_alias_ignores_v2_selectors_in_model_defaults ... ok
+test server::tests::repeated_accept_headers_are_combined_before_negotiation ... ok
+test server::tests::rejects_bad_formats_fields_and_cross_task_routing_before_loading ... ok
+test server::tests::legacy_ocr_alias_honors_response_format_only_without_accept ... ok
+test server::tests::ndjson_selects_streaming_only_on_the_canonical_route ... ok
+test server::tests::transcription_accepts_openais_response_format_field ... ok
+test pdf::tests::image_metadata_needs_no_engine_or_pdfium ... ok
+test server::tests::legacy_alias_rejects_v2_fields_and_pages_validation_fires_first ... ok
+test server::tests::pages_only_answers_image_metadata_on_a_cold_model ... ok
+test adapters::whisper::audio::tests::cached_frontend_keeps_validation_and_cancellation_errors_and_request_state_independent ... ok
+test adapters::whisper::audio::tests::cached_frontend_preserves_padding_reflection_frame_boundaries_and_full_fixture_bits ... ok
+test adapters::whisper::audio::tests::sparse_features_match_original_and_cached_dense_for_near_zero_and_overflowing_finite_samples ... ok
+
+test result: ok. 157 passed; 0 failed; 19 ignored; 0 measured; 0 filtered out; finished in 22.05s
+
