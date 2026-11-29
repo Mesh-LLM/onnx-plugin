@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Registered, resumable six-model native CPU/ANE comparison.
 
-Stages: source-hash, register, screen-development, tune, compare, report. Registration freezes all
+Stages: source-hash, register, screen-development, tune, tune-cpu, aa, compare, report. Registration freezes all
 cases and source bytes before held-out ANE execution. Native timings are never
 filtered by output quality. Profiler/hardware evidence is collected separately.
 """
@@ -230,6 +230,14 @@ def bind_inputs(args):
     return cases, list(files.values())
 
 
+def cpu_tuning_schedule():
+    """Two prospectively fixed, balanced worker-order rounds; no quality filter."""
+    return {"rounds": 2, "worker_order": [list(THREADS), list(reversed(THREADS))],
+            "warmups": 2, "iterations": 3, "cases": "all registered cases",
+            "score": "equal-case geometric mean of each case's median over round medians",
+            "quality_filters_selection": False}
+
+
 def register(args):
     sources = source_files()
     frozen = source_hash(sources)
@@ -282,6 +290,7 @@ def register(args):
             "asset_files": asset_files, "input_files": inputs, "cases": cases,
             "thread_search": [n for n in THREADS if n <= (os.cpu_count() or 1)],
             "default_cpu_threads": 4, "tune_warmups": 2, "tune_iterations": 3,
+            "cpu_only_tuning": cpu_tuning_schedule(),
             "rounds": 6, "warmups": 2, "iterations": 5, "timeout_seconds": args.timeout,
             "round_order": [["cpu", "ane"] if i % 2 == 0 else ["ane", "cpu"] for i in range(6)],
             "bootstrap": {"draws": 10000, "seed": 0, "unit": "paired process round; cases/models retained together"},
@@ -536,11 +545,79 @@ def tune(args, plan):
     same_or_new(args.out / "thread-selection-integrity.json", {"sha256": digest(args.out / "thread-selection.json")}, args.resume)
 
 
+def load_selection(out, plan, devices=("cpu",), complete=False):
+    path = out / "thread-selection.json"
+    require(digest(path) == read(out / "thread-selection-integrity.json")["sha256"], "thread selection changed after tuning")
+    selected = read(path)
+    require(selected.get("plan_sha256") == digest(out / "plan.json"), "thread selection belongs to another plan")
+    for task in MODELS:
+        for device in devices:
+            chosen = selected.get("models", {}).get(task, {}).get(device)
+            require(isinstance(chosen, dict), f"missing {device} selection for {task}; full compare requires tune, CPU-only selection supports aa/default-proof")
+            threads = chosen.get("cpu_threads")
+            require(type(threads) is int and threads in THREADS, f"invalid selected worker count: {task}/{device}")
+            require(not complete or chosen.get("selection_valid") is True, f"no complete selected {device} setting for {task}")
+    return selected
+
+
+def tune_cpu(args, plan):
+    schedule = cpu_tuning_schedule()
+    require(plan.get("cpu_only_tuning") == schedule, "CPU-only tuning schedule must be pinned at registration")
+    selection = {"plan_sha256": digest(args.out / "plan.json"), "quality_filters_selection": False,
+                 "mode": "cpu-only", "schedule": schedule, "models": {task: {} for task in MODELS}}
+    records = {}
+    for round_number, order in enumerate(schedule["worker_order"], 1):
+        for task in MODELS:
+            for threads in order:
+                for case in plan["cases"][task]:
+                    records[task, threads, case["case"], round_number] = run_cell(
+                        args, plan, "tuning-cpu", task, case, "cpu", threads,
+                        f"r{round_number}-cpu-t{threads}", 2, 3)
+    for task in MODELS:
+        scores = []
+        for threads in THREADS:
+            cells = [[records[task, threads, case["case"], r] for r in (1, 2)] for case in plan["cases"][task]]
+            complete = all(usable(row) for rows in cells for row in rows)
+            round_medians = [[statistics.median(row["native"]["samples_ms"]) if row["status"] == "measured" else None for row in rows] for rows in cells]
+            case_medians = [statistics.median(values) if all(value is not None for value in values) else None for values in round_medians]
+            scores.append({"cpu_threads": threads, "complete": complete,
+                           "case_round_medians_ms": round_medians, "case_medians_ms": case_medians,
+                           "geomean_ms": geomean(case_medians) if complete else None,
+                           "quality": "UNPROVEN until task checks; quality never filters timing or selection"})
+        eligible = [row for row in scores if row["complete"]]
+        chosen = min(eligible, key=lambda row: (row["geomean_ms"], row["cpu_threads"])) if eligible else None
+        selection["models"][task]["cpu"] = {"cpu_threads": chosen["cpu_threads"] if chosen else 4,
+            "selection_valid": chosen is not None, "reason": schedule["score"] if chosen else "no complete timed CPU setting; failed cells retained",
+            "screens": scores}
+    same_or_new(args.out / "thread-selection.json", selection, args.resume)
+    same_or_new(args.out / "thread-selection-integrity.json", {"sha256": digest(args.out / "thread-selection.json")}, args.resume)
+
+
+def aa_registration(out, plan):
+    return {"schema": "mesh-onnx.zero-touch-aa.v1", "plan_sha256": digest(out / "plan.json"),
+            "thread_selection_sha256": digest(out / "thread-selection.json"), "cases": plan["cases"],
+            "repeats": 2, "warmups": 2, "iterations": 5, "cells": 44}
+
+
+def aa(args, plan):
+    selected = load_selection(args.out, plan, complete=True)
+    value = aa_registration(args.out, plan)
+    require(sum(map(len, plan["cases"].values())) == 22, "A/A requires the complete fixed suite")
+    if not (args.out / "aa-registration.json").exists():
+        require(not (args.out / "aa").exists() and not (args.out / "cache/aa").exists(), "A/A cells/cache predate registration")
+    same_or_new(args.out / "aa-registration.json", value, args.resume)
+    same_or_new(args.out / "aa-registration-integrity.json", {"sha256": digest(args.out / "aa-registration.json")}, args.resume)
+    for task in MODELS:
+        threads = selected["models"][task]["cpu"]["cpu_threads"]
+        for case in plan["cases"][task]:
+            for repeat in (1, 2):
+                run_cell(args, plan, "aa", task, case, "cpu", threads, f"cpu-{repeat}", 2, 5)
+
+
 def compare(args, plan):
+    # Validate both selections before registration or any native A/A/default work.
+    selection = load_selection(args.out, plan, devices=("cpu", "ane"))
     selection_path = args.out / "thread-selection.json"
-    require(digest(selection_path) == read(args.out / "thread-selection-integrity.json")["sha256"], "thread selection changed after tuning")
-    selection = read(selection_path)
-    require(selection["plan_sha256"] == digest(args.out / "plan.json"), "thread selection belongs to another plan")
     same_or_new(args.out / "comparison-registration.json", {"plan_sha256": digest(args.out / "plan.json"),
                 "thread_selection_sha256": digest(selection_path), "round_order": plan["round_order"]}, args.resume)
     # These are the first comparison records, on the exact selected CPU settings.
@@ -671,7 +748,7 @@ def report(args, plan):
     helpers = {"tasks": load_helper(args.out, "check_zero_touch_quality.py"), "heldout": load_helper(args.out, "check_heldout_quality.py")}
     records, quality_rows = {}, {}
     for path in sorted(args.out.glob("*/**/record.json")):
-        if path.parts[len(args.out.parts)] not in {"tuning", "aa", "default", "comparison"}:
+        if path.parts[len(args.out.parts)] not in {"tuning", "tuning-cpu", "aa", "default", "comparison"}:
             continue
         stored = read(path)
         row = verify_record(path.parent, stored["requested"], plan_sha)
@@ -749,7 +826,7 @@ def report(args, plan):
         require(digest(selection_path) == read(args.out / "thread-selection-integrity.json")["sha256"], "thread selection changed")
         selection = read(selection_path)
         require(selection["plan_sha256"] == plan_sha, "thread selection references a different plan")
-        selection_valid = all(selection["models"][task][device]["selection_valid"] for task in MODELS for device in ("cpu", "ane"))
+        selection_valid = all(selection.get("models", {}).get(task, {}).get(device, {}).get("selection_valid", False) for task in MODELS for device in ("cpu", "ane"))
     else:
         selection = None
     events = [read(path) for path in sorted((args.out / "stage-events").glob("*.json"))]
@@ -759,14 +836,17 @@ def report(args, plan):
     target_met = bool(complete and aggregate >= 1.5 and
                       all(row["cpu_over_ane_ratio"] >= 1 / 1.05 for row in models.values()))
     target_verdict = "PASS" if complete and protocol_integrity and target_met else "FAIL" if complete and protocol_integrity else "UNPROVEN"
+    task_quality = verdict([row["quality"] for row in models.values()])
     speed_claim = ("FAIL: registered performance target missed; quality and hardware qualification remain separate"
                    if target_verdict == "FAIL" else
+                   "FAIL: task quality failed; hardware qualification remains separate"
+                   if protocol_integrity and task_quality == "FAIL" else
                    "UNPROVEN: separate matched hardware proof and final task-quality evidence required")
     result = {"schema": "mesh-onnx.zero-touch-summary.v1", "plan_sha256": plan_sha, "models": models,
               "all_six_models_complete": complete, "suite_geomean_cpu_over_ane": aggregate,
               "suite_paired_round_bootstrap_ci95": [percentile(suite, p) for p in (.025, .975)] if suite else None,
               "target_point_estimates_met": target_met, "performance_target_verdict": target_verdict,
-              "quality": verdict([row["quality"] for row in models.values()]), "minilm_cross_case_quality": cross_case,
+              "quality": task_quality, "minilm_cross_case_quality": cross_case,
               "hardware_proof": plan["hardware_proof"], "snapshot_integrity": integrity,
               "thread_selection": selection, "thread_selection_valid": selection_valid,
               "stage_integrity": stage_integrity, "completed_comparison_stage": completed_compare,
@@ -810,7 +890,7 @@ def report(args, plan):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--stage", required=True, choices=("source-hash", "register", "screen-development", "tune", "compare", "report"))
+    parser.add_argument("--stage", required=True, choices=("source-hash", "register", "screen-development", "tune", "tune-cpu", "aa", "compare", "report"))
     parser.add_argument("--out", type=Path)
     parser.add_argument("--models-dir", type=Path, default=Path("build/zero-touch-ane/models"))
     parser.add_argument("--inputs-dir", type=Path, default=Path("build/zero-touch-ane/inputs"))
@@ -842,9 +922,15 @@ def main():
         before = guard(plan, args.out, full=True)
         require(before["valid"], f"registration invalid before {args.stage}: {before['failures']}")
         stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
-        event = {"stage": args.stage, "before": before, "environment_before": environment(), "error": None}
+        event = {"stage": args.stage, "before": before, "environment_before": environment(), "error": None,
+                 "plan_sha256": digest(args.out / "plan.json"), "completed": False}
+        if args.stage == "aa":
+            event["thread_selection_sha256"] = digest(args.out / "thread-selection.json")
         try:
-            {"tune": tune, "compare": compare, "screen-development": screen_development}[args.stage](args, plan)
+            {"tune": tune, "tune-cpu": tune_cpu, "aa": aa, "compare": compare, "screen-development": screen_development}[args.stage](args, plan)
+            event["completed"] = True
+            if args.stage == "aa":
+                event["aa_registration_sha256"] = digest(args.out / "aa-registration.json")
         except BaseException as error:
             event["error"] = f"{type(error).__name__}: {error}"
             raise

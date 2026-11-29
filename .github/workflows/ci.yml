@@ -38,6 +38,13 @@ jobs:
       - name: Check formatting
         run: cargo fmt --all -- --check
 
+      - name: Benchmark protocol checks
+        if: runner.os != 'Windows'
+        run: |
+          python3 scripts/test_zero_touch_quality.py
+          python3 -m unittest discover -s scripts -p test_default_proof_runner.py
+          python3 -m unittest discover -s scripts -p test_default_ane_evidence.py
+
       - name: Prepare Windows DLL output directories
         if: runner.os == 'Windows'
         shell: pwsh
