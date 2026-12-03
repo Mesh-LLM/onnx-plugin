@@ -286,4 +286,35 @@ The Core ML Tools conversion did not compile the direct authoring-note einsum eq
 
 Explicit matmul tiling passed the numerical screen and had no consistent speed advantage. Multiple fused attention calls joined in one program gave repeatably incorrect CPU-only outputs. The individual rectangular fused controls passed with and without an explicit mask. The matching tile position still gave the closest reference output in the failing programs, so tile ordering alone does not account for the discrepancy. The synthetic screen threshold was relative RMS error at most 1%. Concurrent compiler activity affected parts of the timing. The [attention evidence](attention-layout-evidence.json.gz) retains all tile sizes, both compute policies, conversion failures, samples, operation plans, and numerical results.
 
+### Long unmasked attention on original models
+
+A model-independent pass was screened on the generated Core ML programs for the original Whisper and Depth ONNX assets. It matched a long unmasked score matmul, last-axis softmax, and a probability-weighted matmul. We tested moving softmax alone to FP16 and moving both softmax and the value projection to FP16 while preserving the public FP32 boundary. Each timed arm used a private cache and the original plugin binary. Cache load checks verified the exact replacements.
+
+| Long-attention fixture | FP16 softmax only vs existing CPU + ANE | FP16 softmax and value projection vs existing CPU + ANE | Candidate quality |
+|---|---:|---:|---|
+| Whisper short clip | 0.919× | 1.083× | PASS |
+| Whisper doubled clip | 0.860× | 1.162× | PASS |
+| Whisper original clip | 0.998× | 1.061× | PASS |
+| Depth scan | 1.038× | 1.581× | UNPROVEN |
+| Depth resized scan | 0.872× | 1.542× | UNPROVEN |
+
+The combined rewrite was repeated with the fastest previously quality-qualified CPU control for each model. The order was balanced across fresh processes. The benchmark used the original ONNX assets and input fixtures from the fixed-suite run. Both Depth scan outputs passed the region-order checks and differed from the independently reviewed maps, so their task quality still requires an independent review. The small Depth math fixture exercised the unchanged graph.
+
+| Confirmed fixture | Qualified CPU, ms | Existing CPU + ANE, ms | Candidate CPU + ANE, ms | Paired speedup vs existing CPU + ANE (95% CI) | Candidate quality |
+|---|---:|---:|---:|---:|---|
+| Whisper short clip | 69.12 | 78.80 | 68.59 | 1.148× (1.113–1.180×) | PASS |
+| Whisper doubled clip | 120.56 | 119.11 | 106.88 | 1.087× (1.008–1.166×) | PASS |
+| Whisper original clip | 88.37 | 97.68 | 74.41 | 1.247× (1.122–1.389×) | PASS |
+| Depth math | 26.23 | 18.83 | 18.46 | 1.003× (0.981–1.030×) | PASS |
+| Depth scan | 650.48 | 222.74 | 149.86 | 1.366× (1.218–1.493×) | UNPROVEN |
+| Depth resized scan | 624.64 | 214.59 | 158.13 | 1.292× (1.167–1.389×) | UNPROVEN |
+
+
+| Cached program | CPU-preferred matmuls, before → after | ANE-preferred matmuls, before → after | ANE-preferred softmax operations, before → after |
+|---|---:|---:|---:|
+| Whisper encoder | 4 → 0 | 28 → 32 | 0 → 0 |
+| Large Depth partition | 12 → 0 | 84 → 96 | 0 → 12 |
+
+Compute plans show changes in placement preference for the patched programs. Physical hardware traces for these exact variants are pending. The candidate is an isolated compiler experiment. The [attention evidence](attention-layout-evidence.json.gz) includes both exploratory arms, all paired confirmation samples, numerical checks, artifact bindings and compute plans.
+
 The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
