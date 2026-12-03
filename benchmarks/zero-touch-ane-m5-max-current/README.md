@@ -266,4 +266,24 @@ The monitored repeat started after local compiler activity subsided. Compiler jo
 | Doubled clip | 1.126× | 0.930× | 0 / 16 | 16 / 16 |
 | Original clip | 0.941× | 1.179× | 4 / 16 | 16 / 16 |
 
+## Attention layout and query tiling
+
+This operator screen compared equivalent scaled-dot-product attention programs with a common public tensor contract. The compiler used FP16 internally and reported numerical error against a NumPy FP32 reference. The CPU-only and CPU + ANE variants loaded the same compiled artifact for each layout. The requested-mode timings include the same Python prediction boundary. Apple describes per-head layouts for its Core AI authoring path. [Apple Neural Engine authoring notes](https://github.com/apple/coreai-models/blob/main/skills/skills/model-authoring/references/neural_engine_rules.md)
+
+| Attention test | Batched matmul, requested ms | Per-head split, requested ms | Per-head key-major, requested ms | Single fused op, requested ms | Preferred placement of batched matmul |
+|---|---:|---:|---:|---:|---|
+| Small, query 32 / key 32 | 0.078 | 0.086 | 0.078 | 0.109 | CPU |
+| Masked, query 32 / key 128 | 0.072 | 0.068 | 0.075 | 0.133 | CPU |
+| Long, query 1,500 / key 1,500 | 4.341 | 5.394 | 6.119 | 4.338 | Neural Engine |
+
+The Core ML Tools conversion did not compile the direct authoring-note einsum equations. The explicit key-major matmul program compiled and passed the numerical screen. Per-head splitting increased long-attention latency in this comparison. Compute-plan preferences describe placement intent. This run collected no physical trace.
+
+| Query-tiling test | Batched matmul, requested ms | Matmul tiled at 256, requested ms | Fused op tiled at 256, requested ms | Relative RMS error for tiled fused op, CPU-only |
+|---|---:|---:|---:|---:|
+| Long, query 1,500 / key 1,500 | 5.828 | 5.773 | 6.123 | 51.21% |
+| Large, query 1,370 / key 1,370 | 3.197 | 3.698 | 3.615 | 52.23% |
+| Masked, query 512 / key 768 | 1.115 | 1.476 | 1.314 | 56.31% |
+
+Explicit matmul tiling passed the numerical screen and had no consistent speed advantage. Multiple fused attention calls joined in one program gave repeatably incorrect CPU-only outputs. The individual rectangular fused controls passed with and without an explicit mask. The matching tile position still gave the closest reference output in the failing programs, so tile ordering alone does not account for the discrepancy. The synthetic screen threshold was relative RMS error at most 1%. Concurrent compiler activity affected parts of the timing. The [attention evidence](attention-layout-evidence.json.gz) retains all tile sizes, both compute policies, conversion failures, samples, operation plans, and numerical results.
+
 The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
