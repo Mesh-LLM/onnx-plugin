@@ -355,6 +355,13 @@ The isolated Rust build runs the rewrite from the normal ONNX plugin entry point
 | Rust execution tests | — | 66 passed, 2 ignored |
 | Release Clippy | — | PASS |
 
-The native smoke run establishes that the long-attention precision path is reachable with original ONNX assets. The candidate still needs matched hardware evidence, a full fixed-suite comparison and fresh held-out validation.
+The native smoke run establishes that the long-attention precision path is reachable with original ONNX assets. Matched hardware capture corroborated physical ANE execution for the native Whisper path.
+
+| Native Whisper original clip | Neural Engine predictions in the request window | Task quality |
+|---|---:|---|
+| CPU-only control | 0 | PASS |
+| Requested CPU + ANE | 364 | PASS |
+
+The physical trace is system-wide and its counts are confined to the paired benchmark request windows. A full fixed-suite comparison, remaining hardware coverage, and fresh held-out validation are pending.
 
 The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
