@@ -193,4 +193,27 @@ The scale comparison reused the same synthetic input and weights. Deriving the s
 
 A separate public Core AI capability check verified that choosing Neural Engine as the preferred device still allows GPU fallback on this host. Core ML’s CPU-and-Neural-Engine policy provided the GPU-free setting for these tests.
 
+## Compression of generated Core ML partitions
+
+This screen used private cache copies and the same plugin binary, original ONNX assets, complete tasks, and CPU + ANE policy as the fixed-suite run. Core ML Tools rebuilt the generated MLPrograms with symmetric INT8 compression. The weight-only variant used a size threshold for constant tensors. The weight-and-activation variant calibrated on the MobileNet math image and measured the scan inputs. Whisper activation calibration failed before compilation, so its activation-quantized variant has no timing.
+
+| Variant | Model and fixture | Existing path, ms | Compressed, ms | Paired speedup | Candidate quality |
+|---|---|---:|---:|---:|---|
+| INT8 weights | CLIP math | 25.270 | 44.655 | 0.588× | 4 / 4 |
+| INT8 weights | CLIP scan | 38.864 | 63.936 | 0.648× | 0 / 4 |
+| INT8 weights | CLIP resized scan | 39.951 | 75.390 | 0.519× | 0 / 4 |
+| INT8 weights | MobileNetV2 math | 1.422 | 1.591 | 0.925× | 0 / 4 |
+| INT8 weights | MobileNetV2 scan | 9.586 | 9.386 | 1.060× | 0 / 4 |
+| INT8 weights | MobileNetV2 resized scan | 7.873 | 7.276 | 1.035× | 0 / 4 |
+| INT8 weights | Whisper short clip | 88.950 | 92.201 | 0.928× | 4 / 4 |
+| INT8 weights | Whisper doubled clip | 117.950 | 126.500 | 1.105× | 4 / 4 |
+| INT8 weights | Whisper original | 167.664 | 170.474 | 0.878× | 4 / 4 |
+| INT8 weights and activations | MobileNetV2 scan | 12.190 | 12.128 | 0.972× | 0 / 4 |
+| INT8 weights and activations | MobileNetV2 resized scan | 11.834 | 13.923 | 0.866× | 0 / 4 |
+| INT8 weights and activations | Whisper | — | — | — | Calibration failed |
+
+Warm latency is the median of process medians. Speedup is the geometric mean of same-round baseline-to-candidate ratios, so it can differ from the ratio of the displayed medians. Host activity varied across rounds. CLIP and MobileNet changed class rankings. Weight-only Whisper preserved the transcripts and had no consistent latency gain. The screen used the registered fixture checks and excluded instrumentation from latency. It combines Core ML Tools' program re-export with compression, so the timing does not isolate the effect of quantization alone.
+
+Moving the initial cache copies changed ONNX Runtime's lookup keys and regenerated uncompressed programs. In the corrected run, the benchmark populated each private cache before the compressed programs were installed. A separate load check for each partition verified the exact compiled path, and the compiled hashes matched after timing. The [compression evidence bundle](partition-compression-evidence.json.gz) retains the successful path checks, file hashes, timing samples and quality outcomes.
+
 The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
