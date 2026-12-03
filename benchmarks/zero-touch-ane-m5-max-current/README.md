@@ -116,8 +116,10 @@ The public xctrace Neural Engine table contains system-wide predictions. Counts 
 |---|---:|---:|---|
 | Depth Anything scan | 0 | 1,643 | PASS, exact match to independently reviewed map |
 | MobileNetV2 scan | 0 | 204 | PASS |
+| MiniLM batch 4, sequence 128 | 199 | 5,605 | PASS |
+| MiniLM batch 1, sequence 32 | 0 | 0 | PASS |
 
-The captures used the same native executables, original model assets, and fixture inputs as the fixed-suite timing. Counts cover the overlap of the recorded trace and the post-warmup request window. The Depth CPU-only control still needs independent visual review for use as a quality-qualified timing baseline. The MobileNet CPU-only control passed the fixture check. These results corroborate physical use for the named fixtures. See the [additional hardware evidence](hardware-extension-evidence.json.gz).
+The captures used the same native executables, original model assets, and fixture inputs as the fixed-suite timing. Counts cover the overlap of the recorded trace and the post-warmup request window. Depth and MobileNet show physical-use corroboration for the scanned image. The Depth CPU-only control still needs independent visual review for use as a quality-qualified timing baseline. The larger MiniLM case showed sustained system-wide activity, with background activity in its CPU-only control that leaves the matched comparison inconclusive. The smaller MiniLM case again showed no Neural Engine activity under either policy. See the [additional hardware evidence](hardware-extension-evidence.json.gz).
 
 ## CPU routing and provider dispatches
 
@@ -219,7 +221,7 @@ This screen used private cache copies and the same plugin binary, original ONNX 
 | INT8 weights | Whisper original | 167.664 | 170.474 | 0.878× | 4 / 4 |
 | INT8 weights and activations | MobileNetV2 scan | 12.190 | 12.128 | 0.972× | 0 / 4 |
 | INT8 weights and activations | MobileNetV2 resized scan | 11.834 | 13.923 | 0.866× | 0 / 4 |
-| INT8 weights and activations | Whisper | — | — | — | Calibration failed |
+| INT8 weights and activations | Whisper | — | — | — | Missing activation range at calibration (`KeyError: 'rmin'`) |
 
 Warm latency is the median of process medians. Speedup is the geometric mean of same-round baseline-to-candidate ratios, so it can differ from the ratio of the displayed medians. Host activity varied across rounds. CLIP and MobileNet changed class rankings. Weight-only Whisper preserved the transcripts and had no consistent latency gain. The screen used the registered fixture checks and excluded instrumentation from latency. It combines Core ML Tools' program re-export with compression, so the timing does not isolate the effect of quantization alone.
 
