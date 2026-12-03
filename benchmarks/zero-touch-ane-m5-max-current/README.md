@@ -497,6 +497,34 @@ The resident runner reproduced all fixed maps of the earlier tuned CPU-only cont
 
 Both workloads were timed in fresh paired processes with the selected CPU control. Depth reproduced the earlier qualified maps, and Whisper preserved the registered transcripts. A subsequent worker sweep selected the two-worker Whisper CPU control for the six-round confirmation run. [Matched follow-up evidence](guarded-attention-route-evidence.json.gz)
 
+### Guarded implementation confirmation on the static runtime
+
+| Complete request | Selected CPU, ms | Guarded CPU + ANE, ms | Warm speedup, paired 95% interval | Latency gate |
+|---|---:|---:|---:|---|
+| Indra | 309.81 | 275.65 | 1.1239× [1.0215×, 1.1861×] | PASS |
+| CLIP | 193.21 | 67.01 | 2.8834× [2.3117×, 3.4189×] | PASS |
+| Whisper | 264.99 | 242.55 | 1.0925× [1.0422×, 1.1146×] | PASS |
+| Depth Anything | 472.42 | 176.33 | 2.6792× [2.2391×, 3.1433×] | PASS |
+| MobileNetV2 | 14.40 | 10.48 | 1.3742× [1.3332×, 1.4463×] | PASS |
+| MiniLM | 8.08 | 6.74 | 1.1991× [1.1008×, 1.3350×] | PASS |
+| **Equal-model geometric mean** | — | — | **1.5812× [1.5008×, 1.6337×]** | **PASS against 1.5000×** |
+
+The selected CPU arm used original ORT CPU for CLIP and Depth, and Core ML CPU-only for Indra, Whisper, MobileNetV2, and MiniLM. The guarded arm used the plugin default worker count. The evidence includes per-fixture latency, pooled tail latency, serial throughput, cached process startup, peak RSS, exact commands, and the output checks. Depth outputs matched anchors from the independent structural review or labeled evaluation and passed the region comparisons. MiniLM preserved retrieval decisions across the registered shapes. [Confirmation evidence](guarded-six-round-evidence.json.gz)
+
+| Confirmation detail | Result |
+|---|---:|
+| Static ONNX Runtime version | 1.24.2 |
+| Fresh process rounds / registered fixtures | 6 / 22 |
+| Successful process cells | 264 / 264 |
+| Task quality, guarded / selected CPU | 132 / 132 for each arm |
+| Suite speedup after excluding the third request as well | 1.5852× [1.5118×, 1.6333×] |
+| Cells with compiler activity at or above one logical core at either sampled endpoint | 0 / 264 |
+| Partial host samples | 27 |
+| Sampled CPU use outside the timing driver’s direct benchmark children, median / range | 284.1% / 186.7–667.7% |
+| Sampled memory counters, pageouts / swapins / swapouts | 0 / 708 / 0 pages |
+
+The driver recorded three warmup requests with the same timers and task work as the measured requests. The primary table uses requests three through seven to reproduce the protocol’s two excluded warmups. The original recorded window uses requests four through eight. The paired interval clears the suite gate narrowly, and the sampled host was busy. The result establishes the warm timing and fixture quality gates for the selected static-runtime controls. The alternate-runtime CPU controls, independent worker tuning of the guarded path, and matched hardware coverage remain open. [Timing and host audit](guarded-six-round-evidence.json.gz)
+
 ### Batching inputs with matching shapes
 
 The graph-level pilot compared one batch with four individual calls for the same rows on each execution policy. It used four CLIP label prompts and synthetic OCR crops of the same padded width, with different valid widths supplied to the two Indra graphs. The table reports the geometric mean of the paired speedups across two rounds.
@@ -779,4 +807,4 @@ The newer package moved some input casts inside the compiled Core ML programs. T
 
 The [runtime comparison evidence](runtime-package-comparison-evidence.json.gz) retains both packages' timings, quality results, compile plans, inputs, and the constant-input probe.
 
-The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
+The earlier static implementation missed the stronger CPU comparison target. Its process samples, startup results, timing window audit, and native artifact hashes are in the [original evidence bundle](evidence.json.gz). The guarded implementation has a separate [timing and quality confirmation](#guarded-implementation-confirmation-on-the-static-runtime). Full-suite hardware attribution remains open. Prior captures documented MiniLM input shapes that produced no observable ANE work. [Retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md)
