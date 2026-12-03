@@ -470,7 +470,14 @@ An isolated build grouped independent recognizer calls after script classificati
 | Peak RSS, four-worker requested | 1,410.05 MiB |
 | Complete requests with quality agreement across all timed cells | 144 / 144 cells |
 
-The timing screen reused the registered worker settings per session and covered every fixed OCR image. The prototype has a larger resident working set. The comparison is warm and descriptive. The [complete OCR evidence](parallel-recognition-evidence.json.gz) retains the build patch, all timing cells, and output checks.
+The timing screen reused the registered worker settings per session and covered every fixed OCR image. The prototype has a larger resident working set. The comparison is warm and descriptive.
+
+| Matched four-worker scan trace | Predictions inside the request window | Predictions outside the window | Fixture quality |
+|---|---:|---:|---|
+| Core ML CPU-only | 0 | 0 | PASS |
+| Requested CPU + ANE | 1,828 | 6 | PASS |
+
+The system-wide trace supports physical ANE use during the parallel request. The [complete OCR evidence](parallel-recognition-evidence.json.gz) retains the build patch, timing cells, output checks, and trace exports.
 
 ### MiniLM placement across input shapes
 
