@@ -1002,6 +1002,14 @@ The [runtime comparison evidence](runtime-package-comparison-evidence.json.gz) r
 | Timed cells that passed their task checks | 64 / 64 |
 | Cells with compiler activity at or above one logical core at a sampled endpoint | 0 / 64 |
 
-The recheck used the same input fixtures and CPU worker settings within each pair. The table uses the geometric mean of the per-fixture medians. Both MiniLM runtimes preserved retrieval decisions across the registered shapes. The static build was faster in this paired recheck and remains the CPU control for these models. Depth has a separate paired check because its alternate runtime maps require independent task-quality evidence. [Paired CPU timing and quality evidence](guarded-cpu-package-recheck-evidence.json.gz)
+The recheck used the same input fixtures and CPU worker settings within each pair. The table uses the geometric mean of the per-fixture medians. Both MiniLM runtimes preserved retrieval decisions across the registered shapes. The static build was faster in this paired recheck and remains the CPU control for these models. [Paired CPU timing and quality evidence](guarded-cpu-package-recheck-evidence.json.gz)
+
+| Depth Anything original ORT CPU retest | Static ORT 1.24.2 | Dynamic ORT 1.32.0 |
+|---|---:|---:|
+| Equal-fixture warm geometric mean | 555.18 ms | 1,246.35 ms |
+| Registered regional order checks | 6 / 6 PASS | 6 / 6 PASS |
+| Independent quality qualification | PASS, exact match to reviewed CPU outputs | UNPROVEN |
+
+The Depth retest used the original graph and external weights under both runtimes. The static runtime remains the CPU control. The predefined additional labeled evaluation applied only if the alternate runtime was faster in the paired timing. [Depth CPU timing and quality checks](guarded-depth-cpu-recheck-evidence.json.gz)
 
 The earlier static implementation missed the stronger CPU comparison target. Its process samples, startup results, timing window audit, and native artifact hashes are in the [original evidence bundle](evidence.json.gz). The guarded implementation has a separate [timing and quality confirmation](#guarded-implementation-confirmation-on-the-static-runtime). Full-suite hardware attribution remains open. Prior captures documented MiniLM input shapes that produced no observable ANE work. [Retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md)
