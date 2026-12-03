@@ -592,6 +592,26 @@ The hardware control used Core ML CPU-only with the same binary, image, model fi
 
 The configured Core ML policy permits CPU and ANE. The plan leaves some operations unassigned. Operation counts and prediction intervals do not measure elapsed device time. [Compiled plan and exact partition identity](guarded-depth-hardware-evidence.json.gz)
 
+### Guarded Whisper hardware and decoder routing
+
+| Whisper `speech-original` on the frozen confirmation binary | Core ML CPU-only capture | Original ORT CPU diagnostic | Requested CPU + ANE |
+|---|---:|---:|---:|
+| System-wide Neural Engine predictions wholly inside the request window | 0 | — | 288 |
+| Predictions outside that window in the captured trace | 0 | — | 0 |
+| ORT profile events on Core ML | — | 0 | 3 |
+| ORT profile events on CPU | — | 30,978 | 30,444 |
+| Whole-graph calls in the bound diagnostic receipts | — | 81 | 81 |
+| Whole-graph CPU routes in the bound diagnostic receipts | — | 81 | 78 |
+| Nonfinite candidate retries in the bound diagnostic receipts | — | — | 0 |
+
+The matched captures reproduced the uninstrumented transcript and used the same worker count. The requested encoder used Core ML and its executed partition joined to its compiled plan. Every merged-decoder call routed directly to original CPU, consistent with its `If` control flow. This identifies where ANE participated in the request. Call and event counts do not measure the share of elapsed time on either device. [Matched trace, profiles and routing receipts](guarded-whisper-hardware-evidence.json.gz)
+
+| Executed Whisper encoder partition and compute plan | Count |
+|---|---:|
+| Executed partitions joined to their compiled plan | 1 / 1 |
+| Reported preferred ANE / CPU / GPU placement | 131 / 76 / 0 |
+| Operations without device-usage metadata | 688 |
+
 ### Batching inputs with matching shapes
 
 The graph-level pilot compared one batch with four individual calls for the same rows on each execution policy. It used four CLIP label prompts and synthetic OCR crops of the same padded width, with different valid widths supplied to the two Indra graphs. The table reports the geometric mean of the paired speedups across two rounds.
