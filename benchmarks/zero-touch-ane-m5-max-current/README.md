@@ -239,4 +239,23 @@ The control ran the same Core ML Tools re-export pipeline with quantization disa
 
 The re-export reduced the number of serialized casts and preserved all measured task decisions. The warm timings varied across rounds and showed no consistent speed gain. This control did not reproduce the large CLIP slowdown from the weight-compressed programs. The [compression evidence bundle](partition-compression-evidence.json.gz) includes the unquantized samples, program operation counts, cache checks, and fixture results.
 
+## Extended ONNX Runtime graph optimizations
+
+The candidate raised mixed Core ML sessions from basic to extended graph optimization on the same static ONNX Runtime build. It loaded the original ONNX assets. These are exploratory results from a host with concurrent local compilation and variable timings. The ratios are geometric means of same-round process-median ratios.
+
+| Complete-task pilot | Basic, ms | Extended, ms | Paired speedup | Extended quality |
+|---|---:|---:|---:|---:|
+| Indra scan | 370.526 | 496.882 | 0.680× | 4 / 4 |
+| CLIP resized scan | 29.214 | 31.275 | 0.951× | 4 / 4 |
+| Whisper original | 127.379 | 111.797 | 1.113× | 4 / 4 |
+| Depth Anything scan | 288.511 | 297.043 | 1.016× | 4 / 4, exact match to independently reviewed map |
+
+| Whisper repeat | Extended CPU + ANE vs basic CPU + ANE | Extended CPU + ANE vs basic Core ML CPU-only | Quality across all arms |
+|---|---:|---:|---:|
+| Short clip | 0.881× | 0.904× | 16 / 16 |
+| Doubled clip | 0.754× | 0.965× | 16 / 16 |
+| Original clip | 1.106× | 0.966× | 16 / 16 |
+
+The Whisper original clip improved against the basic CPU + ANE path in both exploratory runs. The repeat showed no speedup over the basic CPU-only control on any registered Whisper input. The result does not qualify extended optimization for the default backend. The [optimization evidence](extended-ort-evidence.json.gz) retains the native samples, process order, asset hashes, and binary identities.
+
 The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
