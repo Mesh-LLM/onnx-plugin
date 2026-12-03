@@ -434,6 +434,24 @@ Every scan variant regressed under CPU + ANE. The math fixture had little repeat
 
 The profile locates the largest increase inside the Core ML partitions for batched recognition. These provider timings include host and accelerator work. The [OCR batching evidence](indra-line-batching-evidence.json.gz) contains the isolated build patch, benchmark rows, and scan profiles.
 
+### Scheduling independent Core ML predictions
+
+This direct runtime screen preserved every individual tensor shape and fed the same compiled partition through serial prediction, the public batch API, and bounded async prediction. The Indra inputs came from captured crops of the fixed scan. Their internal partition inputs were materialized separately through the prepared graph on CPU. The CLIP inputs were the registered text prompts. Each prediction's complete output was copied before the timer stopped.
+
+| Core ML partition and policy | Serial, ms | Batch API, ms | Async with four in flight, ms | Async speedup vs serial |
+|---|---:|---:|---:|---:|
+| Indra CJK, CPU-only | 17.405 | 9.667 | 7.983 | 2.164× |
+| Indra CJK, requested CPU + ANE | 13.473 | 7.716 | 7.290 | 1.852× |
+| CLIP text, CPU-only | 14.752 | 7.833 | 8.162 | 1.807× |
+| CLIP text, requested CPU + ANE | 14.898 | 7.960 | 8.194 | 1.814× |
+
+| Scheduling check | Result |
+|---|---:|
+| Requests per group | 4 |
+| Timed output groups with exact equality to serial | 1,080 / 1,080 |
+
+The latencies are medians of process-round medians. The speedups use paired ratios. The screen measures compiled partitions under configured compute policies. [Scheduling evidence](independent-prediction-evidence.json.gz) [Apple's Core ML async prediction guide](https://developer.apple.com/videos/play/wwdc2023/10049/)
+
 ### MiniLM placement across input shapes
 
 The shape screen used the original MiniLM graph and the registered sentences. It varied batch size and the number of masked padding tokens while preserving the valid tokens in each row. The timings measure graph execution and complete output materialization. Retrieval agreement compares each query in the cell with the same original CPU gallery.
