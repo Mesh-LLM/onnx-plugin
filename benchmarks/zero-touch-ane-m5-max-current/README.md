@@ -483,6 +483,20 @@ The reserved inputs and CPU references were bound before the candidate ran. Dist
 
 The follow-up used equal fixture weights and freshly measured CPU requests. The faster quality-passing Whisper result supersedes the prior Whisper control for further qualification. [CPU control evidence](guarded-attention-route-evidence.json.gz)
 
+| Labeled check of the earlier Depth Core ML CPU-only path | Original ORT CPU correct | Core ML CPU-only correct | CPU-correct decisions lost |
+|---|---:|---:|---:|
+| Registered sample | 116 / 125 | 115 / 125 | 1 |
+| Disjoint sample | 57 / 60 | 57 / 60 | 0 |
+
+The resident runner reproduced all fixed maps of the earlier tuned CPU-only control exactly. That control reversed the previously disputed labeled pair on the registered sample. Original ORT CPU remains the quality-qualified Depth denominator. [Labeled CPU control evidence](guarded-attention-route-evidence.json.gz)
+
+| Matched follow-up | Qualified CPU control | Guarded CPU + ANE speedup |
+|---|---|---:|
+| Depth | Original ORT CPU | 2.805× |
+| Whisper | Guarded Core ML CPU-only, four workers | 1.200× |
+
+Both workloads were timed in fresh paired processes with the selected CPU control. Depth reproduced the earlier qualified maps, and Whisper preserved the registered transcripts. A subsequent worker sweep selected the two-worker Whisper CPU control for the six-round confirmation run. [Matched follow-up evidence](guarded-attention-route-evidence.json.gz)
+
 ### Batching inputs with matching shapes
 
 The graph-level pilot compared one batch with four individual calls for the same rows on each execution policy. It used four CLIP label prompts and synthetic OCR crops of the same padded width, with different valid widths supplied to the two Indra graphs. The table reports the geometric mean of the paired speedups across two rounds.
