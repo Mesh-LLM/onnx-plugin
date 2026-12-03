@@ -434,4 +434,35 @@ Every scan variant regressed under CPU + ANE. The math fixture had little repeat
 
 The profile locates the largest increase inside the Core ML partitions for batched recognition. These provider timings include host and accelerator work. The [OCR batching evidence](indra-line-batching-evidence.json.gz) contains the isolated build patch, benchmark rows, and scan profiles.
 
+### MiniLM placement across input shapes
+
+The shape screen used the original MiniLM graph and the registered sentences. It varied batch size and the number of masked padding tokens while preserving the valid tokens in each row. The timings measure graph execution and complete output materialization. Retrieval agreement compares each query in the cell with the same original CPU gallery.
+
+| Batch × sequence length | Original ORT CPU, ms | Core ML CPU-only, ms | Requested CPU + ANE, ms | Operations with ANE preference |
+|---|---:|---:|---:|---:|
+| 1 × 16 | 1.010 | 0.388 | 0.404 | 0 |
+| 1 × 32 | 1.354 | 0.530 | 0.534 | 0 |
+| 1 × 48 | 1.987 | 0.925 | 0.949 | 0 |
+| 1 × 64 | 2.230 | 1.084 | 1.122 | 0 |
+| 1 × 96 | 3.054 | 1.652 | 1.649 | 0 |
+| 1 × 128 | 3.786 | 1.995 | 1.979 | 0 |
+| 2 × 32 | 2.168 | 0.991 | 0.980 | 0 |
+| 4 × 32 | 3.680 | 1.668 | 1.685 | 0 |
+| 4 × 128 | 11.958 | 6.842 | 5.880 | 189 |
+
+| Check in the shape screen | Result |
+|---|---:|
+| Cells with full CPU gallery order agreement | 81 / 81 |
+| ANE-preferred matrix multiplications in the 4 × 128 plan | 42 / 48 |
+| CPU-preferred layer normalizations in the 4 × 128 plan | 13 / 13 |
+
+Singleton padding increased latency beyond the original short shape while the plans still preferred CPU. A fresh matched trace corroborated physical ANE use for the larger registered batch.
+
+| MiniLM 4 × 128 trace | Predictions inside the request window | Predictions outside the window | Complete fixture check |
+|---|---:|---:|---|
+| Core ML CPU-only | 0 | 0 | PASS |
+| Requested CPU + ANE | 4,815 | 7 | PASS |
+
+The trace is system-wide. The [shape evidence](minilm-shape-placement-evidence.json.gz) includes named tensors, per-process samples, operation preferences, and hardware capture records.
+
 The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
