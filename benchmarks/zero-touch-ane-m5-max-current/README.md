@@ -340,4 +340,21 @@ The preregistered labeled check uses a stratified DA-2K sample with aspect-prese
 
 The existing requested path was scored after the preregistered CPU comparison exposed a disagreement. It independently made the same choice on that pair and agreed with the rewrite on every label decision. The CPU comparison gate remains failed. Runtime shape probing separately found that ONNX Runtime's basic optimization resolved the prepared attention extent before choosing Core ML, while disabling optimization left unknown axes. The [attention evidence](attention-layout-evidence.json.gz) retains the score bindings and both shape probes.
 
+### Native shape-gated prototype
+
+The isolated Rust build runs the rewrite from the normal ONNX plugin entry point. It checks for the unmasked attention pattern, resolves exact tensor dimensions with ONNX Runtime's metadata session, and writes a separate compiled-cache identity for an eligible shape. The original graph supplies fallback. The normal configuration remains a single `device: ane` setting. The [attention evidence bundle](attention-layout-evidence.json.gz) contains the source patch and native records.
+
+| Native check | Precision decision | Output or verification |
+|---|---|---|
+| Whisper original clip | Long-attention rewrite | Exact match to the measured prototype and existing transcript |
+| Depth scan | Long-attention rewrite | Exact match to the measured prototype. Fixed-fixture structural review pending |
+| Depth math image | Standard precision | Exact match to the independently reviewed map |
+| CLIP resized scan | Standard precision | Exact match to the fixed-suite baseline |
+| MobileNetV2 scan | Standard precision | Exact match to the fixed-suite baseline |
+| MiniLM short singleton | Standard precision | Exact match to the fixed-suite baseline |
+| Rust execution tests | — | 66 passed, 2 ignored |
+| Release Clippy | — | PASS |
+
+The native smoke run establishes that the long-attention precision path is reachable with original ONNX assets. The candidate still needs matched hardware evidence, a full fixed-suite comparison and fresh held-out validation.
+
 The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
