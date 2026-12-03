@@ -967,4 +967,21 @@ The newer package moved some input casts inside the compiled Core ML programs. T
 
 The [runtime comparison evidence](runtime-package-comparison-evidence.json.gz) retains both packages' timings, quality results, compile plans, inputs, and the constant-input probe.
 
+### Paired CPU package recheck before final timing
+
+| Complete request | CPU policy | Static ORT 1.24.2, ms | Dynamic ORT 1.32.0, ms | Selected runtime |
+|---|---|---:|---:|---|
+| CLIP | Original ORT CPU | 229.42 | 266.47 | Static |
+| Indra | Core ML CPU-only | 335.46 | 339.82 | Static |
+| MiniLM | Core ML CPU-only | 7.14 | 7.89 | Static |
+| MobileNetV2 | Core ML CPU-only | 14.63 | 15.30 | Static |
+
+| Recheck detail | Result |
+|---|---:|
+| Registered fixtures / alternating fresh-process rounds | 16 / 2 |
+| Timed cells that passed their task checks | 64 / 64 |
+| Cells with compiler activity at or above one logical core at a sampled endpoint | 0 / 64 |
+
+The recheck used the same input fixtures and CPU worker settings within each pair. The table uses the geometric mean of the per-fixture medians. Both MiniLM runtimes preserved retrieval decisions across the registered shapes. The static build was faster in this paired recheck and remains the CPU control for these models. Depth has a separate paired check because its alternate runtime maps require independent task-quality evidence. [Paired CPU timing and quality evidence](guarded-cpu-package-recheck-evidence.json.gz)
+
 The earlier static implementation missed the stronger CPU comparison target. Its process samples, startup results, timing window audit, and native artifact hashes are in the [original evidence bundle](evidence.json.gz). The guarded implementation has a separate [timing and quality confirmation](#guarded-implementation-confirmation-on-the-static-runtime). Full-suite hardware attribution remains open. Prior captures documented MiniLM input shapes that produced no observable ANE work. [Retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md)
