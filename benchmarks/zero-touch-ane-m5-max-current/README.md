@@ -386,6 +386,23 @@ The graph-level pilot compared one batch with four individual calls for the same
 | Indra CJK recognizer | 1.12× | 1.28× | 1.24× | Exact |
 | Indra script classifier | 1.60× | 2.50× | 2.42× | Exact |
 
-The OCR results establish that these sample rows can be batched while preserving graph outputs under the requested policy. The CLIP embeddings require a task-level ranking check. CPU-only controls also benefited from batching, so the batched CPU controls are needed for any eventual speedup claim. This pilot measured warm graph calls and did not collect hardware traces. The [batching evidence](same-shape-batch-evidence.json.gz) preserves timings, invocations, output comparisons, and selected execution policies.
+These OCR sample rows retained their graph outputs under the requested policy. Both CPU controls also benefited from batching. This pilot measured warm graph calls and did not collect hardware traces. The [batching evidence](same-shape-batch-evidence.json.gz) preserves timings, invocations, output comparisons, and selected execution policies.
+
+### Complete CLIP ranking with batched labels
+
+An isolated build grouped the four registered label inputs into one call to the original text encoder. Both arms ran image preprocessing, the original vision encoder, tokenization, normalization, and complete ranking for each request. The test alternated single-call and batched arms across four process rounds and reused the registered CPU worker settings.
+
+| Policy | Individual label calls, ms | Batched labels, ms | Speedup within policy | Full ranking agreement, individual / batched |
+|---|---:|---:|---:|---|
+| Original ORT CPU | 45.976 | 36.964 | 1.244× | 12 / 12, 12 / 12 |
+| Core ML CPU-only | 25.543 | 21.857 | 1.169× | 8 / 12, 8 / 12 |
+| Requested CPU + ANE | 27.471 | 19.929 | 1.378× | 12 / 12, 12 / 12 |
+
+| Comparison | Result |
+|---|---:|
+| Batched CPU + ANE vs batched original ORT | 1.855× |
+| Maximum batched CPU + ANE cosine difference vs original ORT | 0.001813 |
+
+The prepared CPU-only path changed the full resized-scan ranking with both forms. The experiment used warm requests, collected no physical trace for the batched path, and sampled no concurrent compiler activity. The [complete-request evidence](clip-label-batching-evidence.json.gz) contains the isolated build patch, invoke records, scores, timing samples, and input bindings.
 
 The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
