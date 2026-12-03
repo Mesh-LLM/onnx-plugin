@@ -437,6 +437,13 @@ Both samples used the same letterbox and coordinate transform. The disjoint samp
 
 The fresh CPU outputs exactly matched the bound CPU references. The guarded maps passed the region tests. The fixture scorer leaves the independent visual verdict open, and the separate labeled check passed on both samples. Timings are exploratory medians from balanced fresh processes. The prototype applied the precision guard even to the small math shape, where the long-attention rewrite was inactive and latency rose. [Complete timing records](depth-precision-guard-evidence.json.gz)
 
+| Matched guarded scan capture | Neural Engine predictions inside the request window | Predictions outside the window |
+|---|---:|---:|
+| Core ML CPU-only | 0 | 0 |
+| Requested CPU + ANE | 763 | 2 |
+
+The requested capture returned the exact map from the uninstrumented scan. The matched system-wide trace corroborates physical ANE activity during the guarded request. [Hardware capture records](depth-precision-guard-evidence.json.gz)
+
 ### Batching inputs with matching shapes
 
 The graph-level pilot compared one batch with four individual calls for the same rows on each execution policy. It used four CLIP label prompts and synthetic OCR crops of the same padded width, with different valid widths supplied to the two Indra graphs. The table reports the geometric mean of the paired speedups across two rounds.
