@@ -523,7 +523,27 @@ The selected CPU arm used original ORT CPU for CLIP and Depth, and Core ML CPU-o
 | Sampled CPU use outside the timing driver’s direct benchmark children, median / range | 284.1% / 186.7–667.7% |
 | Sampled memory counters, pageouts / swapins / swapouts | 0 / 708 / 0 pages |
 
-The driver recorded three warmup requests with the same timers and task work as the measured requests. The primary table uses requests three through seven to reproduce the protocol’s two excluded warmups. The original recorded window uses requests four through eight. The paired interval clears the suite gate narrowly, and the sampled host was busy. The result establishes the warm timing and fixture quality gates for the selected static-runtime controls. The alternate-runtime CPU controls, independent worker tuning of the guarded path, and matched hardware coverage remain open. [Timing and host audit](guarded-six-round-evidence.json.gz)
+The driver recorded three warmup requests with the same timers and task work as the measured requests. The primary table uses requests three through seven to reproduce the protocol’s two excluded warmups. The original recorded window uses requests four through eight. The paired interval clears the suite gate narrowly, and the sampled host was busy. The result establishes the warm timing and fixture quality gates for the selected static-runtime controls. The final comparison against the rechecked CPU controls and the remaining shape captures are in progress. [Timing and host audit](guarded-six-round-evidence.json.gz)
+
+### Guarded worker sweep
+
+| Model | Default workers | Selected workers | Default, ms | Selected, ms |
+|---|---:|---:|---:|---:|
+| Indra | 4 | 8 | 268.79 | 255.29 |
+| CLIP | 4 | 1 | 54.23 | 49.38 |
+| Whisper | 4 | 18 | 229.27 | 224.91 |
+| Depth Anything | 4 | 1 | 178.51 | 164.87 |
+| MobileNetV2 | 4 | 1 | 10.26 | 9.78 |
+| MiniLM | 4 | 12 | 4.22 | 4.16 |
+
+| Screen detail | Result |
+|---|---:|
+| Worker counts tested | 1, 2, 4, 8, 12, 18 |
+| Timed cells passing task quality | 132 / 132 |
+| Excluded warmups / measured requests per fresh process | 2 / 3 |
+| Cells with compiler activity at or above one logical core at a sampled endpoint | 0 / 132 |
+
+Each row uses the geometric mean of the registered fixture medians. The sweep selects worker counts for the benchmark. The final comparison will measure default and tuned settings in fresh paired processes against the selected CPU controls. [Worker samples, task checks and output bindings](guarded-worker-screen-evidence.json.gz)
 
 ### Guarded startup and shape specialization
 
