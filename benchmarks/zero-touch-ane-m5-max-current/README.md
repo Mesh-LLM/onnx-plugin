@@ -131,6 +131,22 @@ The captures used the same native executables, original model assets, and fixtur
 
 The Whisper decoder accounted for every whole-graph CPU route in its profile. Its encoder used the Core ML provider. The profiled requests recorded no numerical retries. Kernel-event counts show provider dispatches, including CPU work inside mixed graphs. They cannot be converted to latency fractions or ANE utilization.
 
+### Core ML model format comparison
+
+An isolated build selected either of the plugin's existing Core ML compilation formats through the shared graph loader. It used the original model files and the same native executable for both formats and for the ORT CPU reference. The format selection also determines which precision preparation the plugin applies. [ONNX Runtime Core ML options](https://onnxruntime.ai/docs/execution-providers/CoreML-ExecutionProvider.html#available-options-new-api)
+
+| Complete request, equal-fixture warm latency | Original ORT CPU | MLProgram CPU-only | NeuralNetwork CPU-only | MLProgram CPU + ANE | NeuralNetwork CPU + ANE | NeuralNetwork CPU + ANE quality |
+|---|---:|---:|---:|---:|---:|---:|
+| MiniLM | 4.584 ms | 2.212 ms | 16.544 ms | 2.403 ms | 16.281 ms | 8 / 8 PASS |
+| Whisper | 143.813 ms | 108.612 ms | 297.291 ms | 99.922 ms | 228.074 ms | 6 / 6 PASS |
+
+| Separate requested-path profile | ORT CPU events, MLProgram → NeuralNetwork | Core ML provider events, MLProgram → NeuralNetwork |
+|---|---:|---:|
+| MiniLM `b1-s32` | 0 → 34 | 1 → 32 |
+| Whisper `speech-original` | 10,148 → 10,174 | 1 → 28 |
+
+The alternative format increased the provider dispatch count and complete-request latency for both workloads. Instrumented runs verified the selected format through the native execution receipts. The [format evidence](coreml-format-evidence.json.gz) retains both fresh process rounds, original asset bindings, and the separate provider profiles.
+
 ## Whisper decoder experiments
 
 | Trial | Result |
