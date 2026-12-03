@@ -1,6 +1,6 @@
 # Current generic ONNX backend on M5 Max
 
-The ordinary plugin uses `device: ane` with the original ONNX assets. The most recent measurements are in the [guarded implementation confirmation](#guarded-implementation-confirmation-on-the-static-runtime) and [guarded startup results](#guarded-startup-and-shape-specialization). The [observed graph contracts](#observed-graph-contracts) document the artifacts and tensor shapes covered by those checks. The first comparison below binds the CPU routing implementation at `491217f06913a71cb8ff0607a00d7989a993c478` and static ONNX Runtime `1.24.2`. The benchmark-only Core ML CPU control applies the same generic graph preparation with Core ML restricted to CPU. See the [registered suite and quality policy](../../docs/ane-zero-touch-protocol.md) and [CPU control instructions](../../docs/ane-cpu-controls.md).
+The ordinary plugin uses `device: ane` with the original ONNX assets. The most recent measurements are in the [default and tuned ANE timing confirmation](#default-and-tuned-ane-timing-confirmation) and [guarded startup results](#guarded-startup-and-shape-specialization). The [observed graph contracts](#observed-graph-contracts) document the artifacts and tensor shapes covered by those checks. The first comparison below binds the CPU routing implementation at `491217f06913a71cb8ff0607a00d7989a993c478` and static ONNX Runtime `1.24.2`. The benchmark-only Core ML CPU control applies the same generic graph preparation with Core ML restricted to CPU. See the [registered suite and quality policy](../../docs/ane-zero-touch-protocol.md) and [CPU control instructions](../../docs/ane-cpu-controls.md).
 
 ## Fixed-suite confirmation
 
@@ -523,7 +523,7 @@ The selected CPU arm used original ORT CPU for CLIP and Depth, and Core ML CPU-o
 | Sampled CPU use outside the timing driver’s direct benchmark children, median / range | 284.1% / 186.7–667.7% |
 | Sampled memory counters, pageouts / swapins / swapouts | 0 / 708 / 0 pages |
 
-The driver recorded three warmup requests with the same timers and task work as the measured requests. The primary table uses requests three through seven to reproduce the protocol’s two excluded warmups. The original recorded window uses requests four through eight. The paired interval clears the suite gate narrowly, and the sampled host was busy. The result establishes the warm timing and fixture quality gates for the selected static-runtime controls. The final comparison against the rechecked CPU controls and the remaining shape captures are in progress. [Timing and host audit](guarded-six-round-evidence.json.gz)
+The driver recorded three warmup requests with the same timers and task work as the measured requests. The primary table uses requests three through seven to reproduce the protocol’s two excluded warmups. The original recorded window uses requests four through eight. The paired interval clears the suite gate narrowly, and the sampled host was busy. The result establishes the warm timing and fixture quality gates for the selected static-runtime controls. [Timing and host audit](guarded-six-round-evidence.json.gz)
 
 ### Guarded worker sweep
 
@@ -543,7 +543,34 @@ The driver recorded three warmup requests with the same timers and task work as 
 | Excluded warmups / measured requests per fresh process | 2 / 3 |
 | Cells with compiler activity at or above one logical core at a sampled endpoint | 0 / 132 |
 
-Each row uses the geometric mean of the registered fixture medians. The sweep selects worker counts for the benchmark. The final comparison will measure default and tuned settings in fresh paired processes against the selected CPU controls. [Worker samples, task checks and output bindings](guarded-worker-screen-evidence.json.gz)
+Each row uses the geometric mean of the registered fixture medians. The sweep selects worker counts for the benchmark. [Worker samples, task checks and output bindings](guarded-worker-screen-evidence.json.gz)
+
+### Default and tuned ANE timing confirmation
+
+| Complete request | Qualified CPU, ms | Default ANE, ms | Default speedup and paired 95% interval | Tuned ANE, ms | Tuned speedup and paired 95% interval |
+|---|---:|---:|---:|---:|---:|
+| Indra | 297.90 | 255.36 | 1.167× [1.102–1.185] | 257.59 | 1.156× [1.105–1.190] |
+| CLIP | 174.72 | 54.17 | 3.225× [2.719–4.016] | 54.88 | 3.184× [2.567–4.103] |
+| Whisper | 269.61 | 245.31 | 1.099× [1.034–1.138] | 237.71 | 1.134× [1.086–1.209] |
+| Depth Anything | 464.87 | 183.86 | 2.528× [2.181–3.190] | 162.59 | 2.859× [2.425–3.048] |
+| MobileNetV2 | 13.64 | 10.22 | 1.335× [1.301–1.391] | 10.25 | 1.330× [1.267–1.376] |
+| MiniLM | 7.46 | 5.98 | 1.248× [0.987–1.369] | 6.14 | 1.215× [0.978–1.353] |
+| **Equal-model geometric mean** | — | — | **1.610× [1.547–1.665]** | — | **1.638× [1.530–1.693]** |
+
+| Timing and quality gate | Result |
+|---|---:|
+| Suite speedup target | ≥1.500×, PASS for default and tuned |
+| Models within the regression limit | 6 / 6 for default and tuned |
+| Registered fixtures / fresh-process rounds | 22 / 6 |
+| Excluded warmups / measured complete requests per process | 2 / 5 |
+| Process cells passing task quality | 396 / 396 |
+| Task-quality outcomes per arm | 132 / 132 for CPU, default ANE, and tuned ANE |
+| Cells with compiler CPU at or above one logical core at a sampled endpoint | 0 / 396 |
+| Host samples | 42 |
+| CPU use outside direct benchmark children, median and range | 212.9% and 170.8–505.4% |
+| Host pageouts / swapins / swapouts over the sampled interval | 0 / 387 / 0 pages |
+
+The default column uses the ordinary `device: ane` path. The tuned column uses the worker settings selected by the sweep. The matched CPU controls used the static ONNX Runtime with original ORT CPU for CLIP and Depth, and Core ML CPU-only for Indra, Whisper, MobileNetV2, and MiniLM. Each fixture used all process rounds and each process order appeared equally often. The archive retains case medians, tail latency, serial throughput, cached process startup, RSS, exact commands, and audited quality checks. Remaining shape-specific hardware captures are a separate coverage requirement. [Final timing and quality evidence](guarded-final-timing-evidence.json.gz)
 
 ### Guarded startup and shape specialization
 
