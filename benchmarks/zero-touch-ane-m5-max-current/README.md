@@ -539,4 +539,46 @@ The ordinary ONNX Runtime exporter serialized epsilon in FP16 for these rewrites
 
 The finite guard recovered the probe on the CPU path. The FP16 underflow and the CLIP ranking failure rule out this rewrite as a general default. The [cross-model evidence](normalization-cross-model-evidence.json.gz) retains the timings, full quality checks, compilation plans, artifact bindings, and stress-probe outputs. [ONNX InstanceNormalization specification](https://onnx.ai/onnx/operators/onnx__InstanceNormalization.html)
 
+## Native runtime package comparison
+
+The release executables use the same Rust source and previously selected worker settings. One links the existing static ONNX Runtime package and the other links the authenticated Microsoft dynamic package. The screen used the original models and every registered fixture, and checked both CPU policies with the same frozen output gates. Package version and build and linkage differences are grouped in this comparison. [ONNX Runtime release notes](https://github.com/microsoft/onnxruntime/releases?raw=true)
+
+| Complete request | Existing CPU + ANE, ms | Newer CPU + ANE, ms | Newer package speedup vs existing requested path | Newer requested fixture checks |
+|---|---:|---:|---:|---:|
+| Indra | 93.507 | 97.093 | 0.963× | 12 / 12 PASS |
+| CLIP | 27.426 | 27.630 | 0.993× | 6 / 6 PASS |
+| Whisper | 86.083 | 87.243 | 0.987× | 6 / 6 PASS |
+| Depth Anything | 79.437 | 84.378 | 0.941× | 6 / 6 PASS |
+| MobileNetV2 | 3.971 | 3.917 | 1.014× | 6 / 6 PASS |
+| MiniLM | 2.019 | 1.970 | 1.025× | 8 / 8 PASS |
+
+| Package comparison | Result |
+|---|---:|
+| Existing static ONNX Runtime version | 1.24.2 |
+| Tested dynamic ONNX Runtime version | 1.32.0 |
+| Completed timing cells | 264 / 264 |
+| Fresh process rounds | 2 |
+| Existing package vs fastest observed fixture-qualified CPU across both packages | 1.240× |
+| Newer package vs that same CPU selection | 1.223× |
+| Fixed-suite goal | 1.500× |
+
+The timings are equal-fixture geometric means of process medians. The newer package's original ORT CPU control was faster for CLIP and passed its complete ranking gate. Its faster Depth CPU measurements still need independent review. These are descriptive package-screen results. The six-round confirmation above remains the fixed-suite baseline, and the screen did not include fresh physical hardware traces.
+
+The newer package moved some input casts inside the compiled Core ML programs. The matched MiniLM shapes retained the same operation counts and device preferences under both packages. The package comparison does not isolate the latency attributable to the casts.
+
+| Sampled Core ML partition | Existing floating input type | Newer floating input type | Compiled casts, existing → newer |
+|---|---|---|---:|
+| Whisper encoder | FP16 | FP32 | 225 → 226 |
+| CLIP vision | FP16 | FP32 | 613 → 624 |
+| Depth scan pixels | FP16 | FP32 | 406 → 407 |
+| Indra CJK crop at width 976 | FP16 | FP32 | 3 → 4 |
+
+| Constant-input underflow probe | Existing runtime | Newer runtime |
+|---|---:|---:|
+| Emitted epsilon from an ONNX epsilon of 1e-12 | 0 | 0 |
+| Nonfinite values from the emitted compiled graph | 196,608 | 196,608 |
+| Finite-guard CPU recoveries | 1 | 1 |
+
+The [runtime comparison evidence](runtime-package-comparison-evidence.json.gz) retains both packages' timings, quality results, compile plans, inputs, and the constant-input probe.
+
 The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
