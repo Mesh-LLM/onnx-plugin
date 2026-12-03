@@ -444,6 +444,19 @@ The fresh CPU outputs exactly matched the bound CPU references. The guarded maps
 
 The requested capture returned the exact map from the uninstrumented scan. The matched system-wide trace corroborates physical ANE activity during the guarded request. [Hardware capture records](depth-precision-guard-evidence.json.gz)
 
+### Selecting the precision guard by input shape
+
+The native candidate checks which long attention sites qualify under the actual input dimensions. It rebuilds the guarded graph from the original ONNX snapshot only when the guarded graph qualifies at the same sites. The result is cached per shape, alongside the existing session cache. The scan's derived ONNX was identical to the labeled prototype after excluding the cache key.
+
+| Native route check | Fixtures | Guarded Core ML compilation | Exact agreement with the bound reference |
+|---|---:|---:|---:|
+| Large Depth scans | 2 | 2 / 2 | 2 / 2 against the tested guarded prototype |
+| Small Depth math image | 1 | 0 / 1 | 1 / 1 against the reviewed existing map |
+| Whisper original speech | 1 | 1 / 1 | 1 / 1 against the existing output |
+| CLIP resized scan and MiniLM shape checks | 3 | 0 / 3 | 3 / 3 against the existing outputs |
+
+Each run had a fresh cache directory. The compiled artifact paths identified the selected route for the complete native request. The [route evidence](guarded-attention-route-evidence.json.gz) includes the source patch, derived graph hashes, execution settings, and the reference bindings.
+
 ### Batching inputs with matching shapes
 
 The graph-level pilot compared one batch with four individual calls for the same rows on each execution policy. It used four CLIP label prompts and synthetic OCR crops of the same padded width, with different valid widths supplied to the two Indra graphs. The table reports the geometric mean of the paired speedups across two rounds.
