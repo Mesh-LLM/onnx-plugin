@@ -317,4 +317,27 @@ The combined rewrite was repeated with the fastest previously quality-qualified 
 
 Compute plans show changes in placement preference for the patched programs. Physical hardware traces for these exact variants are pending. The candidate is an isolated compiler experiment. The [attention evidence](attention-layout-evidence.json.gz) includes both exploratory arms, all paired confirmation samples, numerical checks, artifact bindings and compute plans.
 
+### ONNX compiler cross-check and independent depth labels
+
+The same long-attention rewrite was applied to an isolated prepared ONNX cache. ONNX Runtime then generated its Core ML programs through the regular plugin entry point. The publisher ONNX files were used unchanged. Both large scan maps matched the earlier patched-Core ML outputs exactly.
+
+| Depth fixture | Existing requested path, ms | ONNX-compiled rewrite, ms | Paired speedup |
+|---|---:|---:|---:|
+| Scan | 163.01 | 125.78 | 1.324× |
+| Resized scan | 155.93 | 116.81 | 1.328× |
+
+
+The preregistered labeled check uses a stratified DA-2K sample with aspect-preserving letterboxing. Both points in each annotation were transformed with the same coordinate mapping. This is a fixed-shape sample of the publisher data. [DA-2K dataset](https://huggingface.co/datasets/depth-anything/DA-2K/tree/528f83c26f02a6a7a11c5a036dfc9ee19907ebd9)
+
+| DA-2K sample outcome | Result |
+|---|---:|
+| Images / annotated pairs | 64 / 125 |
+| Original ONNX Runtime CPU correct | 116 / 125 |
+| Existing requested CPU + ANE correct | 115 / 125 |
+| Rewritten requested CPU + ANE correct | 115 / 125 |
+| Decisions changed from existing requested CPU + ANE to rewrite | 0 / 125 |
+| Preregistered comparison against original CPU | FAIL |
+
+The existing requested path was scored after the preregistered CPU comparison exposed a disagreement. It independently made the same choice on that pair and agreed with the rewrite on every label decision. The CPU comparison gate remains failed. Runtime shape probing separately found that ONNX Runtime's basic optimization resolved the prepared attention extent before choosing Core ML, while disabling optimization left unknown axes. The [attention evidence](attention-layout-evidence.json.gz) retains the score bindings and both shape probes.
+
 The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
