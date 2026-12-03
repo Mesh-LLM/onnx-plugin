@@ -362,6 +362,18 @@ The native smoke run establishes that the long-attention precision path is reach
 | CPU-only control | 0 | PASS |
 | Requested CPU + ANE | 364 | PASS |
 
-The physical trace is system-wide and its counts are confined to the paired benchmark request windows. A full fixed-suite comparison, remaining hardware coverage, and fresh held-out validation are pending.
+The physical trace is system-wide and its counts are confined to the paired benchmark request windows. A full strongest-CPU suite comparison, remaining hardware coverage, and fresh held-out validation are pending.
+
+| Native fixed-suite pilot | Candidate speedup vs existing CPU + ANE | Candidate fixture checks |
+|---|---:|---|
+| CLIP | 0.995× | 6 / 6 PASS |
+| Depth | 1.244× | 2 / 6 PASS; 4 UNPROVEN |
+| Indra | 1.015× | 12 / 12 PASS |
+| MiniLM | 1.020× | 8 / 8 PASS |
+| MobileNetV2 | 1.064× | 6 / 6 PASS |
+| Whisper | 1.099× | 6 / 6 PASS |
+| Equal-model aggregate | 1.070× | — |
+
+The balanced pilot compares the native rewrite against the preceding requested path, using all registered fixed-suite inputs. The host showed compiler activity during part of the run. This pilot does not replace the strongest-CPU suite result. Its paired samples and bindings are in the [attention evidence](attention-layout-evidence.json.gz).
 
 The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
