@@ -376,4 +376,16 @@ The physical trace is system-wide and its counts are confined to the paired benc
 
 The balanced pilot compares the native rewrite against the preceding requested path, using all registered fixed-suite inputs. The host showed compiler activity during part of the run. This pilot does not replace the strongest-CPU suite result. Its paired samples and bindings are in the [attention evidence](attention-layout-evidence.json.gz).
 
+### Batching inputs with matching shapes
+
+The graph-level pilot compared one batch with four individual calls for the same rows on each execution policy. It used four CLIP label prompts and synthetic OCR crops of the same padded width, with different valid widths supplied to the two Indra graphs. The table reports the geometric mean of the paired speedups across two rounds.
+
+| Original ONNX graph | Original CPU | Core ML CPU Only | Requested CPU + ANE | Requested-mode output comparison |
+|---|---:|---:|---:|---|
+| CLIP text encoder | 1.44× | 1.32× | 1.71× | Embeddings differed |
+| Indra CJK recognizer | 1.12× | 1.28× | 1.24× | Exact |
+| Indra script classifier | 1.60× | 2.50× | 2.42× | Exact |
+
+The OCR results establish that these sample rows can be batched while preserving graph outputs under the requested policy. The CLIP embeddings require a task-level ranking check. CPU-only controls also benefited from batching, so the batched CPU controls are needed for any eventual speedup claim. This pilot measured warm graph calls and did not collect hardware traces. The [batching evidence](same-shape-batch-evidence.json.gz) preserves timings, invocations, output comparisons, and selected execution policies.
+
 The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
