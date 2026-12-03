@@ -258,4 +258,12 @@ The candidate raised mixed Core ML sessions from basic to extended graph optimiz
 
 The Whisper original clip improved against the basic CPU + ANE path in both exploratory runs. The repeat showed no speedup over the basic CPU-only control on any registered Whisper input. The result does not qualify extended optimization for the default backend. The [optimization evidence](extended-ort-evidence.json.gz) retains the native samples, process order, asset hashes, and binary identities.
 
+The monitored repeat started after local compiler activity subsided. Compiler jobs resumed during the run, and comparisons varied by input and round. Compiler overlap indicates that a host snapshot immediately before or after the cell showed compiler processes using at least a full CPU core. Both repeats remain exploratory.
+
+| Whisper monitored repeat | Extended CPU + ANE vs basic CPU + ANE | Extended CPU + ANE vs basic Core ML CPU-only | Cells with compiler overlap | Quality across all arms |
+|---|---:|---:|---:|---:|
+| Short clip | 1.220× | 1.117× | 1 / 16 | 16 / 16 |
+| Doubled clip | 1.126× | 0.930× | 0 / 16 | 16 / 16 |
+| Original clip | 0.941× | 1.179× | 4 / 16 | 16 / 16 |
+
 The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
