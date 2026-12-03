@@ -732,6 +732,22 @@ The requested capture reproduced the qualified embeddings. Both hardware arms re
 
 Both hardware captures reproduced the qualified embeddings for the shorter input. The requested path still executed a Core ML partition, and every reported placement preferred CPU. The matched traces showed no Neural Engine predictions for this shape. Whole-graph routing counters track requests handed back to original ORT CPU. The compute plan describes placement within Core ML. [Matched short-shape trace, profiles and routing receipts](guarded-minilm-b1-hardware-evidence.json.gz)
 
+### Grouped trace calibration on the final build
+
+| Fixture at the default worker setting | CPU-only predictions | Requested-path predictions | Executed partitions joined to a plan | Requested whole-graph CPU routes |
+|---|---:|---:|---:|---:|
+| CLIP `scan-75pct` | 0 | 500 | 4 / 4 | 0 / 15 |
+| Depth Anything `math` | 0 | 1,128 | 1 / 1 | 0 / 3 |
+
+| Recording check | Result |
+|---|---:|
+| Recorded duration | 14.422 s |
+| Disjoint, fully recorded request windows | 4 / 4 |
+| System-wide predictions outside the request windows | 11 |
+| Requested outputs matching the final timing run exactly | 2 / 2 |
+
+The capture warmed each process before recording, waited for Instruments to signal readiness, and released the matched workloads serially. CLIP reproduces the positive control from the individual capture. The smaller Depth fixture also showed physical ANE activity. The archive preserves the raw intervals, request markers, diagnostic receipts, and the earlier grouped attempt that returned a permission error before saving its trace. [Grouped calibration evidence](guarded-grouped-calibration-evidence.json.gz)
+
 ### Batching inputs with matching shapes
 
 The graph-level pilot compared one batch with four individual calls for the same rows on each execution policy. It used four CLIP label prompts and synthetic OCR crops of the same padded width, with different valid widths supplied to the two Indra graphs. The table reports the geometric mean of the paired speedups across two rounds.
