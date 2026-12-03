@@ -1,0 +1,108 @@
+# Current generic ONNX backend on M5 Max
+
+The ordinary plugin uses `device: ane` with the original ONNX assets. This comparison binds the CPU routing implementation at `491217f06913a71cb8ff0607a00d7989a993c478` and static ONNX Runtime `1.24.2`. The benchmark-only Core ML CPU control applies the same generic graph preparation with Core ML restricted to CPU. See the [registered suite and quality policy](../../docs/ane-zero-touch-protocol.md) and [CPU control instructions](../../docs/ane-cpu-controls.md).
+
+## Complete-request warm latency
+
+| Model | Original ORT CPU, ms | Core ML CPU-only, ms | Requested CPU+ANE, ms | Fastest fixture-qualified CPU | CPU/requested |
+|---|---:|---:|---:|---|---:|
+| Indra | 211.53 | 133.94 | 111.56 | Core ML CPU-only | 1.201× |
+| CLIP | 56.29 | 35.23 | 36.80 | Original ORT | 1.530× |
+| Whisper | 135.36 | 109.76 | 105.12 | Core ML CPU-only | 1.044× |
+| Depth Anything | 216.70 | 110.43 | 100.68 | Original ORT | 2.152× |
+| MobileNetV2 | 8.28 | 6.21 | 4.67 | Core ML CPU-only | 1.329× |
+| MiniLM | 4.97 | 2.61 | 2.40 | Core ML CPU-only | 1.090× |
+
+| Suite check | Observed value |
+|---|---:|
+| Timing cells completed | 132 / 132 |
+| Fixtures and balanced fresh-process rounds | 22 fixtures, 2 rounds |
+| Warmups and timed requests in each process | 2, 5 |
+| Equal-model warm ratio versus original ORT CPU | 1.758× |
+| Equal-model warm ratio using reviewed Depth CPU | 1.347× |
+| Equal-model warm ratio if the faster Depth CPU-only outputs qualify | 1.204× |
+| Warm speedup target | ≥1.500×, missed in this screen |
+
+The warm figures are geometric means of equal-weight case medians, with the two process medians averaged per case. CPU thread counts came from the prior tuning runs. The requested path used the default CPU thread count. A separate compiler job overlapped part of the comparison, so the figures are descriptive. The registered confidence-qualified final run requires additional quiet rounds.
+
+The prepared CLIP CPU-only path changed the full label ranking on the resized scan in both rounds. Depth's requested-path and original CPU maps were bit-identical to the previously independently reviewed maps for every matching case and passed the region-order check. The prepared Depth CPU-only maps passed the region-order check and require a separate structural review. The blocked CPU comparisons remain in the table.
+
+## First use and cached process startup
+
+| Requested path | Fixture | Empty plugin cache, ms | Cached fresh process, ms | Peak RSS empty / cached, MiB |
+|---|---|---:|---:|---:|
+| Indra | `scan` | 18,608.6 | 1,393.0 | 959.5 / 921.8 |
+| CLIP | `scan` | 8,484.9 | 1,209.6 | 2,089.1 / 1,674.4 |
+| Whisper | `speech-original` | 1,682.3 | 591.3 | 854.5 / 1,075.4 |
+| Depth Anything | `scan` | 9,960.3 | 931.7 | 1,988.2 / 2,196.4 |
+| MobileNetV2 | `scan` | 525.7 | 145.3 | 161.8 / 120.3 |
+| MiniLM | `b1-s32` | 1,067.5 | 320.3 | 756.7 / 365.1 |
+
+Startup includes model load and the initial complete request, without a warmup. Each model used a fresh directory for the empty-cache measurement. A second process reused that directory for the cached measurement. OS and Core ML compiler caches were retained.
+
+## Matched hardware capture
+
+| Fixture | Round | CPU-only predictions during workload | Requested CPU+ANE predictions during workload |
+|---|---:|---:|---:|
+| Indra `scan` | 1 | 0 | 1,028 |
+| CLIP `scan-75pct` | 1 | 0 | 3,769 |
+| CLIP `scan-75pct` | 2 | 212 | 3,872 |
+| CLIP `scan-75pct` | 3 | 0 | 2,899 |
+| Whisper `speech-original` | 1 | 0 | 624 |
+| Whisper `speech-original` | 2 | 0 | 624 |
+
+The public xctrace Neural Engine table contains system-wide predictions. Counts use an inset window between the benchmark workload's post-warmup release and output write markers. The Indra pair, two CLIP pairs, and both Whisper pairs corroborate hardware activity. Background activity makes the second CLIP CPU-only capture inconclusive. Process-exclusive attribution and per-operator device time remain unmeasured. The speed comparison uses separate uninstrumented timings. Every requested-output capture passed fixture quality. The CLIP CPU-only captures reproduced the ranking mismatch.
+
+## CPU routing and provider dispatches
+
+| Requested fixture | Profiled requests | Graph calls | Whole-graph original CPU routes | ORT CPU kernel events | Core ML provider kernel events |
+|---|---:|---:|---:|---:|---:|
+| Indra `scan` | 1 | 74 | 0 | 733 | 183 |
+| CLIP `scan-75pct` | 12 | 60 | 0 | 120 | 120 |
+| Whisper `speech-original` | 1 | 27 | 26 | 10,148 | 1 |
+
+The Whisper decoder accounted for every whole-graph CPU route in its profile. Its encoder used the Core ML provider. The profiled requests recorded no numerical retries. Kernel-event counts show provider dispatches, including CPU work inside mixed graphs. They cannot be converted to latency fractions or ANE utilization.
+
+## Whisper decoder experiments
+
+| Trial | Result |
+|---|---|
+| Official Core ML execution provider with subgraph processing | Creating the Core ML program for the original decoder failed for both Core ML compute policies because a captured weight did not resolve in a branch. |
+| Automatic flattened cached-step copy against original CPU | Original CPU 1.448 ms, flattened CPU 1.437 ms, flattened Core ML CPU-only 1.693 ms, flattened requested CPU+ANE 1.884 ms. |
+| Flattened CPU graph tensor equality | Exact all-output agreement for the tested cached step. |
+| Flattened requested variant fixture scope | One synthetic cached step. Complete ASR task quality remains unmeasured. |
+
+The flattened candidate was slower. The original ONNX bytes and production decoder route were preserved.
+
+Copying immutable weights into both branch bodies allowed the official execution provider to load the decoder's control flow. The copies were generated from ONNX scoping and initializer metadata. The probe used two synthetic decoder states and the official ONNX Runtime `1.32.0` Python package.
+
+| Decoder path | First-token state, ms | Cached-token state, ms | Synthetic output check |
+|---|---:|---:|---|
+| Original ORT CPU | 4.361 | 1.240 | Reference |
+| Branch-local weights, ORT CPU | 4.179 | 1.220 | Exact for every output |
+| Branch-local weights, Core ML CPU-only | 9.134 | 3.901 | Finite, same top token |
+| Branch-local weights, requested CPU+ANE | 9.731 | 4.460 | Finite, same top token |
+
+| Separate requested-path profile | ORT CPU kernel events per call | Core ML provider kernel events per call |
+|---|---:|---:|
+| First-token state | 111 | 27 |
+| Cached-token state | 75 | 22 |
+
+The provider fragmented both states into many calls. The localized decoder stays experimental because it was slower on both states. Profiling counts describe dispatches. Full transcription quality and physical placement remain unmeasured for this probe.
+
+## Attention value-projection precision screen
+
+The experiment allowed the generic compiler to lower dynamic probability-weighted MatMul to FP16 while retaining FP32 Softmax and the existing output and normalization rules. Each row is the mean of two process medians from alternating order. This screen retains every timing, including quality failures.
+
+| Fixture | Core ML policy | Current, ms | Candidate, ms | Current quality | Candidate quality |
+|---|---|---:|---:|---|---|
+| CLIP `scan-75pct` | CPU-only | 26.358 | 30.583 | FAIL | FAIL |
+| CLIP `scan-75pct` | Requested CPU+ANE | 32.189 | 33.179 | PASS | PASS |
+| Whisper `speech-original` | CPU-only | 87.119 | 104.290 | PASS | PASS |
+| Whisper `speech-original` | Requested CPU+ANE | 102.305 | 104.987 | PASS | PASS |
+| Depth Anything `scan` | CPU-only | 331.191 | 252.385 | UNPROVEN | FAIL, region order |
+| Depth Anything `scan` | Requested CPU+ANE | 244.021 | 197.866 | UNPROVEN | UNPROVEN, review pending |
+
+The candidate built successfully and failed the existing focused test requiring FP32 dynamic reductions. The requested backend was slightly slower for CLIP and Whisper by the observed medians. The observed Depth gain lacks an independent structural review. The experiment remained isolated.
+
+The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution, quiet confirmation rounds, and fresh held-out validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
