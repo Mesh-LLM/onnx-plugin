@@ -657,7 +657,7 @@ The requested run reproduced the qualified OCR output. The executed partitions s
 
 The requested capture reproduced the full classification output exactly. The paired capture isolated the Core ML compute policy with the same binary, input and worker count. The separate original ORT CPU diagnostic supplies the provider and routing control. [Matched trace, profiles and routing receipts](guarded-mobilenet-hardware-evidence.json.gz)
 
-### Guarded MiniLM hardware at the larger shape
+### Guarded MiniLM hardware across shapes
 
 | MiniLM `b4-s128` on the frozen confirmation binary | Core ML CPU-only capture | Original ORT CPU diagnostic | Requested CPU + ANE |
 |---|---:|---:|---:|
@@ -671,6 +671,19 @@ The requested capture reproduced the full classification output exactly. The pai
 | Operations without device-usage metadata | — | — | 855 |
 
 The requested capture reproduced the qualified embeddings. Both hardware arms received the same batch and padding length, and the requested diagnostic calls joined to the same executed Core ML partition. The measured shape has corroborated physical ANE work. [Matched trace, profiles and routing receipts](guarded-minilm-b4-hardware-evidence.json.gz)
+
+| MiniLM `b1-s32` on the frozen confirmation binary | Core ML CPU-only capture | Original ORT CPU diagnostic | Requested CPU + ANE |
+|---|---:|---:|---:|
+| System-wide Neural Engine predictions inside the request window | 0 | — | 0 |
+| Predictions outside that window | 0 | — | 0 |
+| ORT profile events on Core ML / CPU | — | 0 / 549 | 3 / 0 |
+| Whole-graph CPU routes / attempted calls | — | 3 / 3 | 0 / 3 |
+| Nonfinite candidate retries | — | — | 0 |
+| Executed Core ML partitions joined to a compiled plan | — | — | 1 / 1 |
+| Reported preferred ANE / CPU / GPU placement | — | — | 0 / 272 / 0 |
+| Operations without device-usage metadata | — | — | 855 |
+
+Both hardware captures reproduced the qualified embeddings for the shorter input. The requested path still executed a Core ML partition, and every reported placement preferred CPU. The matched traces showed no Neural Engine predictions for this shape. Whole-graph routing counters track requests handed back to original ORT CPU. The compute plan describes placement within Core ML. [Matched short-shape trace, profiles and routing receipts](guarded-minilm-b1-hardware-evidence.json.gz)
 
 ### Batching inputs with matching shapes
 
