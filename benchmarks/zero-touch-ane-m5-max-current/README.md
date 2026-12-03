@@ -392,6 +392,31 @@ The physical trace is system-wide and its counts are confined to the paired benc
 
 The balanced pilot compares the native rewrite against the preceding requested path, using all registered fixed-suite inputs. The host showed compiler activity during part of the run. This pilot does not replace the strongest-CPU suite result. Its paired samples and bindings are in the [attention evidence](attention-layout-evidence.json.gz).
 
+### Preserving more FP32 computation near the depth output
+
+This diagnostic extended the existing public-output precision rule through additional linear projections and the arithmetic between them. It used graph structure and operator semantics to select the retained computations. It ran through the native plugin with the original ONNX weights and the previously registered disparity coordinates.
+
+| Depth diagnostic configuration | Correct label decisions | Previously CPU-correct decisions lost | Maximum map value across the sample |
+|---|---:|---:|---:|
+| Original ORT CPU | 8 / 10 | 0 | — |
+| Existing requested path | 7 / 10 | 1 | 10.25 |
+| Long-attention rewrite | 7 / 10 | 1 | 10.24 |
+| Rewrite plus one more FP32 projection on each output path | 7 / 10 | 1 | 10.24 |
+| Rewrite plus two more | 7 / 10 | 1 | 10.24 |
+| Rewrite plus four more | 5 / 10 | 5 | 13,725,446,144 |
+| Rewrite plus eight more | 7 / 10 | 1 | 10.22 |
+
+The wider output precision rule failed to recover the disputed decision. The four-projection variant produced finite values on every image, including maps with severe numerical corruption. A matched replay used the same plugin executable, the same input image, and the same derived graph under both Core ML compute policies. A separate ORT CPU run loaded the derived graph directly. The plain ORT CPU reference matched the native original graph map exactly.
+
+| Replay of the first diagnostic image | Maximum depth value | Map RMS error vs original ORT CPU |
+|---|---:|---:|
+| Original graph, ORT CPU | 10.29 | 0 |
+| Derived graph, ORT CPU | 10.29 | 0.000972 |
+| Derived graph, plugin Core ML CPU-only | 10.23 | 0.053975 |
+| Derived graph, plugin CPU + ANE | 125,381,264 | 3,456,942 |
+
+The requested policy reproduced the earlier corrupted map byte for byte. These controls isolate the corruption to execution under the mixed compute policy for this graph. They leave the failing operator and physical placement unverified. The [precision guard evidence](depth-precision-guard-evidence.json.gz) retains per-image timing samples, output errors, label checks, derived graph identities, and source patches.
+
 ### Batching inputs with matching shapes
 
 The graph-level pilot compared one batch with four individual calls for the same rows on each execution policy. It used four CLIP label prompts and synthetic OCR crops of the same padded width, with different valid widths supplied to the two Indra graphs. The table reports the geometric mean of the paired speedups across two rounds.
