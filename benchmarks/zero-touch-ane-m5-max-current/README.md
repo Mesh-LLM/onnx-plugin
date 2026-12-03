@@ -1,8 +1,10 @@
 # Current generic ONNX backend on M5 Max
 
-The ordinary plugin uses `device: ane` with the original ONNX assets. The most recent measurements are in the [default and tuned ANE timing confirmation](#default-and-tuned-ane-timing-confirmation) and [guarded startup results](#guarded-startup-and-shape-specialization). The [observed graph contracts](#observed-graph-contracts) document the artifacts and tensor shapes covered by those checks. The first comparison below binds the CPU routing implementation at `491217f06913a71cb8ff0607a00d7989a993c478` and static ONNX Runtime `1.24.2`. The benchmark-only Core ML CPU control applies the same generic graph preparation with Core ML restricted to CPU. See the [registered suite and quality policy](../../docs/ane-zero-touch-protocol.md) and [CPU control instructions](../../docs/ane-cpu-controls.md).
+The plugin uses `device: ane` with the original ONNX assets. [Final warm timing](#default-and-tuned-ane-timing-confirmation) · [Startup](#guarded-startup-and-shape-specialization) · [Hardware coverage by fixture](#default-ane-hardware-coverage-by-fixture) · [Observed ops and tensor shapes](#observed-graph-contracts) · [Registered suite and quality policy](../../docs/ane-zero-touch-protocol.md) · [CPU controls](../../docs/ane-cpu-controls.md)
 
 ## Fixed-suite confirmation
+
+This earlier comparison used the CPU routing implementation at `491217f06913a71cb8ff0607a00d7989a993c478` and static ONNX Runtime `1.24.2`. The benchmark-only Core ML CPU control applied the same generic graph preparation with Core ML restricted to CPU.
 
 | Model | ORT CPU, ms | Core ML CPU-only, ms | Requested CPU+ANE, ms | Fastest fixture-qualified CPU | Speedup | Paired 95% interval |
 |---|---:|---:|---:|---|---:|---:|
@@ -570,7 +572,7 @@ Each row uses the geometric mean of the registered fixture medians. The sweep se
 | CPU use outside direct benchmark children, median and range | 212.9% and 170.8–505.4% |
 | Host pageouts / swapins / swapouts over the sampled interval | 0 / 387 / 0 pages |
 
-The default column uses the ordinary `device: ane` path. The tuned column uses the worker settings selected by the sweep. The matched CPU controls used the static ONNX Runtime with original ORT CPU for CLIP and Depth, and Core ML CPU-only for Indra, Whisper, MobileNetV2, and MiniLM. Each fixture used all process rounds and each process order appeared equally often. The archive retains case medians, tail latency, serial throughput, cached process startup, RSS, exact commands, and audited quality checks. Remaining shape-specific hardware captures are a separate coverage requirement. [Final timing and quality evidence](guarded-final-timing-evidence.json.gz)
+The default column uses the ordinary `device: ane` path. The tuned column uses the worker settings selected by the sweep. The matched CPU controls used the static ONNX Runtime with original ORT CPU for CLIP and Depth, and Core ML CPU-only for Indra, Whisper, MobileNetV2, and MiniLM. Each fixture used all process rounds and each process order appeared equally often. The archive retains case medians, tail latency, serial throughput, cached process startup, RSS, exact commands, and audited quality checks. [Final timing and quality evidence](guarded-final-timing-evidence.json.gz) · [Hardware coverage by fixture](#default-ane-hardware-coverage-by-fixture)
 
 ### Guarded startup and shape specialization
 
@@ -747,6 +749,41 @@ Both hardware captures reproduced the qualified embeddings for the shorter input
 | Requested outputs matching the final timing run exactly | 2 / 2 |
 
 The capture warmed each process before recording, waited for Instruments to signal readiness, and released the matched workloads serially. CLIP reproduces the positive control from the individual capture. The smaller Depth fixture also showed physical ANE activity. The archive preserves the raw intervals, request markers, diagnostic receipts, and the earlier grouped attempt that returned a permission error before saving its trace. [Grouped calibration evidence](guarded-grouped-calibration-evidence.json.gz)
+
+### Default ANE hardware coverage by fixture
+
+These matched captures used the frozen timing binary, original fixtures, and the default `device: ane` settings. The trace control changes only the Core ML compute policy to CPU-only. Warm speedup uses a separate, uninstrumented comparison against the fastest quality-qualified CPU path for each model.
+
+Prediction counts include system-wide events fully contained in each warmed request window. The matching provider profiles join executed Core ML partitions to compiled plans. Whole-graph CPU routes count graph calls sent to original ORT CPU. CPU operations inside a Core ML partition are recorded separately in the plans and provider profiles.
+
+| Fixture | CPU-only predictions | Requested predictions | Joined partitions | Whole-graph CPU routes | Warm speedup | Hardware evidence |
+|---|---:|---:|---:|---:|---:|---|
+| `clip/scan` | 0 | 425 | 4 | 0 / 15 | 2.839× | CORROBORATED |
+| `clip/math` | 0 | 644 | 4 | 0 / 15 | 3.455× | CORROBORATED |
+| `clip/scan-75pct` | 0 | 500 | 4 | 0 / 15 | 3.420× | CORROBORATED |
+| `depth/scan` | 0 | 477 | 1 | 0 / 3 | 3.050× | CORROBORATED |
+| `depth/math` | 0 | 1128 | 1 | 0 / 3 | 1.732× | CORROBORATED |
+| `depth/scan-75pct` | 0 | 75 | 1 | 0 / 3 | 3.059× | CORROBORATED |
+| `indra/scan` | 0 | 902 | 106 | 0 / 222 | 1.045× | CORROBORATED |
+| `indra/math` | 0 | 241 | 15 | 0 / 21 | 1.714× | CORROBORATED |
+| `indra/scan-75pct` | 0 | 157 | 108 | 0 / 219 | 1.089× | CORROBORATED |
+| `indra/scan-125pct` | 0 | 158 | 115 | 0 / 219 | 1.082× | CORROBORATED |
+| `indra/scan-90deg` | 0 | 158 | 106 | 0 / 222 | 1.076× | CORROBORATED |
+| `indra/scan-180deg` | 0 | 158 | 106 | 0 / 222 | 1.111× | CORROBORATED |
+| `minilm/b1-s32` | 0 | 0 | 1 | 0 / 3 | 1.232× | NO OBSERVED ANE |
+| `minilm/b1-s128` | 0 | 0 | 1 | 0 / 3 | 1.069× | NO OBSERVED ANE |
+| `minilm/b4-s32` | 0 | 0 | 1 | 0 / 3 | 1.068× | NO OBSERVED ANE |
+| `minilm/b4-s128` | 0 | 7072 | 1 | 0 / 3 | 1.727× | CORROBORATED |
+| `mobilenet/scan` | 0 | 317 | 1 | 0 / 3 | 1.110× | CORROBORATED |
+| `mobilenet/math` | 0 | 356 | 1 | 0 / 3 | 1.838× | CORROBORATED |
+| `mobilenet/scan-75pct` | 0 | 76 | 1 | 0 / 3 | 1.165× | CORROBORATED |
+| `whisper/speech-original` | 0 | 288 | 1 | 78 / 81 | 1.141× | CORROBORATED |
+| `whisper/speech-3sec` | 0 | 54 | 1 | 42 / 45 | 1.105× | CORROBORATED |
+| `whisper/speech-double` | 0 | 36 | 1 | 144 / 147 | 1.052× | CORROBORATED |
+
+The shorter MiniLM inputs returned the qualified embeddings through Core ML. Their plans reported CPU as the only preferred device and their matched request windows showed no Neural Engine predictions. The larger MiniLM input did show ANE activity. Whisper used ANE in the encoder, with the merged decoder routed to original ORT CPU.
+
+The fixture manifest links each verdict to its trace archive. The grouped archive retains commands, original asset and input hashes, window markers, raw trace exports, compute plans, provider profiles, routing receipts, and the capture and verification scripts. [Fixture manifest](guarded-default-shape-coverage.json) · [Grouped hardware evidence](guarded-grouped-final-shapes-evidence.json.gz)
 
 ### Batching inputs with matching shapes
 
