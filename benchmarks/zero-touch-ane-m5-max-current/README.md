@@ -110,6 +110,15 @@ Startup includes model load and the initial complete request, without a warmup. 
 
 The public xctrace Neural Engine table contains system-wide predictions. Counts use an inset window between the benchmark workload's post-warmup release and output write markers. The Indra pair, two CLIP pairs, and both Whisper pairs corroborate hardware activity. Background activity makes the second CLIP CPU-only capture inconclusive. Process-exclusive attribution and per-operator device time remain unmeasured. The speed comparison uses separate uninstrumented timings. Every requested-output capture passed fixture quality. The CLIP CPU-only captures reproduced the ranking mismatch.
 
+### Additional matched hardware captures
+
+| Fixture | Core ML CPU-only predictions inside window | Requested CPU + ANE predictions inside window | Requested-path task quality |
+|---|---:|---:|---|
+| Depth Anything scan | 0 | 1,643 | PASS, exact match to independently reviewed map |
+| MobileNetV2 scan | 0 | 204 | PASS |
+
+The captures used the same native executables, original model assets, and fixture inputs as the fixed-suite timing. Counts cover the overlap of the recorded trace and the post-warmup request window. The Depth CPU-only control still needs independent visual review for use as a quality-qualified timing baseline. The MobileNet CPU-only control passed the fixture check. These results corroborate physical use for the named fixtures. See the [additional hardware evidence](hardware-extension-evidence.json.gz).
+
 ## CPU routing and provider dispatches
 
 | Requested fixture | Profiled requests | Graph calls | Whole-graph original CPU routes | ORT CPU kernel events | Core ML provider kernel events |
