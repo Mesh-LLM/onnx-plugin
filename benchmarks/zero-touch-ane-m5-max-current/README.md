@@ -1,6 +1,6 @@
 # Current generic ONNX backend on M5 Max
 
-The ordinary plugin uses `device: ane` with the original ONNX assets. This comparison binds the CPU routing implementation at `491217f06913a71cb8ff0607a00d7989a993c478` and static ONNX Runtime `1.24.2`. The benchmark-only Core ML CPU control applies the same generic graph preparation with Core ML restricted to CPU. See the [registered suite and quality policy](../../docs/ane-zero-touch-protocol.md) and [CPU control instructions](../../docs/ane-cpu-controls.md).
+The ordinary plugin uses `device: ane` with the original ONNX assets. The most recent measurements are in the [guarded implementation confirmation](#guarded-implementation-confirmation-on-the-static-runtime) and [guarded startup results](#guarded-startup-and-shape-specialization). The first comparison below binds the CPU routing implementation at `491217f06913a71cb8ff0607a00d7989a993c478` and static ONNX Runtime `1.24.2`. The benchmark-only Core ML CPU control applies the same generic graph preparation with Core ML restricted to CPU. See the [registered suite and quality policy](../../docs/ane-zero-touch-protocol.md) and [CPU control instructions](../../docs/ane-cpu-controls.md).
 
 ## Fixed-suite confirmation
 
@@ -39,7 +39,7 @@ The table uses the median over process medians for each fixture, then equal fixt
 | ResNet18 | 12 | 5.495 ms | 3 / 3 |
 | DistilRoBERTa | 12 | 9.463 ms | 4 / 4 |
 
-The candidate ANE runs remain reserved. Both publisher model files and all prebuilt input tensors matched their recorded hashes. DistilRoBERTa’s retrieval decisions also agreed across the evaluated batch and padding shapes. Graph-only CPU references are separate from the complete-request performance target.
+Both publisher model files and all prebuilt input tensors matched their recorded hashes. DistilRoBERTa’s retrieval decisions also agreed across the evaluated batch and padding shapes. These CPU controls were recorded before the guarded held-out evaluations below. Graph-only CPU references are separate from the complete-request performance target.
 
 ## Initial complete-request screen
 
@@ -524,6 +524,24 @@ The selected CPU arm used original ORT CPU for CLIP and Depth, and Core ML CPU-o
 | Sampled memory counters, pageouts / swapins / swapouts | 0 / 708 / 0 pages |
 
 The driver recorded three warmup requests with the same timers and task work as the measured requests. The primary table uses requests three through seven to reproduce the protocol’s two excluded warmups. The original recorded window uses requests four through eight. The paired interval clears the suite gate narrowly, and the sampled host was busy. The result establishes the warm timing and fixture quality gates for the selected static-runtime controls. The alternate-runtime CPU controls, independent worker tuning of the guarded path, and matched hardware coverage remain open. [Timing and host audit](guarded-six-round-evidence.json.gz)
+
+### Guarded startup and shape specialization
+
+| Default requested path | Empty plugin cache, ms | Cached fresh process, ms | Peak RSS empty / cached, MiB |
+|---|---:|---:|---:|
+| Indra `scan` | 33,579.5 | 3,187.9 | 958.5 / 924.7 |
+| CLIP `scan` | 18,794.6 | 2,424.2 | 2,147.0 / 1,682.0 |
+| Whisper `speech-original` | 8,125.0 | 2,462.9 | 966.7 / 901.6 |
+| Depth Anything `scan` | 20,739.0 | 4,935.3 | 1,670.5 / 1,437.4 |
+| MobileNetV2 `scan` | 853.5 | 291.8 | 161.8 / 120.9 |
+| MiniLM `b1-s32` | 1,546.1 | 470.1 | 760.7 / 370.6 |
+
+| Populated cache with a new input shape | First new shape, ms | Fresh process reusing shape, ms | Peak RSS new / reused, MiB |
+|---|---:|---:|---:|
+| Depth Anything `math` → `scan` | 20,276.2 | 4,854.0 | 1,671.3 / 1,443.4 |
+| MiniLM `b1-s32` → `b4-s128` | 3,368.2 | 494.0 | 499.4 / 432.0 |
+
+Startup includes model load and the first complete request without warmup. Each cell is a single fresh process. The empty-cache processes used separate plugin cache directories, with OS and global Core ML caches retained. Both new shapes produced a new compiled artifact in their seeded plugin cache. All requests reproduced the corresponding uninstrumented confirmation outputs exactly. [Startup, memory, and cache evidence](guarded-startup-evidence.json.gz)
 
 ### Batching inputs with matching shapes
 
