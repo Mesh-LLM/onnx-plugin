@@ -415,7 +415,27 @@ The wider output precision rule failed to recover the disputed decision. The fou
 | Derived graph, plugin Core ML CPU-only | 10.23 | 0.053975 |
 | Derived graph, plugin CPU + ANE | 125,381,264 | 3,456,942 |
 
-The requested policy reproduced the earlier corrupted map byte for byte. These controls isolate the corruption to execution under the mixed compute policy for this graph. They leave the failing operator and physical placement unverified. The [precision guard evidence](depth-precision-guard-evidence.json.gz) retains per-image timing samples, output errors, label checks, derived graph identities, and source patches.
+The requested policy reproduced the earlier corrupted map byte for byte. A standalone Swift replay then fed the captured partition inputs directly into the same compiled Core ML artifact under both policies. Both standalone outputs matched their corresponding native plugin outputs byte for byte. This reproduces the corruption inside the compiled Core ML model, outside the ONNX Runtime inference call. The failing operator and physical placement remain unverified. The [precision guard evidence](depth-precision-guard-evidence.json.gz) retains per-image timing samples, output errors, label checks, derived graph identities, and replay source.
+
+### Combined normalization and output precision guard
+
+The next prototype retained the computation feeding layer normalization in FP32 and kept two additional FP32 projections on each output path. The shared graph pass used operator semantics to select the retained computations. The original model and the long-attention rewrite were used on the registered Depth inputs. The combined guard restored the labeled decision that the earlier requested paths lost.
+
+| Labeled depth sample | Images | Original ORT CPU correct | Guarded CPU + ANE correct | Previously CPU-correct decisions lost |
+|---|---:|---:|---:|---:|
+| Registered DA-2K sample | 64 | 116 / 125 | 116 / 125 | 0 |
+| Disjoint DA-2K sample registered before held-out inference | 32 | 57 / 60 | 57 / 60 | 0 |
+
+Both samples used the same letterbox and coordinate transform. The disjoint sample excluded every image in the registered sample and was scored with the frozen candidate. The corpus runner reused one Depth session and reproduced the fresh-process maps for the shared diagnostic inputs exactly. [Labeled quality records and source](depth-precision-guard-evidence.json.gz)
+
+| Complete fixed Depth request | Original ORT CPU | Existing CPU + ANE | Guarded CPU + ANE | Guarded speedup vs existing | Unambiguous region comparisons preserved per round |
+|---|---:|---:|---:|---:|---:|
+| Math | 52.951 ms | 38.635 ms | 44.572 ms | 0.867× | 109 / 109 |
+| Scan | 1,285.574 ms | 661.951 ms | 363.805 ms | 1.820× | 116 / 116 |
+| Resized scan | 1,396.512 ms | 658.401 ms | 418.248 ms | 1.574× | 115 / 115 |
+| Equal-fixture geometric mean | 456.392 ms | 256.311 ms | 189.287 ms | 1.354× | — |
+
+The fresh CPU outputs exactly matched the bound CPU references. The guarded maps passed the region tests. The fixture scorer leaves the independent visual verdict open, and the separate labeled check passed on both samples. Timings are exploratory medians from balanced fresh processes. The prototype applied the precision guard even to the small math shape, where the long-attention rewrite was inactive and latency rose. [Complete timing records](depth-precision-guard-evidence.json.gz)
 
 ### Batching inputs with matching shapes
 
