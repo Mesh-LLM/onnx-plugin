@@ -27,6 +27,24 @@ The warm figures are geometric means of equal-weight case medians, with the two 
 
 The prepared CLIP CPU-only path changed the full label ranking on the resized scan in both rounds. Depth's requested-path and original CPU maps were bit-identical to the previously independently reviewed maps for every matching case and passed the region-order check. The prepared Depth CPU-only maps passed the region-order check and require a separate structural review. The blocked CPU comparisons remain in the table.
 
+## CLIP and Whisper confirmation
+
+| Model | Original ORT CPU, ms | Core ML CPU-only, ms | Requested CPU+ANE, ms | Fastest fixture-qualified CPU | CPU/requested | Paired 95% interval |
+|---|---:|---:|---:|---|---:|---:|
+| CLIP | 50.239 | 29.028 | 30.820 | Original ORT | 1.630× | 1.568–1.688× |
+| Whisper | 119.600 | 93.804 | 87.231 | Core ML CPU-only | 1.075× | 1.031–1.130× |
+
+| Confirmation check | Result |
+|---|---:|
+| Timing cells completed | 108 / 108 |
+| Balanced fresh-process rounds | 6 |
+| CLIP requested fixture agreement | 18 / 18 |
+| CLIP CPU-only fixture agreement | 12 / 18 |
+| Whisper requested and CPU-only fixture agreement | 18 / 18 each |
+| Common-round bootstrap resamples | 10,000 |
+
+Each round measured every original case with unchanged inputs. Warm figures are geometric means of process medians. Paired intervals resample complete rounds. The CLIP CPU-only failures again came from the full label ranking for the resized scan. The requested backend preserved the CLIP ranking and Whisper transcript and was competitive against each fastest fixture-qualified CPU. These results address the initial milestone. The full-suite figures above come from their own run.
+
 ## First use and cached process startup
 
 | Requested path | Fixture | Empty plugin cache, ms | Cached fresh process, ms | Peak RSS empty / cached, MiB |
