@@ -612,6 +612,21 @@ The matched captures reproduced the uninstrumented transcript and used the same 
 | Reported preferred ANE / CPU / GPU placement | 131 / 76 / 0 |
 | Operations without device-usage metadata | 688 |
 
+### Guarded CLIP hardware and partition coverage
+
+| CLIP `scan-75pct` on the frozen confirmation binary | Core ML CPU-only capture | Original ORT CPU diagnostic | Requested CPU + ANE |
+|---|---:|---:|---:|
+| System-wide Neural Engine predictions inside the request window | 0 | — | 3,303 |
+| Predictions outside that window | 0 | — | 0 |
+| ORT profile events on Core ML / CPU | — | 0 / 10,248 | 30 / 30 |
+| Whole-graph CPU routes / attempted calls | — | 15 / 15 | 0 / 15 |
+| Nonfinite candidate retries | — | — | 0 |
+| Executed Core ML partitions joined to a compiled plan | — | — | 4 / 4 |
+| Reported preferred ANE / CPU / GPU placement | — | — | 414 / 740 / 0 |
+| Operations without device-usage metadata | — | — | 3,925 |
+
+The requested run reproduced the qualified ranking, and both the vision and text encoders executed Core ML partitions. The matched hardware control used identical inputs and worker settings with Core ML restricted to CPU. The latency comparison and the CPU provider diagnostic used original ORT CPU. The requested profile includes CPU operator work even though no whole-graph fallback occurred. [Matched trace, profiles and routing receipts](guarded-clip-hardware-evidence.json.gz)
+
 ### Batching inputs with matching shapes
 
 The graph-level pilot compared one batch with four individual calls for the same rows on each execution policy. It used four CLIP label prompts and synthetic OCR crops of the same padded width, with different valid widths supplied to the two Indra graphs. The table reports the geometric mean of the paired speedups across two rounds.
