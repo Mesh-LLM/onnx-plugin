@@ -468,6 +468,26 @@ This direct runtime screen preserved every individual tensor shape and fed the s
 
 The latencies are medians of process-round medians. The speedups use paired ratios. The screen measures compiled partitions under configured compute policies. [Scheduling evidence](independent-prediction-evidence.json.gz) [Apple's Core ML async prediction guide](https://developer.apple.com/videos/play/wwdc2023/10049/)
 
+### Reusing Core ML output buffers
+
+A Swift test requested caller-owned output buffers through `MLPredictionOptions.outputBackings`. It ran the same compiled partitions on captured Whisper audio features, Indra crops, and CLIP prompts. The test checked the address, shape, type, and strides of the returned buffers and compared all output bytes with the default prediction. The copy arm materialized every output before the timer stopped. The backed arm timed synchronous delivery into the preallocated buffers. [Apple's output backing API](https://developer.apple.com/documentation/coreml/mlpredictionoptions/outputbackings)
+
+| Compiled partition and configured policy | Output bytes per prediction | Predict and copy | Predict into supplied buffers | Prediction-only control | Paired backed speedup |
+|---|---:|---:|---:|---:|---:|
+| Whisper encoder, CPU-only | 2,304,000 | 206.813 ms | 215.042 ms | 207.639 ms | 0.962× |
+| Whisper encoder, CPU + ANE | 2,304,000 | 112.721 ms | 108.808 ms | 108.713 ms | 1.008× |
+| Indra CJK, CPU-only | 11,469,952 | 14.384 ms | 13.797 ms | 11.763 ms | 1.051× |
+| Indra CJK, CPU + ANE | 11,469,952 | 13.062 ms | 13.690 ms | 11.843 ms | 0.954× |
+| CLIP text, CPU-only | 79,156 | 20.327 ms | 20.283 ms | 20.273 ms | 0.987× |
+| CLIP text, CPU + ANE | 79,156 | 20.738 ms | 20.093 ms | 20.380 ms | 1.044× |
+
+| Check | Result |
+|---|---:|
+| Timed predictions with exact output agreement | 5,184 / 5,184 |
+| Timed backed predictions that honored every supplied buffer | 1,728 / 1,728 |
+
+Displayed times are medians of round medians. Speedup uses paired round ratios. The mixed results leave a shared latency benefit unproven. The [output backing evidence](coreml-output-backing-evidence.json.gz) includes individual predictions, pinned compiled artifacts, the native Whisper input capture, and the Swift source.
+
 ### Complete Indra OCR with concurrent single-crop calls
 
 An isolated build grouped independent recognizer calls after script classification. Each worker ran the existing recognizer at the crop's original tensor shape and restored the original line order. The staged serial control used the same grouping with one worker. The other arms used independent ORT sessions and reused their compiled caches.
