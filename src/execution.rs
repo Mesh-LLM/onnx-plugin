@@ -19,6 +19,8 @@ pub(crate) mod cache;
 #[cfg(all(feature = "coreml", target_os = "macos"))]
 mod layer_norm;
 #[cfg(all(feature = "coreml", target_os = "macos"))]
+mod long_attention;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
 mod normalize;
 #[cfg(all(feature = "coreml", target_os = "macos"))]
 mod precision;

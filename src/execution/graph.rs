@@ -161,6 +161,8 @@ pub struct Graph {
     graph_options: GraphOptions,
     path: PathBuf,
     cache_identity: Option<String>,
+    #[cfg(all(feature = "coreml", target_os = "macos"))]
+    attention_candidate: bool,
     specialized: VecDeque<(Dimensions, Session)>,
     preparation: PreparationInfo,
     resolved_device: Device,
@@ -181,19 +183,27 @@ impl Graph {
         options.validate()?;
         let coreml_cpu_only_control = options.coreml_cpu_only_control()?;
         #[cfg(all(feature = "coreml", target_os = "macos"))]
-        let (path, original_path, cache_identity, preparation) = if options.device == Device::Ane {
-            let (prepared, original, identity, info) =
-                super::cache::prepare_ane(path, graph_options.format)?;
-            graph_options.specialize_shapes &= info.shape_specialization;
-            (prepared, original, Some(identity), info)
-        } else {
-            (
-                path.to_owned(),
-                path.to_owned(),
-                None,
-                PreparationInfo::default(),
-            )
-        };
+        let (path, original_path, cache_identity, preparation, attention_candidate) =
+            if options.device == Device::Ane {
+                let (prepared, original, identity, info, attention_candidate) =
+                    super::cache::prepare_ane(path, graph_options.format)?;
+                graph_options.specialize_shapes &= info.shape_specialization;
+                (
+                    prepared,
+                    original,
+                    Some(identity),
+                    info,
+                    attention_candidate,
+                )
+            } else {
+                (
+                    path.to_owned(),
+                    path.to_owned(),
+                    None,
+                    PreparationInfo::default(),
+                    false,
+                )
+            };
         #[cfg(not(all(feature = "coreml", target_os = "macos")))]
         let (path, original_path, cache_identity, preparation) = {
             let _ = &mut graph_options;
@@ -252,6 +262,8 @@ impl Graph {
             graph_options,
             path: path.to_owned(),
             cache_identity,
+            #[cfg(all(feature = "coreml", target_os = "macos"))]
+            attention_candidate,
             specialized: VecDeque::new(),
             preparation,
             resolved_device,
@@ -270,6 +282,47 @@ impl Graph {
             }),
         })
     }
+    fn build_specialized_session(&self, dimensions: &[(String, i64)]) -> Result<Session> {
+        #[cfg(all(feature = "coreml", target_os = "macos"))]
+        if self.attention_candidate {
+            let identity = self
+                .cache_identity
+                .as_deref()
+                .context("attention preparation has no cache identity")?;
+            let attempt = super::cache::specialize_long_attention(
+                &self.path,
+                &self.original_path,
+                identity,
+                dimensions,
+            )
+            .and_then(|variant| {
+                variant
+                    .map(|v| {
+                        self.options.build_session(
+                            &v.path,
+                            dimensions,
+                            self.graph_options,
+                            Some(&v.identity),
+                        )
+                    })
+                    .transpose()
+            });
+            match attempt {
+                Ok(Some(session)) => return Ok(session),
+                Ok(None) => {}
+                Err(error) => {
+                    tracing::debug!(%error, "using standard precision for this attention specialization")
+                }
+            }
+        }
+        self.options.build_session(
+            &self.path,
+            dimensions,
+            self.graph_options,
+            self.cache_identity.as_deref(),
+        )
+    }
+
     pub fn inputs(&self) -> &[Outlet] {
         self.prototype.inputs()
     }
@@ -397,12 +450,7 @@ impl Graph {
                 .context("specialized session disappeared")?;
             self.specialized.push_back(entry);
         } else {
-            let session = self.options.build_session(
-                &self.path,
-                &dimensions,
-                self.graph_options,
-                self.cache_identity.as_deref(),
-            )?;
+            let session = self.build_specialized_session(&dimensions)?;
             if self.specialized.len() == MAX_SHAPES {
                 self.specialized.pop_front();
             }

@@ -41,17 +41,27 @@ pub(super) fn lower_with_retained_values(
     model: &mut ModelProto,
     retained_values: &BTreeSet<String>,
 ) -> Result<Report> {
-    lower_with_policy_and_retained_values(model, true, retained_values)
+    lower_with_policy_and_retained_values(model, true, retained_values, false)
+}
+
+/// Keep the normalization inputs and a wider output frontier in FP32 for a
+/// shape that has already been screened for the long attention rewrite.
+pub(super) fn lower_with_attention_guard(
+    model: &mut ModelProto,
+    retained_values: &BTreeSet<String>,
+) -> Result<Report> {
+    lower_with_policy_and_retained_values(model, true, retained_values, true)
 }
 
 fn lower_with_policy(model: &mut ModelProto, preserve_outputs: bool) -> Result<Report> {
-    lower_with_policy_and_retained_values(model, preserve_outputs, &BTreeSet::new())
+    lower_with_policy_and_retained_values(model, preserve_outputs, &BTreeSet::new(), false)
 }
 
 fn lower_with_policy_and_retained_values(
     model: &mut ModelProto,
     preserve_outputs: bool,
     retained_values: &BTreeSet<String>,
+    guard_long_attention: bool,
 ) -> Result<Report> {
     let mut report = Report::default();
     if let Err(reason) = preflight(model) {
@@ -65,7 +75,13 @@ fn lower_with_policy_and_retained_values(
     // Work transactionally. In particular, a late type/storage problem must not
     // leave an arbitrary user's graph partly rewritten.
     let mut graph = source.clone();
-    if let Err(reason) = lower_graph(&mut graph, &mut report, preserve_outputs, retained_values) {
+    if let Err(reason) = lower_graph(
+        &mut graph,
+        &mut report,
+        preserve_outputs,
+        retained_values,
+        guard_long_attention,
+    ) {
         return Ok(Report {
             reasons: vec![reason],
             ..Report::default()
@@ -155,6 +171,7 @@ fn lower_graph(
     report: &mut Report,
     preserve_outputs: bool,
     retained_values: &BTreeSet<String>,
+    guard_long_attention: bool,
 ) -> std::result::Result<(), String> {
     let mut types = BTreeMap::new();
     for value in graph
@@ -192,10 +209,25 @@ fn lower_graph(
     let controls = control_cones(graph, &types);
     let probability_reductions = probability_reductions(graph);
     let compiler_retained_adds = compiler_retained_adds(graph, &types, retained_values)?;
-    let frontier = if preserve_outputs {
+    let retained_interior = if guard_long_attention {
         precision_frontier(
             graph,
+            graph
+                .node
+                .iter()
+                .filter(|node| standard(node) && node.op_type == "LayerNormalization")
+                .filter_map(|node| node.input.first().map(String::as_str))
+                .collect(),
+        )
+    } else {
+        BTreeSet::new()
+    };
+    let extra_projections = if guard_long_attention { 2 } else { 0 };
+    let frontier = if preserve_outputs {
+        precision_frontier_with_projections(
+            graph,
             graph.output.iter().map(|v| v.name.as_str()).collect(),
+            extra_projections,
         )
     } else {
         BTreeSet::new()
@@ -259,6 +291,7 @@ fn lower_graph(
             && !controls.contains(&node_index)
             && !probability_reductions.contains(&node_index)
             && !compiler_retained_adds.contains(&node_index)
+            && !retained_interior.contains(&node_index)
             && !frontier.contains(&node_index)
             && !trigonometry.contains(&node_index)
             && !unsafe_input
@@ -451,7 +484,15 @@ fn compiler_retained_adds(
 /// This uses standard operator semantics, never task/output names. Stop at the
 /// first compute/reduction operator or opaque operation; earlier layers can still
 /// form FP16 islands. Shape/Size read structure rather than data precision.
-fn precision_frontier<'a>(graph: &'a GraphProto, mut pending: Vec<&'a str>) -> BTreeSet<usize> {
+fn precision_frontier<'a>(graph: &'a GraphProto, roots: Vec<&'a str>) -> BTreeSet<usize> {
+    precision_frontier_with_projections(graph, roots, 0)
+}
+
+fn precision_frontier_with_projections<'a>(
+    graph: &'a GraphProto,
+    roots: Vec<&'a str>,
+    extra_projections: usize,
+) -> BTreeSet<usize> {
     let producers = graph
         .node
         .iter()
@@ -463,19 +504,24 @@ fn precision_frontier<'a>(graph: &'a GraphProto, mut pending: Vec<&'a str>) -> B
                 .map(move |name| (name.as_str(), i))
         })
         .collect::<BTreeMap<_, _>>();
-    let mut result = BTreeSet::new();
-    while let Some(name) = pending.pop() {
+    let mut result = BTreeMap::new();
+    let mut pending = roots
+        .into_iter()
+        .map(|name| (name, extra_projections))
+        .collect::<Vec<_>>();
+    while let Some((name, remaining)) = pending.pop() {
         let Some(&index) = producers.get(name) else {
             continue;
         };
-        if !result.insert(index) {
+        if result.get(&index).is_some_and(|seen| *seen >= remaining) {
             continue;
         }
+        result.insert(index, remaining);
         let node = &graph.node[index];
         if !standard(node) {
             continue;
         }
-        if matches!(
+        let pointwise_or_layout = matches!(
             node.op_type.as_str(),
             "Add"
                 | "Sub"
@@ -524,16 +570,22 @@ fn precision_frontier<'a>(graph: &'a GraphProto, mut pending: Vec<&'a str>) -> B
                 | "GreaterOrEqual"
                 | "LessOrEqual"
                 | "Where"
-        ) {
+        );
+        let next = match node.op_type.as_str() {
+            _ if pointwise_or_layout => Some(remaining),
+            "Conv" | "ConvTranspose" | "MatMul" | "Gemm" => remaining.checked_sub(1),
+            _ => None,
+        };
+        if let Some(next) = next {
             pending.extend(
                 node.input
                     .iter()
                     .filter(|name| !name.is_empty())
-                    .map(String::as_str),
+                    .map(|name| (name.as_str(), next)),
             );
         }
     }
-    result
+    result.into_keys().collect()
 }
 
 fn dtype(value: &ValueInfoProto) -> Option<i32> {

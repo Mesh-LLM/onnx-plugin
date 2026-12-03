@@ -69,6 +69,7 @@ fn surrogate(original: &ModelProto, candidate: &ModelProto) -> Result<Graph> {
         graph_options: GraphOptions::default(),
         path: PathBuf::new(),
         cache_identity: None,
+        attention_candidate: false,
         specialized: VecDeque::from([(Vec::new(), cpu(candidate)?)]),
         preparation: PreparationInfo::default(),
         resolved_device: Device::Ane,

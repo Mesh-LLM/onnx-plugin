@@ -351,7 +351,7 @@ fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
 pub(super) fn prepare_ane(
     path: &Path,
     format: super::CoreMlFormat,
-) -> Result<(PathBuf, PathBuf, String, super::PreparationInfo)> {
+) -> Result<(PathBuf, PathBuf, String, super::PreparationInfo, bool)> {
     const VERSION: &str = "generic-fp16-v1";
     let (embedded, source_identity) = prepare(path)?;
     let compiler = digest(
@@ -365,6 +365,7 @@ pub(super) fn prepare_ane(
             include_bytes!("cpu.rs").as_slice(),
             include_bytes!("graph.rs").as_slice(),
             include_bytes!("layer_norm.rs").as_slice(),
+            include_bytes!("long_attention.rs").as_slice(),
             include_bytes!("safety.rs").as_slice(),
         ]
         .concat(),
@@ -381,15 +382,55 @@ pub(super) fn prepare_ane(
         std::fs::read(&target),
         std::fs::read(&original),
         std::fs::read(&manifest_path),
-    ) && let Ok((expected, expected_source, info)) =
-        serde_json::from_slice::<(String, String, super::PreparationInfo)>(&manifest)
+    ) && let Ok((expected, expected_source, info, attention_candidate)) =
+        serde_json::from_slice::<(String, String, super::PreparationInfo, bool)>(&manifest)
         && expected == digest(&artifact)
         && expected_source == digest(&source)
     {
-        return Ok((target, original, identity, info));
+        return Ok((target, original, identity, info, attention_candidate));
     }
     let source_bytes = std::fs::read(embedded)?;
-    let mut model = ModelProto::parse_from_bytes(&source_bytes)?;
+    let (mut model, info) = prepare_model(&source_bytes, format, false)?;
+
+    model
+        .metadata_props
+        .retain(|entry| entry.key != "CACHE_KEY");
+    model
+        .metadata_props
+        .push(onnx_protobuf::StringStringEntryProto {
+            key: "CACHE_KEY".into(),
+            value: identity.clone(),
+            ..Default::default()
+        });
+    let attention_candidate = info.shape_specialization
+        && matches!(format, super::CoreMlFormat::MlProgram)
+        && super::long_attention::has_candidates(&model);
+    let artifact = model.write_to_bytes()?;
+    std::fs::create_dir_all(
+        original
+            .parent()
+            .context("original snapshot has no directory")?,
+    )?;
+    atomic_write(&original, &source_bytes)?;
+    atomic_write(&target, &artifact)?;
+    atomic_write(
+        &manifest_path,
+        &serde_json::to_vec_pretty(&(
+            digest(&artifact),
+            digest(&source_bytes),
+            &info,
+            attention_candidate,
+        ))?,
+    )?;
+    Ok((target, original, identity, info, attention_candidate))
+}
+
+fn prepare_model(
+    bytes: &[u8],
+    format: super::CoreMlFormat,
+    guard_long_attention: bool,
+) -> Result<(ModelProto, super::PreparationInfo)> {
+    let mut model = ModelProto::parse_from_bytes(bytes)?;
     let safety = super::safety::assess(&model);
     let control_flow = model.graph.as_ref().is_some_and(|graph| {
         graph.node.iter().any(|node| {
@@ -418,7 +459,12 @@ pub(super) fn prepare_ane(
         ..Default::default()
     };
     if matches!(format, super::CoreMlFormat::MlProgram) {
-        let report = if skip_norm_report.retained_values.is_empty() {
+        let report = if guard_long_attention {
+            super::precision::lower_with_attention_guard(
+                &mut model,
+                &skip_norm_report.retained_values,
+            )?
+        } else if skip_norm_report.retained_values.is_empty() {
             super::precision::lower(&mut model)?
         } else {
             super::precision::lower_with_retained_values(
@@ -459,7 +505,65 @@ pub(super) fn prepare_ane(
     if pruned > 0 {
         info.reasons.push(format!("Removed {pruned} explicitly unreferenced dense initializers from prepared serialization; public contracts and nodes retained"));
     }
+    Ok((model, info))
+}
 
+pub(super) struct AttentionVariant {
+    pub(super) path: PathBuf,
+    pub(super) identity: String,
+}
+
+/// Probe shape-specific ONNX metadata once and cache the compiler's decision.
+pub(super) fn specialize_long_attention(
+    prepared: &Path,
+    original: &Path,
+    base_identity: &str,
+    dimensions: &[(String, i64)],
+) -> Result<Option<AttentionVariant>> {
+    let identity = digest(&serde_json::to_vec(&(
+        "guarded-long-attention-v1",
+        base_identity,
+        ort::info(),
+        dimensions,
+    ))?);
+    let directory = root()?.join("attention-specializations").join(&identity);
+    std::fs::create_dir_all(&directory)?;
+    let lock = std::fs::OpenOptions::new()
+        .create(true)
+        .truncate(false)
+        .write(true)
+        .open(directory.join("compile.lock"))?;
+    lock.lock().context("lock long attention preparation")?;
+    let path = directory.join(prepared.file_name().context("graph has no filename")?);
+    let receipt = directory.join("prepared.json");
+    if let Ok(bytes) = std::fs::read(&receipt) {
+        match serde_json::from_slice::<Option<String>>(&bytes) {
+            Ok(None) => return Ok(None),
+            Ok(Some(expected))
+                if std::fs::read(&path).is_ok_and(|bytes| digest(&bytes) == expected) =>
+            {
+                return Ok(Some(AttentionVariant { path, identity }));
+            }
+            _ => {}
+        }
+    }
+
+    let eligible_outputs = {
+        let bytes = std::fs::read(prepared).context("read prepared ONNX for long attention")?;
+        let mut standard = ModelProto::parse_from_bytes(&bytes)?;
+        super::long_attention::eligible_outputs(&mut standard, dimensions)?
+    };
+    if eligible_outputs.is_empty() {
+        atomic_write(&receipt, b"null")?;
+        return Ok(None);
+    }
+
+    let bytes = std::fs::read(original).context("read original ONNX for guarded attention")?;
+    let (mut model, _) = prepare_model(&bytes, super::CoreMlFormat::MlProgram, true)?;
+    if !super::long_attention::lower(&mut model, dimensions, &eligible_outputs)? {
+        atomic_write(&receipt, b"null")?;
+        return Ok(None);
+    }
     model
         .metadata_props
         .retain(|entry| entry.key != "CACHE_KEY");
@@ -470,19 +574,11 @@ pub(super) fn prepare_ane(
             value: identity.clone(),
             ..Default::default()
         });
-    let artifact = model.write_to_bytes()?;
-    std::fs::create_dir_all(
-        original
-            .parent()
-            .context("original snapshot has no directory")?,
-    )?;
-    atomic_write(&original, &source_bytes)?;
-    atomic_write(&target, &artifact)?;
-    atomic_write(
-        &manifest_path,
-        &serde_json::to_vec_pretty(&(digest(&artifact), digest(&source_bytes), &info))?,
-    )?;
-    Ok((target, original, identity, info))
+    let bytes = model.write_to_bytes()?;
+    atomic_write(&path, &bytes)?;
+    atomic_write(&receipt, &serde_json::to_vec(&Some(digest(&bytes)))?)?;
+    tracing::debug!(rewrites = eligible_outputs.len(), graph = %prepared.display(), "prepared guarded long attention specialization");
+    Ok(Some(AttentionVariant { path, identity }))
 }
 
 /// ONNX defaults omitted Conv pads to zero. Make that default explicit for Core
