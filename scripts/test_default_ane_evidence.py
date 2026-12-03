@@ -274,6 +274,22 @@ class ReceiptAndSpanEvidence(unittest.TestCase):
         self.trace(runs=0, suffix='2026-11-29_10-00-01')
         self.assertEqual(self.assess()['cpu_host_spans']['sum_of_independent_trace_unions_us'], 60)
 
+    def test_explicit_diagnostic_log_controls_receipt_coverage(self):
+        (self.profile.parent / 'native.log').unlink()
+        log = self.profile.parent / 'profile.log'
+        entry = raw(log, b'completed diagnostic')
+        put(self.profile / 'graph-1.execution-info', self.receipt())
+        self.trace()
+        self.assertEqual(self.assess()['status'], 'UNPROVEN')
+        result = fallback.assess(self.profile, self.binding, self.root / 'frozen-source',
+                                 process_succeeded=True, process_log=log)
+        self.assertEqual(result['status'], 'BOUND_COUNTS')
+        self.assertEqual(result['diagnostic_log']['sha256'], entry['sha256'])
+        raw(log, b'could not save final ONNX execution counters')
+        result = fallback.assess(self.profile, self.binding, self.root / 'frozen-source',
+                                 process_succeeded=True, process_log=log)
+        self.assertEqual(result['status'], 'UNPROVEN')
+
     def test_missing_tampered_error_and_duplicate_receipts_never_become_zero(self):
         self.trace()
         self.assertIsNone(self.assess()['observed_bound_counts'])
@@ -301,7 +317,8 @@ class ReceiptAndSpanEvidence(unittest.TestCase):
         directory = self.root / 'cache/prepared' / identity
         source = raw(directory / 'source/model.onnx', b'embedded source')
         prepared = raw(directory / 'model.onnx', b'prepared')
-        put(directory / 'preparation.json', [prepared['sha256'], source['sha256'], payload['execution']['preparation']])
+        manifest = [prepared['sha256'], source['sha256'], payload['execution']['preparation']]
+        put(directory / 'preparation.json', manifest)
         payload.update(source_graph=source['path'], prepared_graph=prepared['path'], preparation_identity=identity)
         binding = dict(self.binding, device='ane')
         catalog = [{'path': self.asset['path'], 'sha256': self.asset['sha256'], 'source_identity': source_id}]
@@ -309,6 +326,18 @@ class ReceiptAndSpanEvidence(unittest.TestCase):
         self.assertEqual(row['counts']['nonfinite_retries'], 1)
         self.assertEqual(row['whole_graph_cpu_route_attempts'], 3)
         self.assertEqual(row['counts']['attempted_calls'] + row['counts']['nonfinite_retries'], 5)
+        for candidate in (True, False):
+            path = directory / 'preparation.json'
+            put(path, [*manifest, candidate])
+            current = fallback.validate_receipt(payload, binding, catalog, compiler)
+            self.assertEqual(current['counts'], row['counts'])
+            self.assertEqual(current['identity']['source_model'], row['identity']['source_model'])
+            self.assertEqual(current['identity']['files'][-1], fallback.record(path))
+        for invalid in (0, None, 'true'):
+            put(directory / 'preparation.json', [*manifest, invalid])
+            with self.assertRaisesRegex(ValueError, 'unsupported preparation manifest'):
+                fallback.validate_receipt(payload, binding, catalog, compiler)
+        put(directory / 'preparation.json', [*manifest, True])
         put(self.profile / 'graph-ane.execution-info', payload)
         self.trace(runs=5)
         with patch.object(fallback, 'source_catalog', return_value=catalog), patch.object(fallback, 'compiler_identity', return_value=compiler):

@@ -231,7 +231,9 @@ def bind_identity(payload, binding, catalog, compiler):
             'receipt source/prepared graph paths are outside the bound preparation')
     manifest_path = directory / 'preparation.json'
     manifest = read(manifest_path)
-    require(isinstance(manifest, list) and len(manifest) == 3, 'unsupported preparation manifest')
+    require(isinstance(manifest, list) and
+            (len(manifest) == 3 or (len(manifest) == 4 and type(manifest[3]) is bool)),
+            'unsupported preparation manifest')
     require(manifest[0] == sha(prepared) and manifest[1] == sha(source) and manifest[2] == execution.get('preparation'),
             'receipt preparation/source hashes or preparation metadata do not match manifest')
     require(compiler is not None, 'frozen preparation compiler identity UNPROVEN')
@@ -303,7 +305,7 @@ def validate_receipt(payload, binding, catalog, compiler):
             'counter_limit': LIMITS[0]}
 
 
-def assess(directory, binding, frozen_source, onnx_reader=None, process_succeeded=False):
+def assess(directory, binding, frozen_source, onnx_reader=None, process_succeeded=False, *, process_log=None):
     directory = Path(directory)
     catalog = source_catalog(binding, onnx_reader)
     try:
@@ -338,7 +340,7 @@ def assess(directory, binding, frozen_source, onnx_reader=None, process_succeede
         reasons.append('invalid or missing receipts retained')
     if not process_succeeded:
         reasons.append('successful diagnostic process/checkpoint not bound')
-    log = directory.parent / 'native.log'
+    log = Path(process_log) if process_log is not None else directory.parent / 'native.log'
     if process_succeeded and not log.is_file():
         reasons.append('diagnostic process log missing')
     if log.is_file() and 'could not save final ONNX execution counters' in log.read_text(errors='replace'):
@@ -381,4 +383,4 @@ def assess(directory, binding, frozen_source, onnx_reader=None, process_succeede
             'coverage_errors': reasons,
             'profile_joins': coverage, 'profile_run_count_checks': groups,
             'source_catalog': catalog, 'compiler_identity': compiler, 'compiler_identity_error': compiler_error,
-            'cpu_host_spans': traces, 'limits': LIMITS}
+            'diagnostic_log': safe_record(log), 'cpu_host_spans': traces, 'limits': LIMITS}

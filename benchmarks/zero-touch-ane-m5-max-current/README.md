@@ -1,6 +1,6 @@
 # Current generic ONNX backend on M5 Max
 
-The ordinary plugin uses `device: ane` with the original ONNX assets. The most recent measurements are in the [guarded implementation confirmation](#guarded-implementation-confirmation-on-the-static-runtime) and [guarded startup results](#guarded-startup-and-shape-specialization). The first comparison below binds the CPU routing implementation at `491217f06913a71cb8ff0607a00d7989a993c478` and static ONNX Runtime `1.24.2`. The benchmark-only Core ML CPU control applies the same generic graph preparation with Core ML restricted to CPU. See the [registered suite and quality policy](../../docs/ane-zero-touch-protocol.md) and [CPU control instructions](../../docs/ane-cpu-controls.md).
+The ordinary plugin uses `device: ane` with the original ONNX assets. The most recent measurements are in the [guarded implementation confirmation](#guarded-implementation-confirmation-on-the-static-runtime) and [guarded startup results](#guarded-startup-and-shape-specialization). The [observed graph contracts](#observed-graph-contracts) document the artifacts and tensor shapes covered by those checks. The first comparison below binds the CPU routing implementation at `491217f06913a71cb8ff0607a00d7989a993c478` and static ONNX Runtime `1.24.2`. The benchmark-only Core ML CPU control applies the same generic graph preparation with Core ML restricted to CPU. See the [registered suite and quality policy](../../docs/ane-zero-touch-protocol.md) and [CPU control instructions](../../docs/ane-cpu-controls.md).
 
 ## Fixed-suite confirmation
 
@@ -542,6 +542,55 @@ The driver recorded three warmup requests with the same timers and task work as 
 | MiniLM `b1-s32` → `b4-s128` | 3,368.2 | 494.0 | 499.4 / 432.0 |
 
 Startup includes model load and the first complete request without warmup. Each cell is a single fresh process. The empty-cache processes used separate plugin cache directories, with OS and global Core ML caches retained. Both new shapes produced a new compiled artifact in their seeded plugin cache. All requests reproduced the corresponding uninstrumented confirmation outputs exactly. [Startup, memory, and cache evidence](guarded-startup-evidence.json.gz)
+
+### Observed graph contracts
+
+| Original bundle | ONNX opset | Input dtypes and ranks | Output dtypes and ranks | Declared axes | Additional coverage |
+|---|---|---|---|---|---|
+| Indra | 17 | FP32 ranks 3–4 / INT64 rank 1 / bool rank 2 | FP32 ranks 2–4 / INT64 ranks 1–3 | Fixed and symbolic | Multi-graph OCR bundle |
+| CLIP | 11, 14 | FP32 rank 4 / INT64 rank 2 | FP32 rank 2 | Fixed and symbolic | Separate text and vision graphs |
+| Whisper | 14 | FP32 ranks 3–4 / INT64 rank 2 / bool rank 1 | FP32 ranks 3–4 | Fixed and symbolic | Merged decoder with `If` and cache outputs |
+| Depth Anything | 21 / `com.microsoft` 1 | FP32 rank 4 | FP32 rank 3 | Fixed and symbolic | External ONNX tensor file |
+| MobileNetV2 | 12 | FP32 rank 4 | FP32 rank 2 | Fixed and symbolic | Complete classification request |
+| MiniLM | 11 | INT64 rank 2 | FP32 rank 3 | Fixed and symbolic | Batch and padding cases |
+| ResNet18 | 16 | FP32 rank 4 | FP32 rank 2 | Fixed | Held-out graph API |
+| DistilRoBERTa | 11 | INT64 rank 2 | FP32 rank 3 | Fixed and symbolic | Held-out graph API |
+
+The inventory lists every graph in each bound bundle, including graphs that a fixture may leave idle. It retains each declared input and output name, dimension, dtype, initializer count, original file hash, external tensor hash, and operator list. The registered fixtures supply concrete tensors at their declared names. Hardware placement is established separately for the partitions that execute. [Original graph inventory and reader source](observed-graph-contracts.json.gz)
+
+| Contract or failure mode | Shared backend behavior and evidence |
+|---|---|
+| Named symbolic dimensions | Positive, consistent values can select a shape-specific cache entry. Depth and MiniLM measured new artifacts and reuse after the shape changed. |
+| Anonymous dimensions or inputs that cannot specialize | The specialization selector keeps the dynamic session. These bundle declarations have fixed or named axes, so the full task suite leaves anonymous axes unmeasured. |
+| External weights | Preparation checks data locations and byte ranges, and includes external bytes in the cache identity. The integration tests exercised a publisher-independent model with external weights and verified cache invalidation despite a reused cache key. |
+| Nested control flow and unverified operator semantics | The replay check routes the original graph to CPU when deterministic replay cannot be established. Whisper includes a nested decoder. Provider and routing receipts determine the work executed on each device. |
+| Integer-only graph and nonfinite candidate output | The integer-only fixture executed original CPU. A nonfinite candidate output marks that shape for CPU in the resident graph and triggers original-CPU replay. The receipt records whether replay recovered a finite result. |
+| External path traversal or out-of-range data | Preparation rejects traversal, absolute paths, symbolic links that escape the model directory, and invalid tensor byte ranges. The execution tests cover these cases. |
+
+The replay gate requires one registered standard opset within its supported range, known deterministic operators, and checkable public outputs. It also recognizes specific versioned Microsoft attention and normalization operators. Those conditions describe eligibility for preparation and original-CPU recovery. The observed suite above establishes coverage only for its actual graph contracts. [Execution and integration test records](guarded-attention-route-evidence.json.gz)
+
+### Guarded Depth hardware and fallback evidence
+
+| Depth Anything `scan` on the frozen confirmation binary | Core ML CPU-only capture | Original ORT CPU diagnostic | Requested CPU + ANE |
+|---|---:|---:|---:|
+| System-wide Neural Engine predictions wholly inside the request window | 0 | — | 477 |
+| Predictions outside that window in the captured trace | 0 | — | 0 |
+| ORT profile events on Core ML | — | 0 | 3 |
+| ORT profile events on CPU | — | 738 | 0 |
+| Whole-graph calls in the bound diagnostic receipt | — | 3 | 3 |
+| Whole-graph CPU routes in the bound diagnostic receipt | — | 3 | 0 |
+| Nonfinite candidate retries in the bound diagnostic receipt | — | — | 0 |
+
+The hardware control used Core ML CPU-only with the same binary, image, model files, worker count and request loop. The requested capture reproduced the qualified Depth map exactly. The separate provider and routing control used original ORT CPU, as in the latency comparison. The hardware counts corroborate physical ANE execution for this fixture, and the diagnostic counters describe only the profiled requests. [Matched trace, profiles and routing receipts](guarded-depth-hardware-evidence.json.gz)
+
+| Executed Core ML partition and compute plan | Count |
+|---|---:|
+| Executed partitions joined to their compiled plan | 1 / 1 |
+| Reported preferred ANE / CPU / GPU placement | 309 / 225 / 0 |
+| Constants without device-usage metadata | 1,111 |
+| Casts without device-usage metadata | 260 |
+
+The configured Core ML policy permits CPU and ANE. The plan leaves some operations unassigned. Operation counts and prediction intervals do not measure elapsed device time. [Compiled plan and exact partition identity](guarded-depth-hardware-evidence.json.gz)
 
 ### Batching inputs with matching shapes
 
