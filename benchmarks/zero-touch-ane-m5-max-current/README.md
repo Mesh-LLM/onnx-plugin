@@ -642,6 +642,21 @@ The requested run reproduced the qualified ranking, and both the vision and text
 
 The requested run reproduced the qualified OCR output. The executed partitions span detection, ordering, orientation, script classification, and recognition. The diagnostic ORT CPU control establishes provider attribution. The complete-request timing comparison used the separately qualified Core ML CPU-only path. [Matched trace, profiles and routing receipts](guarded-indra-hardware-evidence.json.gz)
 
+### Guarded MobileNetV2 hardware and fallback evidence
+
+| MobileNetV2 `scan` on the frozen confirmation binary | Core ML CPU-only capture | Original ORT CPU diagnostic | Requested CPU + ANE |
+|---|---:|---:|---:|
+| System-wide Neural Engine predictions inside the request window | 0 | — | 317 |
+| Predictions outside that window | 0 | — | 0 |
+| ORT profile events on Core ML / CPU | — | 0 / 177 | 3 / 3 |
+| Whole-graph CPU routes / attempted calls | — | 3 / 3 | 0 / 3 |
+| Nonfinite candidate retries | — | — | 0 |
+| Executed Core ML partitions joined to a compiled plan | — | — | 1 / 1 |
+| Reported preferred ANE / CPU / GPU placement | — | — | 99 / 2 / 0 |
+| Operations without device-usage metadata | — | — | 564 |
+
+The requested capture reproduced the full classification output exactly. The paired capture isolated the Core ML compute policy with the same binary, input and worker count. The separate original ORT CPU diagnostic supplies the provider and routing control. [Matched trace, profiles and routing receipts](guarded-mobilenet-hardware-evidence.json.gz)
+
 ### Batching inputs with matching shapes
 
 The graph-level pilot compared one batch with four individual calls for the same rows on each execution policy. It used four CLIP label prompts and synthetic OCR crops of the same padded width, with different valid widths supplied to the two Indra graphs. The table reports the geometric mean of the paired speedups across two rounds.
