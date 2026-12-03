@@ -225,4 +225,16 @@ Warm latency is the median of process medians. Speedup is the geometric mean of 
 
 Moving the initial cache copies changed ONNX Runtime's lookup keys and regenerated uncompressed programs. In the corrected run, the benchmark populated each private cache before the compressed programs were installed. A separate load check for each partition verified the exact compiled path, and the compiled hashes matched after timing. The [compression evidence bundle](partition-compression-evidence.json.gz) retains the successful path checks, file hashes, timing samples and quality outcomes.
 
+### Unquantized re-export control
+
+The control ran the same Core ML Tools re-export pipeline with quantization disabled. Its cache path checks confirmed the benchmark loaded the replacement programs. Each latency ratio is the geometric mean across fixtures and paired process rounds.
+
+| Model | Explicit casts in replaced programs, before → after | Warm speedup over existing path | Candidate quality |
+|---|---:|---:|---:|
+| CLIP | 1,223 → 170 | 1.019× | 12 / 12 |
+| MobileNetV2 | 98 → 1 | 0.963× | 12 / 12 |
+| Whisper | 225 → 29 | 0.986× | 12 / 12 |
+
+The re-export reduced the number of serialized casts and preserved all measured task decisions. The warm timings varied across rounds and showed no consistent speed gain. This control did not reproduce the large CLIP slowdown from the weight-compressed programs. The [compression evidence bundle](partition-compression-evidence.json.gz) includes the unquantized samples, program operation counts, cache checks, and fixture results.
+
 The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
