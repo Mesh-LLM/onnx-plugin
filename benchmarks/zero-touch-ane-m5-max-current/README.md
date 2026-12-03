@@ -2,7 +2,46 @@
 
 The ordinary plugin uses `device: ane` with the original ONNX assets. This comparison binds the CPU routing implementation at `491217f06913a71cb8ff0607a00d7989a993c478` and static ONNX Runtime `1.24.2`. The benchmark-only Core ML CPU control applies the same generic graph preparation with Core ML restricted to CPU. See the [registered suite and quality policy](../../docs/ane-zero-touch-protocol.md) and [CPU control instructions](../../docs/ane-cpu-controls.md).
 
-## Complete-request warm latency
+## Fixed-suite confirmation
+
+| Model | ORT CPU, ms | Core ML CPU-only, ms | Requested CPU+ANE, ms | Fastest fixture-qualified CPU | Speedup | Paired 95% interval |
+|---|---:|---:|---:|---|---:|---:|
+| Indra | 150.618 | 102.577 | 87.104 | Core ML CPU-only | 1.178× | 1.170–1.194× |
+| CLIP | 45.374 | 25.301 | 27.405 | Original ORT | 1.656× | 1.625–1.673× |
+| Whisper | 112.144 | 88.302 | 85.532 | Core ML CPU-only | 1.032× | 1.025–1.044× |
+| Depth Anything | 106.099 | 82.849 | 77.065 | Original ORT | 1.377× | 1.362–1.390× |
+| MobileNetV2 | 7.180 | 5.124 | 3.974 | Core ML CPU-only | 1.289× | 1.276–1.339× |
+| MiniLM | 4.001 | 2.039 | 1.961 | Core ML CPU-only | 1.040× | 1.014–1.055× |
+
+| Suite comparison | Warm speedup | Paired 95% interval |
+|---|---:|---:|
+| Tuned original ORT CPU | 1.634× | 1.625–1.648× |
+| Fastest CPU path that passed fixture quality | 1.245× | 1.239–1.252× |
+| Sensitivity if faster Depth CPU-only qualifies | 1.194× | 1.190–1.202× |
+| Target | ≥1.500× | — |
+
+| Confirmation check | Outcome |
+|---|---:|
+| Timed cells | 396 / 396 |
+| Fixtures and alternating process rounds | 22 fixtures, 6 rounds |
+| Requested-path fixture agreement | 132 / 132 |
+| MiniLM cross-batch and padding decisions | PASS in all compute policies |
+| CLIP prepared CPU-only fixture agreement | 12 / 18 |
+| Depth prepared CPU-only independent review | UNPROVEN |
+| Common-round bootstrap resamples | 10,000 |
+
+The table uses the median over process medians for each fixture, then equal fixture and model weights. Each CPU engine retained its previously tuned worker count. The requested path used the default worker count. CLIP’s faster prepared CPU-only control changed full label ordering. The original CPU and requested Depth maps matched independently reviewed maps exactly and passed the region checks. Depth’s CPU-only maps still require structural review. The confidence interval for the strongest qualifying CPU comparison remains below the target. This confirmation measures complete-request latency and fixture quality. Whole-suite physical ANE qualification is separate.
+
+### Reserved holdout CPU controls
+
+| Original ONNX holdout | Selected CPU workers | Graph-only warm latency | CPU A/A fixture agreement |
+|---|---:|---:|---:|
+| ResNet18 | 12 | 5.495 ms | 3 / 3 |
+| DistilRoBERTa | 12 | 9.463 ms | 4 / 4 |
+
+The candidate ANE runs remain reserved. Both publisher model files and all prebuilt input tensors matched their recorded hashes. DistilRoBERTa’s retrieval decisions also agreed across the evaluated batch and padding shapes. Graph-only CPU references are separate from the complete-request performance target.
+
+## Initial complete-request screen
 
 | Model | Original ORT CPU, ms | Core ML CPU-only, ms | Requested CPU+ANE, ms | Fastest fixture-qualified CPU | CPU/requested |
 |---|---:|---:|---:|---|---:|
@@ -123,4 +162,35 @@ The experiment allowed the generic compiler to lower dynamic probability-weighte
 
 The candidate built successfully and failed the existing focused test requiring FP32 dynamic reductions. The requested backend was slightly slower for CLIP and Whisper by the observed medians. The observed Depth gain lacks an independent structural review. The experiment remained isolated.
 
-The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution, quiet confirmation rounds, and fresh held-out validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
+## Quantized projection feasibility
+
+The synthetic screen used the same public FP32 input and output types throughout. Requested mode used CPU and Neural Engine compute units. Each timing is the median of two fresh-process medians. The isolated cross-precision results measure a format trade-off for one projection. Complete-task quality and speed require separate validation. See [Apple’s quantization performance guide](https://apple.github.io/coremltools/docs-guides/source/opt-quantization-perf.html).
+
+| Format | ORT Core ML, 32 rows, requested ms | Direct Core ML, 32 rows, requested ms | Direct Core ML, 512 rows, requested ms | Larger direct projection relative RMS error |
+|---|---:|---:|---:|---:|
+| FP32 | 0.145 | 0.130 | 1.502 | 0.000% |
+| FP16 | 0.177 | 0.074 | 0.392 | 0.038% |
+| INT8 weights, FP16 activations | 5.125 | 0.076 | 0.396 | 0.767% |
+| INT8 weights and activations | 1.382 | 0.076 | 0.351 | 1.278% |
+
+The official ORT Core ML provider ran quantization or dequantization on CPU in both quantized variants. Its exported Core ML programs contained the projection without the compression operators. Direct MLProgram conversion preserved those operators. The direct compute plans preferred CPU for the small projection and preferred ANE for the larger FP16 and compressed projections. The larger INT8 weight-and-activation format was faster than direct FP16 in both process orders.
+
+| Larger direct INT8 projection hardware control | Predictions inside the workload window |
+|---|---:|
+| Core ML CPU-only | 0 |
+| Core ML CPU and Neural Engine | 1,768 |
+
+The matched xctrace windows corroborate physical ANE activity for the compressed program. The counts are system-wide. Per-operator device time and executed arithmetic precision remain unmeasured.
+
+| Larger direct projection, scale comparison | CPU-only, ms | CPU + ANE, ms |
+|---|---:|---:|
+| FP16 | 0.831 | 0.393 |
+| INT8 with a fixed activation scale | 0.909 | 0.373 |
+| INT8 with per-request FP16 maximum and output rescaling | 1.066 | 0.537 |
+| INT8 with per-request FP32 maximum and output rescaling | 1.029 | 0.561 |
+
+The scale comparison reused the same synthetic input and weights. Deriving the scale on each request preserved the numerical screen and cost more than the fixed-scale gain. The FP16 scale reduction appeared on ANE in the compute plan, and the FP32 scale reduction appeared on CPU. The experiment leaves automatic scale selection and full-model qualification open.
+
+A separate public Core AI capability check verified that choosing Neural Engine as the preferred device still allows GPU fallback on this host. Core ML’s CPU-and-Neural-Engine policy provided the GPU-free setting for these tests.
+
+The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).

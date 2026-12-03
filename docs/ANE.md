@@ -116,6 +116,20 @@ Attention decomposition materializes score tensors. Qualification covers the
 registered shapes; other shapes remain experimental. Remaining unsupported
 contrib operations keep their original precision and can execute on CPU.
 
+### Graph eligibility and fallback
+
+| ONNX feature | Current backend behavior |
+|---|---|
+| Standard operators and opsets | FP16 preparation and deterministic replay require one `ai.onnx` opset in the inclusive range 9–23. Each operator also has to satisfy the relevant type and replay checks. |
+| Tensor types and ranks | Preparation requires typed tensor inputs and outputs. The FP16 pass checks each eligible operator’s own contract. Original integer and Boolean shape controls retain their types. Graphs with unsupported declared output types use the original CPU path. |
+| Constants and runtime inputs | Eligible immutable weights can receive FP16 copies. A graph input with an initializer default remains overridable at runtime. |
+| Dynamic shapes | Consistent named dimensions specialize at positive runtime sizes. Anonymous, empty or inconsistent dimensions use the dynamic path. Fixed dimensions are checked against the actual input. |
+| External tensor data | Exact byte ranges are read from files inside the model directory and embedded in the cache. Invalid ranges and paths that escape the directory fail preparation. Changing external bytes invalidates the cache identity. |
+| Control flow and custom operators | Nested graphs, `If`, `Loop`, `Scan`, and operators whose replay semantics are unproven route to the original CPU graph. The two documented Microsoft contrib contracts have dedicated checks. |
+
+These checks define when the plugin can attempt acceleration. Provider support
+and hardware measurements determine which eligible graphs actually use ANE.
+
 ## Shared audio frontend
 
 CPU and ANE tasks use identical WAV decoding and feature preparation. Immutable
@@ -205,6 +219,10 @@ and verifies model/input manifests; Swift/Xcode inspect compute plans and device
 activity. The zero-touch protocol specifies complete tasks, graph-only controls,
 held-out models, quality checks and balanced comparisons. A graph-only speedup
 cannot substitute for a complete-task result.
+
+The [current M5 Max report](../benchmarks/zero-touch-ane-m5-max-current/README.md)
+has the complete-request CPU controls, confirmed CLIP and Whisper milestone,
+matched hardware captures, and measured startup and fallback costs.
 
 The prior [four-model comparison](../benchmarks/generic-ane-m5-max/README.md) and
 [Indra optimized comparison](../benchmarks/indra-ane-optimized-m5-max/README.md)
