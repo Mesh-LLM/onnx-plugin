@@ -627,6 +627,21 @@ The matched captures reproduced the uninstrumented transcript and used the same 
 
 The requested run reproduced the qualified ranking, and both the vision and text encoders executed Core ML partitions. The matched hardware control used identical inputs and worker settings with Core ML restricted to CPU. The latency comparison and the CPU provider diagnostic used original ORT CPU. The requested profile includes CPU operator work even though no whole-graph fallback occurred. [Matched trace, profiles and routing receipts](guarded-clip-hardware-evidence.json.gz)
 
+### Guarded Indra hardware and partition coverage
+
+| Indra `scan` on the frozen confirmation binary | Core ML CPU-only capture | Original ORT CPU diagnostic | Requested CPU + ANE |
+|---|---:|---:|---:|
+| System-wide Neural Engine predictions inside the request window | 0 | — | 902 |
+| Predictions outside that window | 0 | — | 1 |
+| ORT profile events on Core ML / CPU | — | 0 / 23,862 | 549 / 2,199 |
+| Whole-graph CPU routes / attempted calls | — | 225 / 225 | 0 / 222 |
+| Nonfinite candidate retries | — | — | 0 |
+| Executed Core ML partitions joined to a compiled plan | — | — | 106 / 106 |
+| Reported preferred ANE / CPU / GPU placement | — | — | 2,430 / 2,952 / 0 |
+| Operations without device-usage metadata | — | — | 20,406 |
+
+The requested run reproduced the qualified OCR output. The executed partitions span detection, ordering, orientation, script classification, and recognition. The diagnostic ORT CPU control establishes provider attribution. The complete-request timing comparison used the separately qualified Core ML CPU-only path. [Matched trace, profiles and routing receipts](guarded-indra-hardware-evidence.json.gz)
+
 ### Batching inputs with matching shapes
 
 The graph-level pilot compared one batch with four individual calls for the same rows on each execution policy. It used four CLIP label prompts and synthetic OCR crops of the same padded width, with different valid widths supplied to the two Indra graphs. The table reports the geometric mean of the paired speedups across two rounds.
