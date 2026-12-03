@@ -446,7 +446,7 @@ The requested capture returned the exact map from the uninstrumented scan. The m
 
 ### Selecting the precision guard by input shape
 
-The native candidate checks which long attention sites qualify under the actual input dimensions. It rebuilds the guarded graph from the original ONNX snapshot only when the guarded graph qualifies at the same sites. The result is cached per shape, alongside the existing session cache. The scan's derived ONNX was identical to the labeled prototype after excluding the cache key.
+The draft runtime checks which long attention sites qualify under the actual input dimensions. It rebuilds the guarded graph from the original ONNX snapshot when the guarded graph qualifies at the same sites. The result is cached per shape, alongside the existing session cache. The scan's derived ONNX was identical to the labeled prototype after excluding the cache key.
 
 | Native route check | Fixtures | Guarded Core ML compilation | Exact agreement with the bound reference |
 |---|---:|---:|---:|
@@ -456,6 +456,32 @@ The native candidate checks which long attention sites qualify under the actual 
 | CLIP resized scan and MiniLM shape checks | 3 | 0 / 3 | 3 / 3 against the existing outputs |
 
 Each run had a fresh cache directory. The compiled artifact paths identified the selected route for the complete native request. The [route evidence](guarded-attention-route-evidence.json.gz) includes the source patch, derived graph hashes, execution settings, and the reference bindings.
+
+| Fixed-suite pilot | Guarded speedup vs existing CPU + ANE | Guarded speedup vs prior quality-qualified CPU |
+|---|---:|---:|
+| Indra | 0.969× | 1.130× |
+| CLIP | 0.939× | 2.486× |
+| Whisper | 1.046× | 1.334× |
+| Depth Anything | 1.363× | 2.615× |
+| MobileNetV2 | 1.063× | 1.419× |
+| MiniLM | 0.892× | 1.103× |
+| Equal-model aggregate | 1.035× | 1.576× |
+
+The pilot used two balanced fresh-process rounds. Before-and-after outputs matched exactly for every fixture except the large Depth maps. Those maps preserved the fixed region comparisons and matched the guarded maps bound to the independent labeled results. The fixed CPU reference maps matched the earlier reviewed outputs. The pilot uses each model's previously qualified CPU path and leaves the confidence-qualified suite comparison open. [Timing and quality evidence](guarded-attention-route-evidence.json.gz)
+
+| Reserved original ONNX graph | Graph-only CPU | Graph-only requested CPU + ANE | Requested task decisions |
+|---|---:|---:|---:|
+| DistilRoBERTa | 38.827 ms | 11.146 ms | 4 / 4 PASS |
+| ResNet18 | 14.856 ms | 1.199 ms | 3 / 3 PASS |
+
+The reserved inputs and CPU references were bound before the candidate ran. DistilRoBERTa also agreed across batch sizes and padding lengths. These are graph-level checks from the frozen implementation. [Held-out evidence](guarded-attention-route-evidence.json.gz)
+
+| Follow-up CPU control | Prior qualified CPU | Fastest measured guarded CPU-only | Guarded CPU-only fixture check |
+|---|---:|---:|---|
+| Whisper | 342.747 ms | 275.935 ms | PASS at four workers |
+| Depth | 485.073 ms | 290.251 ms | FAIL, fixed scan region ordering |
+
+The follow-up used equal fixture weights and freshly measured CPU requests. The faster quality-passing Whisper result supersedes the prior Whisper control for further qualification. [CPU control evidence](guarded-attention-route-evidence.json.gz)
 
 ### Batching inputs with matching shapes
 
