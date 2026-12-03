@@ -479,6 +479,18 @@ The timing screen reused the registered worker settings per session and covered 
 
 The system-wide trace supports physical ANE use during the parallel request. The [complete OCR evidence](parallel-recognition-evidence.json.gz) retains the build patch, timing cells, output checks, and trace exports.
 
+### Running the CLIP image and text encoders concurrently
+
+An isolated build ran the image encoder in parallel with the text encoder. The experiment paired serial and concurrent encoder schedules with both individual label calls and the existing batched-label prototype. It used the registered images and original ONNX files for every arm. Each concurrent run returned the exact scores of the matching serial schedule.
+
+| Policy | Exact matched score vectors with individual labels | Exact matched score vectors with batched labels | Registered ranking agreement across schedules |
+|---|---:|---:|---:|
+| Original ORT CPU | 12 / 12 | 12 / 12 | 48 / 48 |
+| Core ML CPU-only | 12 / 12 | 12 / 12 | 32 / 48 |
+| Requested CPU + ANE | 12 / 12 | 12 / 12 | 48 / 48 |
+
+Core ML CPU-only retained its existing ranking difference on the resized scan. External compiler activity overlapped both timing runs. The scores support concurrency as a candidate for this workload. Its speedup remains unconfirmed. The [encoder scheduling evidence](clip-encoder-overlap-evidence.json.gz) retains all timings, host activity samples, output comparisons, and the isolated build patch.
+
 ### MiniLM placement across input shapes
 
 The shape screen used the original MiniLM graph and the registered sentences. It varied batch size and the number of masked padding tokens while preserving the valid tokens in each row. The timings measure graph execution and complete output materialization. Retrieval agreement compares each query in the cell with the same original CPU gallery.
