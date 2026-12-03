@@ -403,6 +403,35 @@ An isolated build grouped the four registered label inputs into one call to the 
 | Batched CPU + ANE vs batched original ORT | 1.855× |
 | Maximum batched CPU + ANE cosine difference vs original ORT | 0.001813 |
 
-The prepared CPU-only path changed the full resized-scan ranking with both forms. The experiment used warm requests, collected no physical trace for the batched path, and sampled no concurrent compiler activity. The [complete-request evidence](clip-label-batching-evidence.json.gz) contains the isolated build patch, invoke records, scores, timing samples, and input bindings.
+The prepared CPU-only path changed the full resized-scan ranking with both forms. The timing comparison sampled no concurrent compiler activity. A separate trace used the same batched build, scan and model assets for both policies.
+
+| Batched CLIP scan | Neural Engine predictions inside the request window | Ranking agreement |
+|---|---:|---|
+| Core ML CPU-only | 0 | PASS |
+| Requested CPU + ANE | 5,310 | PASS |
+
+The system-wide trace corroborates physical use during the complete request. It does not resolve the contribution from each encoder. The [complete-request evidence](clip-label-batching-evidence.json.gz) contains the isolated build patch, invocation records, input bindings, timing samples, scores, and trace exports.
+
+### Complete Indra OCR with batched recognition
+
+An isolated build grouped line-recognition calls when they used the same recognizer and had the same padded dimensions. Each input retained its original valid width. Script classification, token decoding, and page ordering used the existing logic. The comparison covered all registered OCR images and their selected CPU worker settings.
+
+| Policy | Individual calls, ms | Batched recognition, ms | Speedup within policy | Fixture agreement, individual / batched |
+|---|---:|---:|---:|---|
+| Original ORT CPU | 182.133 | 199.839 | 0.911× | 12 / 12, 12 / 12 |
+| Core ML CPU-only | 116.115 | 116.331 | 0.998× | 12 / 12, 12 / 12 |
+| Requested CPU + ANE | 96.102 | 187.088 | 0.514× | 12 / 12, 12 / 12 |
+
+Every scan variant regressed under CPU + ANE. The math fixture had little repeated recognition work and was flat. The timed comparison encountered compiler activity during some cells, and the regression recurred in cells with no compiler activity at the sampled boundaries.
+
+| Separate scan profile across three requests | Individual calls | Batched recognition |
+|---|---:|---:|
+| CJK recognizer calls | 90 | 54 |
+| CJK recognizer time inside Core ML provider calls | 303.859 ms | 925.551 ms |
+| CJK recognizer time inside ORT CPU provider calls | 41.985 ms | 40.541 ms |
+| Whole-graph CPU routes reported by the finite guard | 0 | 0 |
+| Mean Core ML provider time per CJK call at padded width 976 | 3.82 ms at batch 1 | 65.13 ms at batch 4 |
+
+The profile locates the largest increase inside the Core ML partitions for batched recognition. These provider timings include host and accelerator work. The [OCR batching evidence](indra-line-batching-evidence.json.gz) contains the isolated build patch, benchmark rows, and scan profiles.
 
 The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
