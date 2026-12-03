@@ -465,4 +465,32 @@ Singleton padding increased latency beyond the original short shape while the pl
 
 The trace is system-wide. The [shape evidence](minilm-shape-placement-evidence.json.gz) includes named tensors, per-process samples, operation preferences, and hardware capture records.
 
+### Layer normalization placement with an FP16 source
+
+The tested Core ML rewrite applies instance normalization to a reshaped tensor to normalize each token over its hidden features, then applies the original affine parameters in FP32. The guarded variant requires a rank-three tensor, normalization over its last axis, compatible constant affine parameters, and an explicit FP16-to-FP32 upstream cast. The variant reuses that half-precision source. Both candidates were tested in isolated compiled caches with the original ONNX file and native MiniLM request boundary.
+
+| MiniLM 4 × 128 complete request | Core ML CPU-only, ms | Requested CPU + ANE, ms | Requested fixture agreement | Normalizations with ANE preference |
+|---|---:|---:|---:|---:|
+| Original cache | 7.435 | 6.242 | 6 / 6 | 0 / 13 |
+| Re-export control | 7.099 | 6.198 | 6 / 6 | 0 / 13 |
+| Guarded instance normalization | 7.103 | 6.087 | 6 / 6 | 13 / 13 |
+
+| Paired comparison of guarded requested path | Speedup | Descriptive 95% interval |
+|---|---:|---:|
+| Against original requested path | 1.027× | 1.012–1.041× |
+| Against re-exported requested path | 1.041× | 1.017–1.077× |
+
+An unrestricted FP32-to-FP16 input cast erased variation below one FP16 step in the stress test. The guarded test used inputs exactly representable in FP16, including tiny, constant, and large finite values. The isolated normalization stress graph was CPU-preferred. The larger full MiniLM partition supplied the ANE preference evidence for the candidate. Captures for the preceding section were taken with the original partition.
+
+| Guarded pattern in retained Core ML export | Eligible normalizations |
+|---|---:|
+| MiniLM, per tested partition | 13 / 13 |
+| Whisper encoder | 9 / 9 |
+| CLIP vision | 25 / 25 |
+| CLIP text | 24 / 24 |
+| Depth Anything, per inspected shape | 5 / 28 |
+| Maximum relative RMS error on nonzero guarded stress outputs | 0.0217% |
+
+The direct Core ML screen also timed both channel-axis layer-normalization variants, which changed retrieval rankings. The rewrite remains an isolated compiler experiment. The [normalization evidence](minilm-normalization-layout-evidence.json.gz) includes both precision screens, complete paired measurements, cache canaries, and the cross-model pattern inventory. [Core ML normalization parameters](https://apple.github.io/coremltools/source/coremltools.converters.mil.mil.ops.defs.html#normalization-ios-17)
+
 The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
