@@ -452,6 +452,26 @@ This direct runtime screen preserved every individual tensor shape and fed the s
 
 The latencies are medians of process-round medians. The speedups use paired ratios. The screen measures compiled partitions under configured compute policies. [Scheduling evidence](independent-prediction-evidence.json.gz) [Apple's Core ML async prediction guide](https://developer.apple.com/videos/play/wwdc2023/10049/)
 
+### Complete Indra OCR with concurrent single-crop calls
+
+An isolated build grouped independent recognizer calls after script classification. Each worker ran the existing recognizer at the crop's original tensor shape and restored the original line order. The staged serial control used the same grouping with one worker. The other arms used independent ORT sessions and reused their compiled caches.
+
+| Complete OCR, equal-fixture warm latency | Original serial, ms | Staged serial, ms | Two workers, ms | Four workers, ms | Four-worker quality |
+|---|---:|---:|---:|---:|---:|
+| Original ORT CPU | 156.984 | 160.972 | 118.366 | 101.470 | 12 / 12 PASS |
+| Core ML CPU-only | 105.247 | 106.275 | 87.514 | 75.174 | 12 / 12 PASS |
+| Requested CPU + ANE | 89.380 | 89.221 | 70.418 | 61.317 | 12 / 12 PASS |
+
+| Four-worker requested path | Result |
+|---|---:|
+| Speedup vs the original requested path | 1.458× |
+| Speedup vs the fastest qualified CPU arm | 1.226× |
+| Peak RSS, original requested | 1,092.59 MiB |
+| Peak RSS, four-worker requested | 1,410.05 MiB |
+| Complete requests with quality agreement across all timed cells | 144 / 144 cells |
+
+The timing screen reused the registered worker settings per session and covered every fixed OCR image. The prototype has a larger resident working set. The comparison is warm and descriptive. The [complete OCR evidence](parallel-recognition-evidence.json.gz) retains the build patch, all timing cells, and output checks.
+
 ### MiniLM placement across input shapes
 
 The shape screen used the original MiniLM graph and the registered sentences. It varied batch size and the number of masked padding tokens while preserving the valid tokens in each row. The timings measure graph execution and complete output materialization. Retrieval agreement compares each query in the cell with the same original CPU gallery.
