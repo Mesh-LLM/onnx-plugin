@@ -493,4 +493,50 @@ An unrestricted FP32-to-FP16 input cast erased variation below one FP16 step in 
 
 The direct Core ML screen also timed both channel-axis layer-normalization variants, which changed retrieval rankings. The rewrite remains an isolated compiler experiment. The [normalization evidence](minilm-normalization-layout-evidence.json.gz) includes both precision screens, complete paired measurements, cache canaries, and the cross-model pattern inventory. [Core ML normalization parameters](https://apple.github.io/coremltools/source/coremltools.converters.mil.mil.ops.defs.html#normalization-ios-17)
 
+### Guarded normalization on Whisper, CLIP, and Depth Anything
+
+The same rewrite ran through the ordinary plugin entry point on original ONNX bundles with separately compiled caches. Both controls ran the same requests. The re-export control passed the same eligible partitions through the Core ML serialization and compilation steps. Cache load canaries verified the replaced paths before timing.
+
+| Complete request | Original cache, ms | Re-export control, ms | Guarded normalization, ms | Guarded quality |
+|---|---:|---:|---:|---|
+| Whisper | 86.744 | 86.946 | 86.475 | 9 / 9 PASS |
+| CLIP | 27.788 | 27.606 | 27.942 | 6 / 9 PASS |
+| Depth Anything | 82.077 | 92.853 | 84.263 | 9 / 9 UNPROVEN |
+
+The table uses equal-fixture geometric means of process medians. Whisper's transcripts agreed. CLIP's resized scan changed label ordering, and the guarded Depth maps passed the region checks but changed from the previously independently reviewed maps. The original-cache and re-export controls passed quality on every fixture.
+
+| CLIP resized scan, selective rewrite | Median request, ms | Ranking agreement |
+|---|---:|---:|
+| Text encoder only | 28.511 | 4 / 4 |
+| Vision encoder only | 28.545 | 0 / 4 |
+
+The vision-only rewrite reproduced the swap between the two lowest-scoring labels. On the previously sealed DA-2K labels, guarded normalization agreed with the current requested path on every decision, including the pair on which both differed from original CPU.
+
+| DA-2K reference or candidate | Correct labeled pairs |
+|---|---:|
+| Original ONNX on CPU | 116 / 125 |
+| Current requested path | 115 / 125 |
+| Guarded normalization | 115 / 125 |
+| Guarded decisions changed from current requested path | 0 / 125 |
+
+The registered zero-CPU-correct-loss criterion failed. The labeled observations do not replace independent structural review of the fixed-suite maps.
+
+### Ordinary ONNX compilation of the normalization rewrite
+
+An isolated prototype applied the same structural rewrite to cache-derived ONNX graphs before ordinary Core ML compilation. Original publisher artifacts and public tensor contracts were held fixed. Shape proofs came from ONNX inference and ORT's CPU metadata session.
+
+| Complete request, requested CPU + ANE | Original cache, ms | Rewritten ONNX cache, ms | Fixture agreement | Instance normalizations preferred on ANE |
+|---|---:|---:|---:|---:|
+| MiniLM, batch 4 and length 128 | 6.379 | 6.064 | 3 / 3 | 13 / 13 |
+| Whisper, original clip | 83.246 | 82.754 | 3 / 3 | 9 / 9 |
+
+The ordinary ONNX Runtime exporter serialized epsilon in FP16 for these rewrites. The constant-input probe exercised the same emitted operator and confirmed a numerical failure when epsilon rounded to zero.
+
+| Constant-input probe | ONNX epsilon | Emitted FP16 epsilon | Nonfinite values in compiled output | Nonfinite CPU retries |
+|---|---:|---:|---:|---:|
+| Tiny epsilon | 1e-12 | 0 | 196,608 | 1 |
+| Representable epsilon | 1e-5 | 1.00136e-5 | 0 | 0 |
+
+The finite guard recovered the probe on the CPU path. The FP16 underflow and the CLIP ranking failure rule out this rewrite as a general default. The [cross-model evidence](normalization-cross-model-evidence.json.gz) retains the timings, full quality checks, compilation plans, artifact bindings, and stress-probe outputs. [ONNX InstanceNormalization specification](https://onnx.ai/onnx/operators/onnx__InstanceNormalization.html)
+
 The [evidence bundle](evidence.json.gz) contains per-process samples, startup results, window audit measurements, and hashes for the larger native artifacts. The current suite misses the stronger CPU comparison target. Full-suite hardware attribution and fresh held-out ANE validation remain open. Prior captures already document MiniLM input shapes that produced no observable ANE work. See the [retained MiniLM observations](../zero-touch-ane-m5-max-v14/hardware-observations/README.md).
