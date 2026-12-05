@@ -3,12 +3,241 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use anyhow::Result;
 use half::f16;
-use onnx_protobuf::{GraphProto, ModelProto, NodeProto, TensorProto, ValueInfoProto, type_proto};
+use onnx_protobuf::{
+    GraphProto, ModelProto, NodeProto, TensorProto, ValueInfoProto, attribute_proto::AttributeType,
+    tensor_proto::DataLocation, tensor_shape_proto::dimension, type_proto,
+};
 
 const FLOAT: i32 = 1;
+const INT32: i32 = 6;
 const INT64: i32 = 7;
 const BOOL: i32 = 9;
 const FLOAT16: i32 = 10;
+
+/// Core ML can return the wrong row for a valid negative Gather index. Convert
+/// only statically bounded literals, keeping a private copy for each axis size.
+pub(super) fn canonicalize_negative_gather_indices(model: &mut ModelProto) -> usize {
+    if !model.functions.is_empty()
+        || !model.training_info.is_empty()
+        || !model.opset_import.iter().any(|entry| {
+            (entry.domain.is_empty() || entry.domain == "ai.onnx") && entry.version >= 11
+        })
+    {
+        return 0;
+    }
+    let Some(graph) = model.graph.as_mut() else {
+        return 0;
+    };
+    if !graph.sparse_initializer.is_empty()
+        || graph.node.iter().any(|node| {
+            node.attribute
+                .iter()
+                .any(|attr| attr.g.is_some() || !attr.graphs.is_empty())
+        })
+    {
+        return 0;
+    }
+
+    let public = graph
+        .input
+        .iter()
+        .map(|value| value.name.as_str())
+        .collect::<BTreeSet<_>>();
+    let mut literals = graph
+        .initializer
+        .iter()
+        .map(|tensor| (tensor.name.as_str(), tensor))
+        .collect::<BTreeMap<_, _>>();
+    let mut shape_aliases = BTreeMap::new();
+    for node in &graph.node {
+        if !standard(node) || !node.overload.is_empty() {
+            continue;
+        }
+        if node.op_type == "Constant"
+            && node.input.is_empty()
+            && let [output] = node.output.as_slice()
+            && let [attr] = node.attribute.as_slice()
+            && attr.name == "value"
+            && attr.type_.enum_value() == Ok(AttributeType::TENSOR)
+            && let Some(tensor) = attr.t.as_ref()
+        {
+            literals.insert(output.as_str(), tensor);
+        }
+        if matches!(node.op_type.as_str(), "Cast" | "Identity")
+            && let [input] = node.input.as_slice()
+            && let [output] = node.output.as_slice()
+        {
+            shape_aliases.insert(output.as_str(), input.as_str());
+        }
+    }
+
+    let mut names = Names::new(graph);
+    let mut copies = BTreeMap::new();
+    let mut initializers = Vec::new();
+    let mut replacements = Vec::new();
+    for (index, node) in graph.node.iter().enumerate() {
+        if !standard(node)
+            || !node.overload.is_empty()
+            || node.op_type != "Gather"
+            || node.output.len() != 1
+        {
+            continue;
+        }
+        let [data, indices] = node.input.as_slice() else {
+            continue;
+        };
+        let axis = match node.attribute.as_slice() {
+            [] => 0,
+            [attr] if attr.name == "axis" && attr.type_.enum_value() == Ok(AttributeType::INT) => {
+                attr.i
+            }
+            _ => continue,
+        };
+        if public.contains(indices.as_str()) {
+            continue;
+        }
+        let Some(&literal) = literals.get(indices.as_str()) else {
+            continue;
+        };
+        let Some(extent) = gather_axis_extent(graph, &literals, &shape_aliases, data, axis) else {
+            continue;
+        };
+        let name = if let Some(name) = copies.get(&(indices.as_str(), extent)) {
+            String::clone(name)
+        } else {
+            let Some(mut rewritten) = canonical_indices(literal, extent) else {
+                continue;
+            };
+            let name = names.fresh("gather_indices");
+            rewritten.name.clone_from(&name);
+            copies.insert((indices.as_str(), extent), name.clone());
+            initializers.push(rewritten);
+            name
+        };
+        replacements.push((index, name));
+    }
+    for (index, name) in &replacements {
+        graph.node[*index].input[1].clone_from(name);
+    }
+    graph.initializer.extend(initializers);
+    replacements.len()
+}
+
+fn gather_axis_extent<'a>(
+    graph: &GraphProto,
+    literals: &BTreeMap<&str, &TensorProto>,
+    shape_aliases: &BTreeMap<&str, &'a str>,
+    mut data: &'a str,
+    axis: i64,
+) -> Option<i64> {
+    for _ in 0..=shape_aliases.len() {
+        if let Some(extent) = declared_axis_extent(graph, literals, data, axis) {
+            return Some(extent);
+        }
+        data = shape_aliases.get(data)?;
+    }
+    None
+}
+
+fn declared_axis_extent(
+    graph: &GraphProto,
+    literals: &BTreeMap<&str, &TensorProto>,
+    data: &str,
+    axis: i64,
+) -> Option<i64> {
+    let relative_axis = |rank: usize| {
+        let rank = i64::try_from(rank).ok()?;
+        let axis = if axis < 0 {
+            rank.checked_add(axis)?
+        } else {
+            axis
+        };
+        usize::try_from(axis).ok()
+    };
+    if let Some(info) = graph
+        .input
+        .iter()
+        .chain(&graph.value_info)
+        .find(|info| info.name == data)
+    {
+        let type_proto::Value::TensorType(tensor) = info.type_.as_ref()?.value.as_ref()? else {
+            return None;
+        };
+        let dims = &tensor.shape.as_ref()?.dim;
+        let dimension::Value::DimValue(extent) =
+            dims.get(relative_axis(dims.len())?)?.value.as_ref()?
+        else {
+            return None;
+        };
+        return (*extent > 0).then_some(*extent);
+    }
+    let dims = &literals.get(data)?.dims;
+    let extent = *dims.get(relative_axis(dims.len())?)?;
+    (extent > 0).then_some(extent)
+}
+
+fn canonical_indices(tensor: &TensorProto, extent: i64) -> Option<TensorProto> {
+    if tensor.segment.is_some()
+        || !tensor.external_data.is_empty()
+        || tensor.data_location.enum_value() != Ok(DataLocation::DEFAULT)
+    {
+        return None;
+    }
+    let count = tensor.dims.iter().try_fold(1_usize, |count, &dim| {
+        count.checked_mul(usize::try_from(dim).ok()?)
+    })?;
+    let entries = match tensor.data_type {
+        INT32 if !tensor.raw_data.is_empty() => tensor
+            .raw_data
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .map(|&bytes| i64::from(i32::from_le_bytes(bytes)))
+            .collect::<Vec<_>>(),
+        INT64 if !tensor.raw_data.is_empty() => tensor
+            .raw_data
+            .as_chunks::<8>()
+            .0
+            .iter()
+            .map(|&bytes| i64::from_le_bytes(bytes))
+            .collect::<Vec<_>>(),
+        INT32 => tensor
+            .int32_data
+            .iter()
+            .map(|&entry| i64::from(entry))
+            .collect(),
+        INT64 => tensor.int64_data.clone(),
+        _ => return None,
+    };
+    let element_bytes = if tensor.data_type == INT32 { 4 } else { 8 };
+    if entries.len() != count
+        || (!tensor.raw_data.is_empty()
+            && tensor.raw_data.len() != count.checked_mul(element_bytes)?)
+        || !entries.iter().any(|&entry| entry < 0)
+        || entries
+            .iter()
+            .any(|entry| !(-extent..extent).contains(entry))
+    {
+        return None;
+    }
+    let values = entries
+        .into_iter()
+        .map(|entry| if entry < 0 { entry + extent } else { entry });
+    let mut result = TensorProto {
+        dims: tensor.dims.clone(),
+        data_type: tensor.data_type,
+        ..Default::default()
+    };
+    if tensor.data_type == INT32 {
+        result.int32_data = values
+            .map(i32::try_from)
+            .collect::<Result<Vec<_>, _>>()
+            .ok()?;
+    } else {
+        result.int64_data = values.collect();
+    }
+    Some(result)
+}
 
 /// Replace flat standard-domain HardSwish (opset >=14) with arithmetic and Clip.
 /// Unknown types, nonstandard operators and unsupported definitions remain
@@ -365,6 +594,101 @@ mod tests {
         tensor_shape_proto::{Dimension, dimension},
     };
     use protobuf::{EnumOrUnknown, MessageField};
+
+    #[test]
+    fn gather_keeps_the_original_literal_and_reuses_canonical_indices_by_extent() {
+        let literal = TensorProto {
+            name: "rows".into(),
+            dims: vec![3],
+            data_type: INT32,
+            raw_data: [-1_i32, 0, -3]
+                .into_iter()
+                .flat_map(i32::to_le_bytes)
+                .collect(),
+            ..Default::default()
+        };
+        let mut model = ModelProto {
+            opset_import: vec![OperatorSetIdProto {
+                version: 17,
+                ..Default::default()
+            }],
+            graph: MessageField::some(GraphProto {
+                input: vec![value("x", FLOAT, 4), value("y", FLOAT, 6)],
+                initializer: vec![literal.clone()],
+                node: vec![
+                    node("Gather", &["x", "rows"], "first"),
+                    cast("x", "half_x", FLOAT16),
+                    NodeProto {
+                        attribute: vec![AttributeProto {
+                            name: "axis".into(),
+                            i: -1,
+                            type_: EnumOrUnknown::new(AttributeType::INT),
+                            ..Default::default()
+                        }],
+                        ..node("Gather", &["half_x", "rows"], "second")
+                    },
+                    node("Gather", &["y", "rows"], "third"),
+                    node("Identity", &["rows"], "published_rows"),
+                ],
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        assert_eq!(canonicalize_negative_gather_indices(&mut model), 3);
+        assert_eq!(canonicalize_negative_gather_indices(&mut model), 0);
+        let graph = model.graph.as_ref().unwrap();
+        assert_eq!(graph.initializer[0], literal);
+        assert_eq!(graph.initializer[1].int32_data, [3, 0, 1]);
+        assert_eq!(graph.initializer[2].int32_data, [5, 0, 3]);
+        assert_eq!(graph.node[0].input[1], graph.node[2].input[1]);
+        assert_ne!(graph.node[2].input[1], graph.node[3].input[1]);
+        assert_eq!(graph.node[4].input[0], "rows");
+    }
+
+    #[test]
+    fn gather_keeps_unknown_bounds_public_indices_and_out_of_range_errors() {
+        let mut dynamic = value("dynamic", FLOAT, 4);
+        let Some(type_proto::Value::TensorType(tensor)) =
+            dynamic.type_.as_mut().unwrap().value.as_mut()
+        else {
+            unreachable!();
+        };
+        tensor.shape.as_mut().unwrap().dim[0].value =
+            Some(dimension::Value::DimParam("width".into()));
+        let rows = |name: &str, data: i64| TensorProto {
+            name: name.into(),
+            dims: vec![1],
+            data_type: INT64,
+            int64_data: vec![data],
+            ..Default::default()
+        };
+        let mut model = ModelProto {
+            opset_import: vec![OperatorSetIdProto {
+                version: 17,
+                ..Default::default()
+            }],
+            graph: MessageField::some(GraphProto {
+                input: vec![
+                    value("known", FLOAT, 4),
+                    dynamic,
+                    value("override", INT64, 1),
+                ],
+                initializer: vec![rows("override", -1), rows("valid", -4), rows("invalid", -5)],
+                node: vec![
+                    node("Gather", &["dynamic", "valid"], "unbound"),
+                    node("Gather", &["known", "override"], "overridable"),
+                    node("Gather", &["known", "invalid"], "invalid_output"),
+                    node("Gather", &["known", "valid"], "valid_output"),
+                ],
+                ..Default::default()
+            }),
+            ..Default::default()
+        };
+        let unchanged = model.graph.node[..3].to_vec();
+        assert_eq!(canonicalize_negative_gather_indices(&mut model), 1);
+        assert_eq!(model.graph.node[..3], unchanged);
+        assert_eq!(model.graph.initializer.last().unwrap().int64_data, [0]);
+    }
 
     fn value(name: &str, kind: i32, count: usize) -> ValueInfoProto {
         ValueInfoProto {

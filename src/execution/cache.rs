@@ -204,9 +204,23 @@ pub(super) fn prepare(path: &Path) -> Result<(PathBuf, String)> {
     Ok((target, identity))
 }
 /// No node DCE: even inputs of dead nodes remain roots. Unsupported scopes or
-/// opaque contracts leave the entire initializer list untouched. This runs only
-/// on the derived cache copy; original files and original CPU snapshots survive.
+/// opaque contracts leave the entire initializer list untouched.
 fn prune_unused_initializers(model: &mut ModelProto) -> usize {
+    let Some(roots) = flat_graph_references(model) else {
+        return 0;
+    };
+    let Some(graph) = model.graph.as_mut() else {
+        return 0;
+    };
+    let before = graph.initializer.len();
+    graph
+        .initializer
+        .retain(|tensor| roots.contains(&tensor.name));
+    before - graph.initializer.len()
+}
+
+/// Validate flat graph references before changing which values are retained.
+fn flat_graph_references(model: &ModelProto) -> Option<BTreeSet<String>> {
     use onnx_protobuf::attribute_proto::AttributeType;
     let unknown =
         |fields: &protobuf::SpecialFields| fields.unknown_fields().iter().next().is_some();
@@ -214,7 +228,7 @@ fn prune_unused_initializers(model: &mut ModelProto) -> usize {
         || !model.training_info.is_empty()
         || unknown(&model.special_fields)
     {
-        return 0;
+        return None;
     }
     let versions = model
         .opset_import
@@ -229,16 +243,14 @@ fn prune_unused_initializers(model: &mut ModelProto) -> usize {
             .iter()
             .any(|opset| unknown(&opset.special_fields))
     {
-        return 0;
+        return None;
     }
-    let Some(graph) = model.graph.as_ref() else {
-        return 0;
-    };
+    let graph = model.graph.as_ref()?;
     if !graph.sparse_initializer.is_empty()
         || !graph.quantization_annotation.is_empty()
         || unknown(&graph.special_fields)
     {
-        return 0;
+        return None;
     }
     let tensor_unsupported = |tensor: &TensorProto| {
         unknown(&tensor.special_fields)
@@ -250,7 +262,7 @@ fn prune_unused_initializers(model: &mut ModelProto) -> usize {
     let mut roots = BTreeSet::new();
     for input in &graph.input {
         if input.name.is_empty() || !known.insert(input.name.clone()) {
-            return 0;
+            return None;
         }
         roots.insert(input.name.clone()); // Graph-input initializer defaults are overridable.
     }
@@ -260,7 +272,7 @@ fn prune_unused_initializers(model: &mut ModelProto) -> usize {
             || !initializers.insert(tensor.name.clone())
             || tensor_unsupported(tensor)
         {
-            return 0;
+            return None;
         }
         known.insert(tensor.name.clone());
     }
@@ -270,22 +282,22 @@ fn prune_unused_initializers(model: &mut ModelProto) -> usize {
             || matches!(node.op_type.as_str(), "If" | "Loop" | "Scan")
             || unknown(&node.special_fields)
         {
-            return 0;
+            return None;
         }
         for name in node.input.iter().filter(|name| !name.is_empty()) {
             if !known.contains(name) {
-                return 0;
+                return None;
             } // Reject unresolved/forward/lexical input references.
             roots.insert(name.clone());
         }
         for name in node.output.iter().filter(|name| !name.is_empty()) {
             if !known.insert(name.clone()) {
-                return 0;
+                return None;
             } // Reject ambiguous producers/initializer collisions.
         }
         for attribute in &node.attribute {
             let Ok(kind) = attribute.type_.enum_value() else {
-                return 0;
+                return None;
             };
             if unknown(&attribute.special_fields)
                 || !attribute.ref_attr_name.is_empty()
@@ -306,11 +318,11 @@ fn prune_unused_initializers(model: &mut ModelProto) -> usize {
                         | AttributeType::TYPE_PROTOS
                 )
             {
-                return 0;
+                return None;
             }
             for tensor in attribute.t.as_ref().into_iter().chain(&attribute.tensors) {
                 if tensor_unsupported(tensor) {
-                    return 0;
+                    return None;
                 }
                 // Tensor-attribute names are separate scopes, but retaining any
                 // exact collision also avoids disturbing descriptor associations.
@@ -322,22 +334,58 @@ fn prune_unused_initializers(model: &mut ModelProto) -> usize {
     }
     for output in &graph.output {
         if output.name.is_empty() || !known.contains(&output.name) {
-            return 0;
+            return None;
         }
         roots.insert(output.name.clone()); // An initializer itself can be a public output.
     }
     roots.extend(graph.value_info.iter().map(|value| value.name.clone()));
-    let Some(graph) = model.graph.as_mut() else {
-        return 0;
-    };
-    let before = graph.initializer.len();
-    graph
-        .initializer
-        .retain(|tensor| roots.contains(&tensor.name));
-    before - graph.initializer.len()
+    Some(roots)
 }
 
-fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
+/// Keep only the dependencies of the outputs a private consumer reads.
+fn project_outputs(model: &mut ModelProto, outputs: &[&str], retry_safe: bool) -> Option<usize> {
+    if outputs.is_empty() || !retry_safe || flat_graph_references(model).is_none() {
+        return None;
+    }
+    let graph = model.graph.as_mut()?;
+    let declared = graph
+        .output
+        .iter()
+        .map(|output| output.name.as_str())
+        .collect::<BTreeSet<_>>();
+    let requested = outputs.iter().copied().collect::<BTreeSet<_>>();
+    if declared.len() != graph.output.len()
+        || requested.len() != outputs.len()
+        || requested.len() == declared.len()
+        || !requested.is_subset(&declared)
+    {
+        return None;
+    }
+
+    let before = graph.node.len();
+    let mut live = outputs
+        .iter()
+        .map(|name| (*name).to_owned())
+        .collect::<BTreeSet<_>>();
+    graph.node.reverse();
+    graph.node.retain(|node| {
+        if !node.output.iter().any(|name| live.contains(name)) {
+            return false;
+        }
+        live.extend(node.input.iter().filter(|name| !name.is_empty()).cloned());
+        live.extend(node.output.iter().filter(|name| !name.is_empty()).cloned());
+        true
+    });
+    graph.node.reverse();
+    graph
+        .output
+        .retain(|output| requested.contains(output.name.as_str()));
+    live.extend(graph.input.iter().map(|input| input.name.clone()));
+    graph.value_info.retain(|value| live.contains(&value.name));
+    Some(before - graph.node.len())
+}
+
+pub(super) fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
     use std::io::Write;
     let mut file =
         tempfile::NamedTempFile::new_in(path.parent().context("cache path has no parent")?)?;
@@ -351,6 +399,7 @@ fn atomic_write(path: &Path, bytes: &[u8]) -> Result<()> {
 pub(super) fn prepare_ane(
     path: &Path,
     format: super::CoreMlFormat,
+    outputs: &[&str],
 ) -> Result<(PathBuf, PathBuf, String, super::PreparationInfo, bool)> {
     const VERSION: &str = "generic-fp16-v1";
     let (embedded, source_identity) = prepare(path)?;
@@ -370,7 +419,12 @@ pub(super) fn prepare_ane(
         ]
         .concat(),
     );
-    let identity = digest(format!("{VERSION}:{compiler}:{format:?}:{source_identity}").as_bytes());
+    let base = format!("{VERSION}:{compiler}:{format:?}:{source_identity}");
+    let identity = if outputs.is_empty() {
+        digest(base.as_bytes())
+    } else {
+        digest(&serde_json::to_vec(&(base, outputs))?)
+    };
     let directory = root()?.join("prepared").join(&identity);
     std::fs::create_dir_all(&directory)?;
     let target = directory.join(path.file_name().context("graph has no filename")?);
@@ -390,7 +444,7 @@ pub(super) fn prepare_ane(
         return Ok((target, original, identity, info, attention_candidate));
     }
     let source_bytes = std::fs::read(embedded)?;
-    let (mut model, info) = prepare_model(&source_bytes, format, false)?;
+    let (mut model, info) = prepare_model(&source_bytes, format, false, outputs)?;
 
     model
         .metadata_props
@@ -429,9 +483,11 @@ fn prepare_model(
     bytes: &[u8],
     format: super::CoreMlFormat,
     guard_long_attention: bool,
+    outputs: &[&str],
 ) -> Result<(ModelProto, super::PreparationInfo)> {
     let mut model = ModelProto::parse_from_bytes(bytes)?;
     let safety = super::safety::assess(&model);
+    let projected = project_outputs(&mut model, outputs, safety.retry_safe);
     let control_flow = model.graph.as_ref().is_some_and(|graph| {
         graph.node.iter().any(|node| {
             matches!(node.op_type.as_str(), "If" | "Loop" | "Scan")
@@ -445,12 +501,19 @@ fn prepare_model(
     let lowered_attention = super::attention::lower_multi_head_attention(&mut model)?;
     let skip_norm_report = super::skip_layer_norm::lower_skip_layer_norm(&mut model)?;
     let lowered_skip_norms = skip_norm_report.lowered_nodes;
+    let canonical_gathers = if matches!(format, super::CoreMlFormat::MlProgram) {
+        super::normalize::canonicalize_negative_gather_indices(&mut model)
+    } else {
+        0
+    };
     let normalized_nodes = fused_norms
         + lowered_attention
         + lowered_skip_norms
+        + canonical_gathers
         + explicit_convolution_padding(&mut model)
         + super::normalize::lower_hardswish(&mut model)?;
     let mut info = super::PreparationInfo {
+        source_graph_bytes: bytes.len(),
         normalized_nodes,
         precision: "original".into(),
         shape_specialization: !control_flow,
@@ -499,6 +562,16 @@ fn prepare_model(
         );
     }
     info.reasons.extend(safety.reasons);
+    if canonical_gathers > 0 {
+        info.reasons.push(format!(
+            "Canonicalized negative constant indices on {canonical_gathers} statically bounded Gather operators"
+        ));
+    }
+    if let Some(removed) = projected {
+        info.reasons.push(format!(
+            "Removed {removed} nodes outside the requested output dependencies"
+        ));
+    }
     // Eligibility/precision policy above stays unchanged; only remove serialized
     // storage proven unreferenced in a supported flat graph after lowering.
     let pruned = prune_unused_initializers(&mut model);
@@ -519,6 +592,7 @@ pub(super) fn specialize_long_attention(
     original: &Path,
     base_identity: &str,
     dimensions: &[(String, i64)],
+    outputs: &[&str],
 ) -> Result<Option<AttentionVariant>> {
     let identity = digest(&serde_json::to_vec(&(
         "guarded-long-attention-v1",
@@ -559,7 +633,7 @@ pub(super) fn specialize_long_attention(
     }
 
     let bytes = std::fs::read(original).context("read original ONNX for guarded attention")?;
-    let (mut model, _) = prepare_model(&bytes, super::CoreMlFormat::MlProgram, true)?;
+    let (mut model, _) = prepare_model(&bytes, super::CoreMlFormat::MlProgram, true, outputs)?;
     if !super::long_attention::lower(&mut model, dimensions, &eligible_outputs)? {
         atomic_write(&receipt, b"null")?;
         return Ok(None);
@@ -1022,6 +1096,51 @@ mod prune_tests {
             }),
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn output_projection_preserves_shared_dependencies_and_input_contract() {
+        let mut model = fixture();
+        let graph = model.graph.as_mut().unwrap();
+        graph.input.push(value("unused_input"));
+        graph.output.extend([value("activated"), value("hidden")]);
+        graph.value_info.push(value("projected"));
+        let expected_inputs = graph.input.clone();
+        let expected_outputs = graph.output[1..].to_vec();
+        let expected_nodes = graph.node[..2].to_vec();
+
+        assert_eq!(
+            project_outputs(&mut model, &["hidden", "activated"], true),
+            Some(2)
+        );
+        assert_eq!(prune_unused_initializers(&mut model), 2);
+        let graph = model.graph.as_ref().unwrap();
+        assert_eq!(graph.input, expected_inputs);
+        assert_eq!(graph.output, expected_outputs);
+        assert_eq!(graph.node, expected_nodes);
+        assert!(graph.value_info.is_empty());
+    }
+
+    #[test]
+    fn output_projection_leaves_unproven_contracts_intact() {
+        let mut model = fixture();
+        model.graph.as_mut().unwrap().output.push(value("hidden"));
+        let original = model.clone();
+        for names in [
+            &[][..],
+            &["hidden", "hidden"],
+            &["missing"],
+            &["hidden", "y"],
+        ] {
+            assert_eq!(project_outputs(&mut model, names, true), None);
+            assert_eq!(model, original);
+        }
+        assert_eq!(project_outputs(&mut model, &["hidden"], false), None);
+        assert_eq!(model, original);
+        model.graph.as_mut().unwrap().node[0].input[0] = "unresolved".into();
+        let unresolved = model.clone();
+        assert_eq!(project_outputs(&mut model, &["hidden"], true), None);
+        assert_eq!(model, unresolved);
     }
 
     #[test]

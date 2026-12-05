@@ -14,6 +14,7 @@ use protobuf::{EnumOrUnknown, MessageField};
 use serde::Serialize;
 
 const FLOAT: i32 = 1;
+const INT32: i32 = 6;
 const INT64: i32 = 7;
 const BOOL: i32 = 9;
 const FLOAT16: i32 = 10;
@@ -32,6 +33,222 @@ pub(super) struct Report {
 /// The caller owns any filesystem/cache writes; this function performs none.
 pub(super) fn lower(model: &mut ModelProto) -> Result<Report> {
     lower_with_policy(model, true)
+}
+
+/// Round a private, fixed-graph candidate to FP16, including its internal
+/// boundaries. The caller must separately qualify the numerical change.
+pub(super) fn lower_private_fp16(model: &mut ModelProto) -> Result<()> {
+    preflight(model).map_err(anyhow::Error::msg)?;
+    let graph = model
+        .graph
+        .as_mut()
+        .ok_or_else(|| anyhow::anyhow!("missing private FP16 graph"))?;
+    let lower_dtype = |kind: &mut i32| -> Result<()> {
+        match *kind {
+            FLOAT => *kind = FLOAT16,
+            FLOAT16 | INT64 | BOOL | INT32 => {}
+            _ => anyhow::bail!("unsupported tensor type in private FP16 graph: {kind}"),
+        }
+        Ok(())
+    };
+    let lower_tensor = |tensor: &mut TensorProto| -> Result<()> {
+        if tensor.data_type == FLOAT {
+            return convert_tensor(tensor).map_err(anyhow::Error::msg);
+        }
+        anyhow::ensure!(
+            tensor.external_data.is_empty() && tensor.data_location.value() == 0,
+            "private FP16 graph requires embedded tensors"
+        );
+        lower_dtype(&mut tensor.data_type)
+    };
+    for value in graph
+        .input
+        .iter_mut()
+        .chain(&mut graph.output)
+        .chain(&mut graph.value_info)
+    {
+        let Some(type_proto::Value::TensorType(tensor)) =
+            value.type_.as_mut().and_then(|ty| ty.value.as_mut())
+        else {
+            anyhow::bail!("private FP16 graph requires tensor values");
+        };
+        lower_dtype(&mut tensor.elem_type)?;
+    }
+    for tensor in &mut graph.initializer {
+        lower_tensor(tensor)?;
+    }
+    for node in &mut graph.node {
+        anyhow::ensure!(
+            standard(node)
+                && matches!(
+                    node.op_type.as_str(),
+                    "Add"
+                        | "Cast"
+                        | "Concat"
+                        | "Constant"
+                        | "Conv"
+                        | "Div"
+                        | "Erf"
+                        | "Gather"
+                        | "Gemm"
+                        | "Identity"
+                        | "MatMul"
+                        | "Mul"
+                        | "Pow"
+                        | "ReduceMean"
+                        | "Relu"
+                        | "Reshape"
+                        | "Shape"
+                        | "Slice"
+                        | "Softmax"
+                        | "Sqrt"
+                        | "Squeeze"
+                        | "Sub"
+                        | "Tanh"
+                        | "Transpose"
+                        | "Unsqueeze"
+                ),
+            "unsupported private FP16 operation {}",
+            node.op_type
+        );
+        for attribute in &mut node.attribute {
+            if let Some(tensor) = attribute.t.as_mut() {
+                lower_tensor(tensor)?;
+            }
+            if node.op_type == "Cast" && attribute.name == "to" {
+                let mut kind = i32::try_from(attribute.i)?;
+                lower_dtype(&mut kind)?;
+                attribute.i = i64::from(kind);
+            }
+            anyhow::ensure!(
+                node.op_type != "Constant" || attribute.name == "value" && attribute.t.is_some(),
+                "private FP16 graph requires tensor-form constants"
+            );
+        }
+    }
+    Ok(())
+}
+
+/// Preserve the original normalization precision inside a private FP16 graph.
+/// Match the original formula first so the promotion remains local to proven
+/// reductions, centering, scaling and their immutable constants.
+pub(super) fn lower_private_fp16_with_full_norm(model: &mut ModelProto) -> Result<()> {
+    let (layers, opset) = super::layer_norm::float32_layer_norms(model);
+    let layers = layers
+        .into_iter()
+        .filter_map(|(position, layer)| {
+            let scale = layer.immutable_scale?;
+            Some((position, layer.input, scale, layer.epsilon))
+        })
+        .collect::<Vec<_>>();
+    anyhow::ensure!(
+        !layers.is_empty(),
+        "no complete FP32 normalization to retain"
+    );
+    let source = model
+        .graph
+        .as_ref()
+        .expect("layer matcher checks the graph");
+    let scales: BTreeMap<_, _> = source
+        .initializer
+        .iter()
+        .filter(|tensor| layers.iter().any(|(_, _, scale, _)| *scale == tensor.name))
+        .map(|tensor| (tensor.name.clone(), tensor.clone()))
+        .collect();
+    anyhow::ensure!(
+        layers
+            .iter()
+            .all(|(_, _, scale, _)| scales.contains_key(scale))
+    );
+    lower_private_fp16(model)?;
+    let graph = model
+        .graph
+        .as_mut()
+        .expect("private precision lowering checks the graph");
+    let mut names = Names::new(graph);
+    let scales = scales
+        .into_iter()
+        .map(|(original, mut tensor)| {
+            tensor.name = names.fresh("normalization_scale");
+            let name = tensor.name.clone();
+            graph.initializer.push(tensor);
+            (original, name)
+        })
+        .collect::<BTreeMap<_, _>>();
+    let axis = names.fresh("normalization_axis");
+    if opset >= 18 {
+        graph.initializer.push(TensorProto {
+            name: axis.clone(),
+            dims: vec![1],
+            data_type: INT64,
+            int64_data: vec![-1],
+            ..Default::default()
+        });
+    }
+    let mut layers = layers.into_iter().peekable();
+    for (index, node) in std::mem::take(&mut graph.node).into_iter().enumerate() {
+        if layers
+            .peek()
+            .is_none_or(|(position, ..)| *position != index)
+        {
+            graph.node.push(node);
+            continue;
+        }
+        let (_, source_input, scale, source_epsilon) =
+            layers.next().expect("the matching layer was just observed");
+        let scale = &scales[&scale];
+        let epsilon = names.fresh("normalization_epsilon");
+        graph.initializer.push(TensorProto {
+            name: epsilon.clone(),
+            data_type: FLOAT,
+            float_data: vec![source_epsilon],
+            ..Default::default()
+        });
+        let [
+            input,
+            mean,
+            centered,
+            square,
+            variance,
+            regularized,
+            deviation,
+            normalized,
+            scaled,
+        ] = [(); 9].map(|_| names.fresh("normalization_f32"));
+        let emit = |op: &str, operands: &[&str], output: &str| NodeProto {
+            op_type: op.into(),
+            input: operands.iter().map(|value| (*value).to_owned()).collect(),
+            output: vec![output.to_owned()],
+            ..Default::default()
+        };
+        let reduce = |value: &str, output: &str| {
+            let mut node = emit("ReduceMean", &[value], output);
+            if opset >= 18 {
+                node.input.push(axis.clone());
+            } else {
+                node.attribute.push(AttributeProto {
+                    name: "axes".into(),
+                    type_: EnumOrUnknown::new(AttributeType::INTS),
+                    ints: vec![-1],
+                    ..Default::default()
+                });
+            }
+            node
+        };
+        graph.node.extend([
+            cast(&source_input, &input, FLOAT, &mut names),
+            reduce(&input, &mean),
+            emit("Sub", &[&input, &mean], &centered),
+            emit("Mul", &[&centered, &centered], &square),
+            reduce(&square, &variance),
+            emit("Add", &[&variance, &epsilon], &regularized),
+            emit("Sqrt", &[&regularized], &deviation),
+            emit("Div", &[&centered, &deviation], &normalized),
+            emit("Mul", &[&normalized, scale], &scaled),
+            cast(&scaled, &node.output[0], FLOAT16, &mut names),
+        ]);
+    }
+    Ok(())
 }
 
 /// Retain only exact FP32 Add outputs reported by a compiler lowering pass.
@@ -788,7 +1005,7 @@ fn out_of_range(values: &[f32]) -> bool {
     values.iter().copied().any(outside)
 }
 
-fn float_values(tensor: &TensorProto) -> std::result::Result<Vec<f32>, String> {
+pub(super) fn float_values(tensor: &TensorProto) -> std::result::Result<Vec<f32>, String> {
     if tensor.data_type != FLOAT {
         return Ok(Vec::new());
     }
@@ -828,7 +1045,7 @@ fn float_values(tensor: &TensorProto) -> std::result::Result<Vec<f32>, String> {
     Ok(values)
 }
 
-fn convert_tensor(tensor: &mut TensorProto) -> std::result::Result<(), String> {
+pub(super) fn convert_tensor(tensor: &mut TensorProto) -> std::result::Result<(), String> {
     let values = float_values(tensor)?;
     if tensor.data_type != FLOAT || out_of_range(&values) {
         return Err("tensor cannot safely become FP16 without clamping".into());

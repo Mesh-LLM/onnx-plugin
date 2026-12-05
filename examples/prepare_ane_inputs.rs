@@ -8,10 +8,8 @@ use std::{
 
 use anyhow::{Context, Result, bail, ensure};
 use clap::Parser;
-use image::{
-    DynamicImage, RgbImage,
-    imageops::{self, FilterType},
-};
+use image::{DynamicImage, imageops::FilterType};
+use mesh_onnx::adapters::resize_rgb;
 use mesh_onnx::execution::SessionOptions;
 use serde_json::{Value, json};
 use tokenizers::{PaddingDirection, PaddingParams, PaddingStrategy, Tokenizer, TruncationParams};
@@ -47,7 +45,7 @@ fn write_json(path: &Path, value: &Value) -> Result<()> {
 }
 
 fn mobilenet(image: &DynamicImage) -> Vec<f32> {
-    let pixels: RgbImage = imageops::resize(&image.to_rgb8(), 224, 224, FilterType::Triangle);
+    let pixels = resize_rgb(image, 224, 224, FilterType::Triangle);
     let mut tensor = vec![0.0_f32; 3 * 224 * 224];
     let mean = [0.485_f32, 0.456, 0.406];
     let std = [0.229_f32, 0.224, 0.225];
@@ -218,7 +216,11 @@ fn main() -> Result<()> {
     };
     let whisper_encoder = if let Some(path) = &args.whisper_audio {
         let samples = whisper_audio::decode_wav(&std::fs::read(path)?)?;
-        let values = whisper_audio::log_mel(&samples, &std::sync::atomic::AtomicBool::new(false))?;
+        let values = whisper_audio::log_mel_with_threads(
+            &samples,
+            &std::sync::atomic::AtomicBool::new(false),
+            1,
+        )?;
         let target = tensor_dir.join("whisper-encoder.json");
         write_json(
             &target,

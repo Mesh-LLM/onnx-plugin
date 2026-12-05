@@ -70,6 +70,8 @@ fn surrogate(original: &ModelProto, candidate: &ModelProto) -> Result<Graph> {
         path: PathBuf::new(),
         cache_identity: None,
         attention_candidate: false,
+        requested_outputs: &[],
+        compact: None,
         specialized: VecDeque::from([(Vec::new(), cpu(candidate)?)]),
         preparation: PreparationInfo::default(),
         resolved_device: Device::Ane,
@@ -111,6 +113,27 @@ fn overflow_model() -> ModelProto {
         ],
         ..Default::default()
     })
+}
+
+#[test]
+fn missing_specialized_artifact_routes_full_and_projected_graphs_to_the_original() -> Result<()> {
+    let original = overflow_model();
+    for requested_outputs in [&[][..], &["result"][..]] {
+        let mut graph = surrogate(&original, &original)?;
+        graph.requested_outputs = requested_outputs;
+        graph.specialized.clear();
+        for calls in 1..=2 {
+            let input = Tensor::from_array(([1, 1], vec![512_f32]))?;
+            let outputs = graph.run(ort::inputs![input])?;
+            assert_eq!(outputs["result"].try_extract_tensor::<f32>()?.1, [256.]);
+            assert_eq!(outputs["copy"].try_extract_tensor::<f32>()?.1, [256.]);
+            drop(outputs);
+            assert_eq!(graph.finite_guard.cpu_routed_calls, calls);
+            assert_eq!(graph.cpu_shapes.len(), 1);
+            assert!(graph.specialized.is_empty());
+        }
+    }
+    Ok(())
 }
 
 #[test]
@@ -222,6 +245,41 @@ fn coreml_overflow_uses_immutable_original_and_profiles_the_cpu_retry() -> Resul
     assert_eq!(receipt["execution"]["attempted_calls"], 2);
     assert_eq!(receipt["execution"]["finite_guard"]["cpu_routed_calls"], 2);
     assert_eq!(receipt["execution"]["finite_guard"]["nonfinite_retries"], 1);
+    Ok(())
+}
+
+#[test]
+#[ignore = "uses the original MiniLM bundle at ONNX_TEST_MINILM_GRAPH"]
+fn compact_attention_uses_the_guard_on_every_request() -> Result<()> {
+    let path = PathBuf::from(
+        std::env::var_os("ONNX_TEST_MINILM_GRAPH").context("locate MiniLM test graph")?,
+    );
+    let mut graph = SessionOptions {
+        device: Device::Ane,
+        ..SessionOptions::cpu(4)
+    }
+    .load(&path)?;
+    let run = |graph: &mut Graph, active: usize| -> Result<Vec<f32>> {
+        let ids = Tensor::from_array(([1, 32], vec![101_i64; 32]))?;
+        let types = Tensor::from_array(([1, 32], vec![0_i64; 32]))?;
+        let mask = Tensor::from_array((
+            [1, 32],
+            (0..32).map(|i| i64::from(i < active)).collect::<Vec<_>>(),
+        ))?;
+        let outputs = graph
+            .run(ort::inputs!["input_ids"=>ids, "token_type_ids"=>types, "attention_mask"=>mask])?;
+        let (shape, data) = outputs[0].try_extract_tensor::<f32>()?;
+        assert_eq!(&shape[..2], [1, 32]);
+        assert!(data.iter().all(|x| x.is_finite()));
+        Ok(data.to_vec())
+    };
+    let short = run(&mut graph, 11)?;
+    assert_eq!(graph.execution_info().compact_attention_calls, 1);
+    let dense = run(&mut graph, 32)?;
+    assert_eq!(graph.execution_info().compact_attention_calls, 1);
+    assert_ne!(short, dense);
+    assert_eq!(short, run(&mut graph, 11)?);
+    assert_eq!(graph.execution_info().compact_attention_calls, 2);
     Ok(())
 }
 

@@ -2,6 +2,32 @@
 
 The plugin uses `device: ane` with the original ONNX assets. [Final warm timing](#default-and-tuned-ane-timing-confirmation) · [Startup](#guarded-startup-and-shape-specialization) · [Hardware coverage by fixture](#default-ane-hardware-coverage-by-fixture) · [Observed ops and tensor shapes](#observed-graph-contracts) · [Registered suite and quality policy](../../docs/ane-zero-touch-protocol.md) · [CPU controls](../../docs/ane-cpu-controls.md)
 
+## Qualified per-model release matrix
+
+The warm timings compare the default ANE path against each model's fastest task-quality-qualified CPU path on M5 Max. Both arms used the original ONNX bundles. Task checks and hardware activity came from matched replays. Earlier results remain below for comparison.
+
+| Model | Warm CPU | Warm default ANE | Paired speedup (95% CI) | CPU / ANE prediction intervals |
+|---|---:|---:|---:|---:|
+| Indra | 32.396 ms | 20.791 ms | 1.558× [1.547–1.571] | 0 / 470 |
+| CLIP | 43.813 ms | 25.726 ms | 1.703× [1.691–1.728] | 0 / 255 |
+| Whisper | 18.023 ms | 11.803 ms | 1.527× [1.519–1.534] | 0 / 67 |
+| Depth Anything | 105.691 ms | 63.626 ms | 1.661× [1.653–1.709] | 0 / 200 |
+| MobileNetV2 | 1.826 ms | 0.839 ms | 2.176× [2.112–2.280] | 0 / 56 |
+| MiniLM | 1.492 ms | 0.916 ms | 1.629× [1.593–1.681] | 0 / 158 |
+
+Whisper's registered timing uses explicit English. Its automatic-language path uses CPU fallback. The first warm timing run had a confidence interval that crossed the release threshold. The longer repeat used the same binary, CPU policy and fixtures, then qualified on the previously evaluated and independent speakers. The first cold production smoke took the CPU fallback after the ANE service reported a missing compiler cache file. A fresh process with the same binary passed the ordinary Core ML smoke.
+
+| Whisper qualification measure | Result |
+|---|---:|
+| Initial paired speedup (95% CI) | 1.527831× [1.499434–1.558219] |
+| Independent timing repeat (95% CI) | 1.526936× [1.518734–1.534346] |
+| Registered transcripts matched in repeat | 360 / 360 |
+| Independent word errors, tuned CPU / original CPU / ANE | 439 / 439 / 433 |
+| Previously correct independent CPU transcripts gaining errors | 0 |
+| Neural Engine decoder intervals, CPU / ANE | 0 / 44 |
+
+[Release audit](per-model-default-ane-release-audit.json.gz) · [CLIP, Depth Anything, MobileNetV2 and MiniLM replay](per-model-nonwhisper-current-source-replay.json.gz) · [Indra replay](per-model-indra-parallel-preprocessing-replay.json.gz) · [Indra trace](per-model-indra-parallel-preprocessing-hardware.json.gz) · [Whisper timing repeat](per-model-whisper-default-confidence-fallback-repeat-matched-cpu.json.gz) · [Whisper independent quality](per-model-whisper-default-confidence-fallback-repeat-independent-quality.json.gz) · [Whisper trace](per-model-whisper-default-confidence-fallback-repeat-hardware.json.gz) · [Worktree production smoke](per-model-whisper-default-confidence-fallback-repeat-worktree-production-smoke.json.gz)
+
 ## Fixed-suite confirmation
 
 This earlier comparison used the CPU routing implementation at `491217f06913a71cb8ff0607a00d7989a993c478` and static ONNX Runtime `1.24.2`. The benchmark-only Core ML CPU control applied the same generic graph preparation with Core ML restricted to CPU.

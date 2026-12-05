@@ -1,6 +1,7 @@
 //! Bounded WAV decoding and Whisper's 16 kHz log-Mel frontend.
 
 use anyhow::{Result, bail};
+use rayon::{ThreadPool, ThreadPoolBuilder, prelude::*};
 use std::sync::{
     OnceLock,
     atomic::{AtomicBool, Ordering},
@@ -10,6 +11,9 @@ pub(super) const SAMPLE_RATE: usize = 16_000;
 pub(super) const SAMPLES: usize = SAMPLE_RATE * 30;
 const FFT_SIZE: usize = 400;
 const HOP: usize = 160;
+const FRAME_TILE: usize = 64;
+const MAX_FRONTEND_WORKERS: usize = 4;
+const MEL_MIN: f32 = 1e-10;
 pub(super) const FRAMES: usize = SAMPLES / HOP;
 pub(super) const MELS: usize = 80;
 
@@ -164,9 +168,9 @@ impl FftPlan {
     }
 }
 
-// Every branch writes its complete result into the first n scratch elements.
-// Children run sequentially, sharing only the scratch tail. Inputs are read with
-// increasing mixed-radix stride; no frame data or workspace is shared by requests.
+// Every child writes its complete transform into the first n scratch elements.
+// The requested output can be a prefix because the final bins are independent.
+// Children run sequentially and reuse the rest of the scratch space.
 fn fft_into(
     input: &[Complex],
     stride: usize,
@@ -184,8 +188,9 @@ fn fft_into(
         return;
     };
     let radix = *radix;
-    let inner = output.len() / radix;
-    let (branches, child_scratch) = scratch.split_at_mut(output.len());
+    let size = twiddles.len() / radix;
+    let inner = size / radix;
+    let (branches, child_scratch) = scratch.split_at_mut(size);
     for branch in 0..radix {
         fft_into(
             &input[branch * stride..],
@@ -195,15 +200,33 @@ fn fft_into(
             child_scratch,
         );
     }
-    for (k, destination) in output.iter_mut().enumerate() {
-        let mut sum = Complex::default();
-        for branch in 0..radix {
-            let twiddle = twiddles[k * radix + branch];
-            let value = branches[branch * inner + k % inner];
-            sum.re += value.re * twiddle.re - value.im * twiddle.im;
-            sum.im += value.re * twiddle.im + value.im * twiddle.re;
+    if radix == 2 {
+        combine_fft::<2>(branches, twiddles, output, inner);
+    } else {
+        debug_assert_eq!(radix, 5);
+        combine_fft::<5>(branches, twiddles, output, inner);
+    }
+}
+
+fn combine_fft<const RADIX: usize>(
+    branches: &[Complex],
+    twiddles: &[Complex],
+    output: &mut [Complex],
+    inner: usize,
+) {
+    let inputs: [&[Complex]; RADIX] =
+        std::array::from_fn(|branch| &branches[branch * inner..(branch + 1) * inner]);
+    let weights = twiddles.as_chunks::<RADIX>().0;
+    for (bins, rows) in output.chunks_mut(inner).zip(weights.chunks_exact(inner)) {
+        for (offset, (destination, weights)) in bins.iter_mut().zip(rows).enumerate() {
+            let mut sum = Complex::default();
+            for (input, twiddle) in inputs.iter().zip(weights) {
+                let value = input[offset];
+                sum.re += value.re * twiddle.re - value.im * twiddle.im;
+                sum.im += value.re * twiddle.im + value.im * twiddle.re;
+            }
+            *destination = sum;
         }
-        *destination = sum;
     }
 }
 
@@ -339,6 +362,41 @@ fn frontend_constants() -> &'static FrontendConstants {
 }
 
 pub(super) fn log_mel(samples: &[f32], cancel: &AtomicBool) -> Result<Vec<f32>> {
+    log_mel_with_pool(samples, cancel, None)
+}
+
+pub(super) fn log_mel_with_threads(
+    samples: &[f32],
+    cancel: &AtomicBool,
+    threads: usize,
+) -> Result<Vec<f32>> {
+    static POOLS: [OnceLock<Option<ThreadPool>>; MAX_FRONTEND_WORKERS - 1] =
+        [const { OnceLock::new() }; MAX_FRONTEND_WORKERS - 1];
+    if threads < 2 || samples.len() <= FRAME_TILE * HOP - FFT_SIZE / 2 {
+        return log_mel(samples, cancel);
+    }
+    let available = std::thread::available_parallelism().map_or(1, |count| count.get());
+    let workers = threads.min(available).min(MAX_FRONTEND_WORKERS);
+    if workers < 2 {
+        return log_mel(samples, cancel);
+    }
+    let pool = POOLS[workers - 2]
+        .get_or_init(|| {
+            ThreadPoolBuilder::new()
+                .num_threads(workers)
+                .thread_name(|index| format!("onnx-audio-{index}"))
+                .build()
+                .ok()
+        })
+        .as_ref();
+    log_mel_with_pool(samples, cancel, pool)
+}
+
+fn log_mel_with_pool(
+    samples: &[f32],
+    cancel: &AtomicBool,
+    pool: Option<&ThreadPool>,
+) -> Result<Vec<f32>> {
     if samples.is_empty()
         || samples.len() > SAMPLES
         || samples.iter().any(|value| !value.is_finite())
@@ -348,47 +406,136 @@ pub(super) fn log_mel(samples: &[f32], cancel: &AtomicBool) -> Result<Vec<f32>> 
     let mut padded = vec![0.0; SAMPLES];
     padded[..samples.len()].copy_from_slice(samples);
     let constants = frontend_constants();
-    let filters = &constants.filters;
-    let hann = &constants.hann;
-    let mut output = vec![0.0_f32; MELS * FRAMES];
-    let mut window = vec![Complex::default(); FFT_SIZE];
-    let mut spectrum = vec![Complex::default(); FFT_SIZE];
-    let mut scratch = vec![Complex::default(); constants.fft.scratch_len()];
-    let mut power = vec![0.0_f32; FFT_SIZE / 2 + 1];
-    for frame in 0..FRAMES {
+    let half_window = FFT_SIZE / 2;
+    // When the padding covers a half window, reflection at the right edge
+    // can only reach padding. A frame starting past the input then has zero
+    // power in every bin and contributes the clamped silence value.
+    let active_frames = if SAMPLES - samples.len() >= half_window {
+        (samples.len() + half_window).div_ceil(HOP).min(FRAMES)
+    } else {
+        FRAMES
+    };
+    let frame = |workspace: &mut FrameWorkspace, index| -> Result<[f32; MELS]> {
         if cancel.load(Ordering::Relaxed) {
             bail!("transcription cancelled");
         }
-        for (offset, value) in window.iter_mut().enumerate() {
-            let position =
-                frame as isize * HOP as isize + offset as isize - (FFT_SIZE / 2) as isize;
-            let reflected = if position < 0 {
-                (-position) as usize
-            } else if position >= SAMPLES as isize {
-                2 * SAMPLES - position as usize - 2
-            } else {
-                position as usize
-            };
-            *value = Complex {
-                re: padded[reflected] * hann[offset],
-                im: 0.0,
-            };
+        Ok(workspace.extract(&padded, constants, index))
+    };
+    let silence = MEL_MIN.log10();
+    if let Some(pool) = pool.filter(|_| active_frames > FRAME_TILE) {
+        let mut frames = vec![[0.0; MELS]; active_frames];
+        pool.install(|| {
+            frames
+                .par_chunks_mut(FRAME_TILE)
+                .enumerate()
+                .try_for_each_init(
+                    || FrameWorkspace::new(&constants.fft),
+                    |workspace, (tile, rows)| -> Result<()> {
+                        for (offset, row) in rows.iter_mut().enumerate() {
+                            *row = frame(workspace, tile * FRAME_TILE + offset)?;
+                        }
+                        Ok(())
+                    },
+                )
+        })?;
+        if cancel.load(Ordering::Relaxed) {
+            bail!("transcription cancelled");
         }
-        fft_into(&window, 1, &constants.fft, &mut spectrum, &mut scratch);
-        for (destination, value) in power.iter_mut().zip(&spectrum[..=FFT_SIZE / 2]) {
-            *destination = value.re * value.re + value.im * value.im;
+        let floor = frames.iter().flatten().copied().fold(silence, f32::max) - 8.0;
+        let mut output = vec![(silence.max(floor) + 4.0) / 4.0; MELS * FRAMES];
+        for (mel, band) in output.chunks_exact_mut(FRAMES).enumerate() {
+            for (target, frame) in band.iter_mut().zip(&frames) {
+                *target = (frame[mel].max(floor) + 4.0) / 4.0;
+            }
         }
-        let force_dense = power.iter().any(|value| !value.is_finite());
-        for (mel, filter) in filters.iter().enumerate() {
-            let value = filter.energy(&power, force_dense);
-            output[mel * FRAMES + frame] = value.max(1e-10).log10();
+        return Ok(output);
+    }
+    let mut workspace = FrameWorkspace::new(&constants.fft);
+    let mut output = vec![silence; MELS * FRAMES];
+    for index in 0..active_frames {
+        for (mel, value) in frame(&mut workspace, index)?.into_iter().enumerate() {
+            output[mel * FRAMES + index] = value;
         }
+    }
+    if cancel.load(Ordering::Relaxed) {
+        bail!("transcription cancelled");
     }
     let floor = output.iter().copied().fold(f32::NEG_INFINITY, f32::max) - 8.0;
     for value in &mut output {
         *value = (value.max(floor) + 4.0) / 4.0;
     }
     Ok(output)
+}
+
+struct FrameWorkspace {
+    window: [Complex; FFT_SIZE],
+    spectrum: [Complex; FFT_SIZE / 2 + 1],
+    scratch: Vec<Complex>,
+    power: [f32; FFT_SIZE / 2 + 1],
+}
+
+impl FrameWorkspace {
+    fn new(plan: &FftPlan) -> Self {
+        Self {
+            window: [Complex::default(); FFT_SIZE],
+            spectrum: [Complex::default(); FFT_SIZE / 2 + 1],
+            scratch: vec![Complex::default(); plan.scratch_len()],
+            power: [0.0; FFT_SIZE / 2 + 1],
+        }
+    }
+
+    fn extract(
+        &mut self,
+        padded: &[f32],
+        constants: &FrontendConstants,
+        frame: usize,
+    ) -> [f32; MELS] {
+        let half_window = FFT_SIZE / 2;
+        let hann = &constants.hann;
+        let center = frame * HOP;
+        if let Some(start) = center.checked_sub(half_window)
+            && let Some(samples) = padded.get(start..start + FFT_SIZE)
+        {
+            for ((value, &sample), &weight) in self.window.iter_mut().zip(samples).zip(hann) {
+                *value = Complex {
+                    re: sample * weight,
+                    im: 0.0,
+                };
+            }
+        } else {
+            for (offset, value) in self.window.iter_mut().enumerate() {
+                let position = center as isize + offset as isize - half_window as isize;
+                let reflected = if position < 0 {
+                    (-position) as usize
+                } else if position >= SAMPLES as isize {
+                    2 * SAMPLES - position as usize - 2
+                } else {
+                    position as usize
+                };
+                *value = Complex {
+                    re: padded[reflected] * hann[offset],
+                    im: 0.0,
+                };
+            }
+        }
+        fft_into(
+            &self.window,
+            1,
+            &constants.fft,
+            &mut self.spectrum,
+            &mut self.scratch,
+        );
+        for (destination, value) in self.power.iter_mut().zip(&self.spectrum) {
+            *destination = value.re * value.re + value.im * value.im;
+        }
+        let force_dense = self.power.iter().any(|value| !value.is_finite());
+        std::array::from_fn(|mel| {
+            constants.filters[mel]
+                .energy(&self.power, force_dense)
+                .max(MEL_MIN)
+                .log10()
+        })
+    }
 }
 
 #[cfg(test)]
@@ -842,6 +989,29 @@ mod tests {
     }
 
     #[test]
+    fn parallel_frontend_preserves_feature_bits_and_cancellation() {
+        let pool = ThreadPoolBuilder::new().num_threads(2).build().unwrap();
+        let samples = decode_wav(include_bytes!(concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/tests/fixtures/speech.wav"
+        )))
+        .unwrap();
+        assert!(samples.len() > FRAME_TILE * HOP);
+        let cancel = AtomicBool::new(true);
+        assert_eq!(
+            log_mel_with_pool(&samples, &cancel, Some(&pool))
+                .unwrap_err()
+                .to_string(),
+            "transcription cancelled"
+        );
+        cancel.store(false, Ordering::Relaxed);
+        assert_bits_equal(
+            &log_mel(&samples, &cancel).unwrap(),
+            &log_mel_with_pool(&samples, &cancel, Some(&pool)).unwrap(),
+        );
+    }
+
+    #[test]
     fn cached_frontend_keeps_validation_and_cancellation_errors_and_request_state_independent() {
         for samples in [
             vec![],
@@ -887,6 +1057,25 @@ mod tests {
             &expected_first,
             &log_mel(&first, &AtomicBool::new(false)).unwrap(),
         );
+    }
+
+    #[test]
+    fn padded_suffix_preserves_last_input_at_hop_and_reflection_boundaries() {
+        let half_window = FFT_SIZE / 2;
+        let cancel = AtomicBool::new(false);
+        for length in [
+            3 * HOP - half_window,
+            3 * HOP - half_window + 1,
+            SAMPLES - half_window - HOP,
+            SAMPLES - half_window,
+            SAMPLES - half_window + 1,
+        ] {
+            let mut samples = vec![0.0; length];
+            samples[length - 1] = 1.0;
+            let expected = reference_cached_sparse_log_mel(&samples, &cancel).unwrap();
+            let actual = log_mel(&samples, &cancel).unwrap();
+            assert_bits_equal(&expected, &actual);
+        }
     }
 
     #[test]

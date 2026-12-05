@@ -34,26 +34,7 @@ type Shape = Vec<Option<i64>>;
 /// At older opsets the result is an ORT-specific cached graph, not a portable
 /// ONNX export. The original model and its opset imports remain unchanged.
 pub(super) fn fuse_float32_layer_norm(model: &mut ModelProto) -> Result<usize> {
-    let Some(version) = supported(model) else {
-        return Ok(0);
-    };
-    let Some(graph) = model.graph.as_ref() else {
-        return Ok(0);
-    };
-    let Some(index) = Index::new(graph) else {
-        return Ok(0);
-    };
-    let shapes = infer_shapes(graph, &index);
-    let trailing_dimensions = infer_trailing_dimensions(graph, &shapes);
-    let replacements = graph
-        .node
-        .iter()
-        .enumerate()
-        .filter_map(|(position, node)| {
-            match_pattern(node, &index, &trailing_dimensions, version)
-                .map(|matched| (position, matched))
-        })
-        .collect::<Vec<_>>();
+    let (replacements, _) = float32_layer_norms(model);
     if replacements.is_empty() {
         return Ok(0);
     }
@@ -86,6 +67,30 @@ pub(super) fn fuse_float32_layer_norm(model: &mut ModelProto) -> Result<usize> {
         }
     }
     Ok(count)
+}
+
+pub(super) fn float32_layer_norms(model: &ModelProto) -> (Vec<(usize, Matched)>, i64) {
+    let Some(version) = supported(model) else {
+        return (Vec::new(), 0);
+    };
+    let Some(graph) = model.graph.as_ref() else {
+        return (Vec::new(), version);
+    };
+    let Some(index) = Index::new(graph) else {
+        return (Vec::new(), version);
+    };
+    let shapes = infer_shapes(graph, &index);
+    let trailing_dimensions = infer_trailing_dimensions(graph, &shapes);
+    let patterns = graph
+        .node
+        .iter()
+        .enumerate()
+        .filter_map(|(position, node)| {
+            match_pattern(node, &index, &trailing_dimensions, version)
+                .map(|matched| (position, matched))
+        })
+        .collect();
+    (patterns, version)
 }
 
 fn supported(model: &ModelProto) -> Option<i64> {
@@ -318,10 +323,11 @@ impl<'a> Index<'a> {
     }
 }
 
-struct Matched {
-    input: String,
-    scale: String,
-    epsilon: f32,
+pub(super) struct Matched {
+    pub input: String,
+    pub scale: String,
+    pub immutable_scale: Option<String>,
+    pub epsilon: f32,
 }
 
 fn match_pattern(
@@ -434,6 +440,7 @@ fn match_pattern(
             return Some(Matched {
                 input: x.clone(),
                 scale: scale.clone(),
+                immutable_scale: (!index.inputs.contains(gamma_name)).then(|| gamma_name.into()),
                 epsilon,
             });
         }
@@ -1013,6 +1020,36 @@ mod tests {
             }),
             ..Default::default()
         }
+    }
+
+    #[test]
+    fn private_half_graph_retains_original_normalization_parameters() -> Result<()> {
+        for version in [14, 18] {
+            let mut model = model(version, true);
+            super::super::precision::lower_private_fp16_with_full_norm(&mut model)?;
+            let graph = model.graph.as_ref().unwrap();
+            let boundary = graph
+                .node
+                .iter()
+                .find(|node| node.output.as_slice() == ["scaled"])
+                .unwrap();
+            assert_eq!(boundary.op_type, "Cast");
+            assert_eq!(boundary.attribute[0].i, 10);
+            let retained_scale = graph
+                .initializer
+                .iter()
+                .find(|tensor| tensor.name.contains("normalization_scale"))
+                .unwrap();
+            assert_eq!(retained_scale.data_type, FLOAT);
+            assert_eq!(retained_scale.float_data, [0.5, 1.0, -1.0, 2.0]);
+            let retained_epsilon = graph
+                .initializer
+                .iter()
+                .find(|tensor| tensor.name.contains("normalization_epsilon"))
+                .unwrap();
+            assert_eq!(retained_epsilon.float_data, [1e-5]);
+        }
+        Ok(())
     }
 
     #[test]

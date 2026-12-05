@@ -11,10 +11,8 @@ use std::{
 
 use anyhow::{Context, Result, bail, ensure};
 use clap::{Parser, ValueEnum};
-use image::{
-    DynamicImage,
-    imageops::{self, FilterType},
-};
+use image::{DynamicImage, imageops::FilterType};
+use mesh_onnx::adapters::resize_rgb;
 use mesh_onnx::execution::{Device, Graph, SessionOptions};
 use ort::value::{DynValue, Tensor, TensorElementType, ValueType};
 use serde::Serialize;
@@ -195,7 +193,7 @@ fn mobile_request(
     image: &DynamicImage,
 ) -> Result<RequestOutput> {
     // Matches the prospectively registered input recipe and Rust fixture preparer.
-    let pixels = imageops::resize(&image.to_rgb8(), 224, 224, FilterType::Triangle);
+    let pixels = resize_rgb(image, 224, 224, FilterType::Triangle);
     let mut data = vec![0.0_f32; 3 * 224 * 224];
     let mean = [0.485_f32, 0.456, 0.406];
     let std = [0.229_f32, 0.224, 0.225];

@@ -17,21 +17,43 @@ mod attention;
 #[cfg(all(feature = "coreml", target_os = "macos"))]
 pub(crate) mod cache;
 #[cfg(all(feature = "coreml", target_os = "macos"))]
+#[doc(hidden)]
+pub mod compact_attention;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+mod compact_cache;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+#[doc(hidden)]
+pub mod compact_decoder;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+#[doc(hidden)]
+pub mod coreml_program;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+#[doc(hidden)]
+pub mod direct_ane;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
 mod layer_norm;
 #[cfg(all(feature = "coreml", target_os = "macos"))]
 mod long_attention;
 #[cfg(all(feature = "coreml", target_os = "macos"))]
 mod normalize;
 #[cfg(all(feature = "coreml", target_os = "macos"))]
+#[doc(hidden)]
+pub mod packed_sequence;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
 mod precision;
 #[cfg(all(feature = "coreml", target_os = "macos"))]
 mod safety;
 #[cfg(all(feature = "coreml", target_os = "macos"))]
 mod skip_layer_norm;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+#[doc(hidden)]
+pub mod temporal_attention;
 
 /// Resolved generic compiler policy. This does not establish hardware placement.
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct PreparationInfo {
+    #[serde(default)]
+    pub source_graph_bytes: usize,
     pub normalized_nodes: usize,
     pub transformed_nodes: usize,
     pub inserted_casts: usize,
@@ -45,6 +67,7 @@ pub struct PreparationInfo {
 impl Default for PreparationInfo {
     fn default() -> Self {
         Self {
+            source_graph_bytes: 0,
             normalized_nodes: 0,
             transformed_nodes: 0,
             inserted_casts: 0,
@@ -168,7 +191,22 @@ impl SessionOptions {
     }
 
     pub fn load_with_options(&self, path: &Path, graph: GraphOptions) -> Result<Graph> {
-        Graph::load(self, path, graph)
+        Graph::load(self, path, graph, &[], false)
+    }
+
+    /// A private consumer that reads outputs by name may declare the subset it
+    /// needs. The compiler may eliminate work exclusive to other outputs.
+    pub(crate) fn load_for_outputs(
+        &self,
+        path: &Path,
+        outputs: &'static [&'static str],
+    ) -> Result<Graph> {
+        Graph::load(self, path, GraphOptions::default(), outputs, false)
+    }
+
+    #[cfg(all(feature = "coreml", target_os = "macos", target_arch = "aarch64"))]
+    pub(crate) fn load_coreml_cpu_fallback(&self, path: &Path) -> Result<Graph> {
+        Graph::load(self, path, GraphOptions::default(), &[], true)
     }
 
     fn build_session(
@@ -177,6 +215,18 @@ impl SessionOptions {
         dimensions: &[(String, i64)],
         graph: GraphOptions,
         cache_identity: Option<&str>,
+    ) -> Result<Session> {
+        self.build_session_in(path, dimensions, graph, cache_identity, None, false)
+    }
+
+    fn build_session_in(
+        &self,
+        path: &Path,
+        dimensions: &[(String, i64)],
+        graph: GraphOptions,
+        cache_identity: Option<&str>,
+        provider_cache: Option<&Path>,
+        prefer_coreml_cpu: bool,
     ) -> Result<Session> {
         self.validate()?;
         if !path.is_file() {
@@ -218,11 +268,13 @@ impl SessionOptions {
                 CoreMlFormat::NeuralNetwork => ModelFormat::NeuralNetwork,
                 CoreMlFormat::MlProgram => ModelFormat::MLProgram,
             };
-            let cpu_only_control = self.coreml_cpu_only_control()?;
+            let cpu_only_control = self.coreml_cpu_only_control()? || prefer_coreml_cpu;
             let mut coreml = CoreML::default()
                 .with_model_format(format)
                 .with_compute_units(coreml_compute_units(cpu_only_control));
-            let cache = if let Some(directory) = &self.diagnostics {
+            let cache = if let Some(cache) = provider_cache {
+                cache.to_owned()
+            } else if let Some(directory) = &self.diagnostics {
                 directory.join("models").join(profile_stem(
                     path,
                     dimensions,
@@ -262,7 +314,7 @@ impl SessionOptions {
                 .with_execution_providers([provider])
                 .map_err(ort::Error::<()>::from)?;
             let label = if cpu_only_control {
-                "CoreML CPUOnly control"
+                "Core ML CPUOnly"
             } else {
                 "ANE"
             };
@@ -271,7 +323,7 @@ impl SessionOptions {
             });
         }
         #[cfg(not(all(feature = "coreml", target_os = "macos")))]
-        let _ = (graph, cache_identity);
+        let _ = (graph, cache_identity, provider_cache, prefer_coreml_cpu);
         builder
             .commit_from_file(path)
             .with_context(|| format!("load ONNX graph {} on {:?}", path.display(), self.device))

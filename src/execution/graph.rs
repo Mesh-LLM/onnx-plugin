@@ -2,7 +2,7 @@
 use super::{Device, GraphOptions, PreparationInfo, SessionOptions};
 use anyhow::{Context, Result, ensure};
 use ort::{
-    session::{Session, SessionInputs, SessionOutputs},
+    session::{Session, SessionInputValue, SessionInputs, SessionOutputs},
     value::{Outlet, ValueType},
 };
 use serde::Serialize;
@@ -16,6 +16,21 @@ static NEXT_DIAGNOSTIC_ID: AtomicU64 = AtomicU64::new(0);
 #[cfg(all(test, feature = "coreml", target_os = "macos"))]
 mod tests;
 type Dimensions = Vec<(String, i64)>;
+
+pub(super) fn input_value<'s, 'v, const N: usize>(
+    values: &'s SessionInputs<'_, 'v, N>,
+    inputs: &[Outlet],
+    index: usize,
+) -> Option<&'s SessionInputValue<'v>> {
+    match values {
+        SessionInputs::ValueMap(entries) => entries
+            .iter()
+            .find(|(name, _)| name.as_ref() == inputs[index].name())
+            .map(|(_, value)| value),
+        SessionInputs::ValueArray(entries) => entries.get(index),
+        SessionInputs::ValueSlice(entries) => entries.get(index),
+    }
+}
 
 fn run_borrowed<'s, const N: usize>(
     session: &'s mut Session,
@@ -92,8 +107,22 @@ fn guarded_run<'s, const N: usize>(
     dimensions: Dimensions,
     cpu_shapes: &mut BTreeMap<Dimensions, String>,
     info: &mut FiniteGuardInfo,
+    retry_execution_error: bool,
 ) -> Result<SessionOutputs<'s>> {
-    let outputs = run_borrowed(candidate, inputs)?;
+    let outputs = match run_borrowed(candidate, inputs) {
+        Ok(outputs) => outputs,
+        Err(error) if retry_execution_error => {
+            tracing::warn!(%error, "compact attention inference failed");
+            record_cpu_route(
+                cpu_shapes,
+                info,
+                dimensions,
+                "compact attention inference failed; original optimized CPU selected".into(),
+            );
+            return run_cpu(cpu, inputs);
+        }
+        Err(error) => return Err(error.into()),
+    };
     let Some(name) = nonfinite_output(&outputs)? else {
         info.last_device = Some(Device::Ane);
         return Ok(outputs);
@@ -101,14 +130,8 @@ fn guarded_run<'s, const N: usize>(
     drop(outputs);
     let reason = format!("accelerated {name}; original optimized CPU selected");
     tracing::warn!(%reason,"ONNX numerical fallback");
-    if cpu_shapes.len() == MAX_SHAPES {
-        cpu_shapes.pop_first();
-    }
-    cpu_shapes.insert(dimensions, reason.clone());
     info.nonfinite_retries += 1;
-    info.cpu_routed_calls += 1;
-    info.last_fallback_reason = Some(reason);
-    info.last_device = Some(Device::Cpu);
+    record_cpu_route(cpu_shapes, info, dimensions, reason);
     let outputs = run_cpu(cpu, inputs)?;
     if nonfinite_output(&outputs)?.is_none() {
         info.finite_recoveries += 1;
@@ -116,6 +139,21 @@ fn guarded_run<'s, const N: usize>(
         info.nonfinite_cpu_retry_results += 1;
     }
     Ok(outputs)
+}
+
+fn record_cpu_route(
+    cpu_shapes: &mut BTreeMap<Dimensions, String>,
+    info: &mut FiniteGuardInfo,
+    dimensions: Dimensions,
+    reason: String,
+) {
+    if cpu_shapes.len() == MAX_SHAPES {
+        cpu_shapes.pop_first();
+    }
+    cpu_shapes.insert(dimensions, reason.clone());
+    info.cpu_routed_calls += 1;
+    info.last_fallback_reason = Some(reason);
+    info.last_device = Some(Device::Cpu);
 }
 
 #[derive(Clone, Debug, Default, Serialize)]
@@ -146,6 +184,8 @@ pub struct ExecutionInfo {
     pub coreml_compute_units: Option<&'static str>,
     pub graph_options: GraphOptions,
     pub resident_specializations: usize,
+    pub coreml_cpu_only_specializations: usize,
+    pub compact_attention_calls: u64,
     pub hardware_placement: &'static str,
     pub preparation: PreparationInfo,
     pub finite_guard: FiniteGuardInfo,
@@ -163,6 +203,10 @@ pub struct Graph {
     cache_identity: Option<String>,
     #[cfg(all(feature = "coreml", target_os = "macos"))]
     attention_candidate: bool,
+    #[cfg(all(feature = "coreml", target_os = "macos"))]
+    requested_outputs: &'static [&'static str],
+    #[cfg(all(feature = "coreml", target_os = "macos"))]
+    compact: Option<super::compact_cache::Runtime>,
     specialized: VecDeque<(Dimensions, Session)>,
     preparation: PreparationInfo,
     resolved_device: Device,
@@ -179,14 +223,17 @@ impl Graph {
         options: &SessionOptions,
         path: &Path,
         mut graph_options: GraphOptions,
+        requested_outputs: &'static [&'static str],
+        force_coreml_cpu: bool,
     ) -> Result<Self> {
         options.validate()?;
-        let coreml_cpu_only_control = options.coreml_cpu_only_control()?;
+        let coreml_cpu_only_control =
+            options.coreml_cpu_only_control()? || (force_coreml_cpu && options.device == Device::Ane);
         #[cfg(all(feature = "coreml", target_os = "macos"))]
         let (path, original_path, cache_identity, preparation, attention_candidate) =
             if options.device == Device::Ane {
                 let (prepared, original, identity, info, attention_candidate) =
-                    super::cache::prepare_ane(path, graph_options.format)?;
+                    super::cache::prepare_ane(path, graph_options.format, requested_outputs)?;
                 graph_options.specialize_shapes &= info.shape_specialization;
                 (
                     prepared,
@@ -207,6 +254,7 @@ impl Graph {
         #[cfg(not(all(feature = "coreml", target_os = "macos")))]
         let (path, original_path, cache_identity, preparation) = {
             let _ = &mut graph_options;
+            let _ = requested_outputs;
             (
                 path.to_owned(),
                 path.to_owned(),
@@ -248,12 +296,23 @@ impl Graph {
         } else {
             path
         };
-        let prototype = prototype_options.build_session(
+        let prototype = prototype_options.build_session_in(
             prototype_path,
             &[],
             graph_options,
             cache_identity.as_deref(),
+            None,
+            coreml_cpu_only_control,
         )?;
+        #[cfg(all(feature = "coreml", target_os = "macos"))]
+        let compact = if resolved_device == Device::Ane
+            && graph_options.specialize_shapes
+            && matches!(graph_options.format, super::CoreMlFormat::MlProgram)
+        {
+            super::compact_cache::Runtime::new(prototype.inputs())
+        } else {
+            None
+        };
         tracing::info!(graph = %prototype_path.display(), requested = ?options.device, resolved = ?resolved_device, format = ?graph_options.format,
             "ONNX graph loaded; Core ML availability does not establish ANE placement");
         Ok(Self {
@@ -264,6 +323,10 @@ impl Graph {
             cache_identity,
             #[cfg(all(feature = "coreml", target_os = "macos"))]
             attention_candidate,
+            #[cfg(all(feature = "coreml", target_os = "macos"))]
+            requested_outputs,
+            #[cfg(all(feature = "coreml", target_os = "macos"))]
+            compact,
             specialized: VecDeque::new(),
             preparation,
             resolved_device,
@@ -282,9 +345,55 @@ impl Graph {
             }),
         })
     }
-    fn build_specialized_session(&self, dimensions: &[(String, i64)]) -> Result<Session> {
+    fn prefers_coreml_cpu(&self, dimensions: &[(String, i64)]) -> bool {
+        // A single-threaded host can serve a small working set without an
+        // accelerator submission. Larger or unbounded inputs retain ANE.
+        const MAX_GRAPH_BYTES: usize = 256 * 1024;
+        const MAX_INPUT_ELEMENTS: usize = 64 * 1024;
+        if self.resolved_device != Device::Ane
+            || self.options.cpu_threads != 1
+            || !matches!(self.graph_options.format, super::CoreMlFormat::MlProgram)
+            || !(1..=MAX_GRAPH_BYTES).contains(&self.preparation.source_graph_bytes)
+        {
+            return false;
+        }
+        self.prototype
+            .inputs()
+            .iter()
+            .try_fold(0usize, |total, input| {
+                let ValueType::Tensor {
+                    shape,
+                    dimension_symbols,
+                    ..
+                } = input.dtype()
+                else {
+                    return None;
+                };
+                let elements =
+                    shape
+                        .iter()
+                        .enumerate()
+                        .try_fold(1usize, |elements, (axis, extent)| {
+                            let extent = if *extent >= 0 {
+                                *extent
+                            } else {
+                                let symbol = dimension_symbols.get(axis)?;
+                                dimensions.iter().find(|(name, _)| name == symbol)?.1
+                            };
+                            elements.checked_mul(usize::try_from(extent).ok()?)
+                        })?;
+                total.checked_add(elements)
+            })
+            .is_some_and(|elements| (1..=MAX_INPUT_ELEMENTS).contains(&elements))
+    }
+
+    fn build_specialized_session(
+        &self,
+        dimensions: &[(String, i64)],
+        prefer_cpu: bool,
+    ) -> Result<Session> {
         #[cfg(all(feature = "coreml", target_os = "macos"))]
-        if self.attention_candidate {
+        if !prefer_cpu && self.attention_candidate {
             let identity = self
                 .cache_identity
                 .as_deref()
@@ -294,15 +403,18 @@ impl Graph {
                 &self.original_path,
                 identity,
                 dimensions,
+                self.requested_outputs,
             )
             .and_then(|variant| {
                 variant
                     .map(|v| {
-                        self.options.build_session(
+                        self.options.build_session_in(
                             &v.path,
                             dimensions,
                             self.graph_options,
                             Some(&v.identity),
+                            None,
+                            self.coreml_cpu_only_control,
                         )
                     })
                     .transpose()
@@ -315,11 +427,13 @@ impl Graph {
                 }
             }
         }
-        self.options.build_session(
+        self.options.build_session_in(
             &self.path,
             dimensions,
             self.graph_options,
             self.cache_identity.as_deref(),
+            None,
+            prefer_cpu || self.coreml_cpu_only_control,
         )
     }
 
@@ -334,6 +448,13 @@ impl Graph {
         if self.coreml_cpu_only_control {
             finite_guard.last_device = finite_guard.last_device.map(|_| Device::Cpu);
         }
+        #[cfg(all(feature = "coreml", target_os = "macos"))]
+        let (compact_sessions, compact_attention_calls) = self
+            .compact
+            .as_ref()
+            .map_or((0, 0), |compact| (compact.len(), compact.calls));
+        #[cfg(not(all(feature = "coreml", target_os = "macos")))]
+        let (compact_sessions, compact_attention_calls) = (0, 0);
         ExecutionInfo {
             attempted_calls: self.attempted_calls,
             requested_device: self.options.device,
@@ -364,7 +485,15 @@ impl Graph {
             cpu_fallback_resident: self.cpu_fallback.is_some()
                 || self.resolved_device == Device::Cpu
                 || (self.graph_options.specialize_shapes && self.options.diagnostics.is_none()),
-            resident_specializations: self.specialized.len(),
+            resident_specializations: self.specialized.len() + compact_sessions,
+            coreml_cpu_only_specializations: self
+                .specialized
+                .iter()
+                .filter(|(dimensions, _)| {
+                    self.coreml_cpu_only_control || self.prefers_coreml_cpu(dimensions)
+                })
+                .count(),
+            compact_attention_calls,
             hardware_placement: if self.coreml_cpu_only_control {
                 "CoreML CPUOnly control; no ANE/GPU permitted by provider policy; ORT CPU fallback remains enabled"
             } else if self.resolved_device == Device::Cpu {
@@ -387,6 +516,12 @@ impl Graph {
         }
         for (_, session) in &mut self.specialized {
             paths.push(session.end_profiling()?);
+        }
+        #[cfg(all(feature = "coreml", target_os = "macos"))]
+        if let Some(compact) = &mut self.compact {
+            for session in compact.sessions() {
+                paths.push(session.end_profiling()?);
+            }
         }
         if let Some(session) = &mut self.cpu_fallback {
             paths.push(session.end_profiling()?);
@@ -437,6 +572,52 @@ impl Graph {
                 dimensions,
                 &mut self.cpu_shapes,
                 &mut self.finite_guard,
+                false,
+            );
+        }
+        let prefer_cpu = self.prefers_coreml_cpu(&dimensions);
+        #[cfg(all(feature = "coreml", target_os = "macos"))]
+        let compact_selected = !prefer_cpu
+            && self
+                .compact
+                .as_mut()
+                .zip(self.cache_identity.as_deref())
+                .is_some_and(|(compact, identity)| {
+                    compact
+                        .select(
+                            super::compact_cache::Source {
+                                options: &self.options,
+                                coreml_cpu_only: self.coreml_cpu_only_control,
+                                graph: self.graph_options,
+                                path: &self.path,
+                                identity,
+                            },
+                            &dimensions,
+                            self.prototype.inputs(),
+                            &values,
+                        )
+                        .is_some()
+                });
+        #[cfg(all(feature = "coreml", target_os = "macos"))]
+        if compact_selected {
+            let candidate = self
+                .compact
+                .as_mut()
+                .and_then(super::compact_cache::Runtime::selected)
+                .context("compact attention session missing")?;
+            let cpu = if self.options.diagnostics.is_none() {
+                CpuTarget::Reuse(&mut self.prototype)
+            } else {
+                original_cpu(&mut self.cpu_fallback)
+            };
+            return guarded_run(
+                candidate,
+                cpu,
+                &values,
+                dimensions,
+                &mut self.cpu_shapes,
+                &mut self.finite_guard,
+                true,
             );
         }
         if let Some(index) = self
@@ -450,7 +631,22 @@ impl Graph {
                 .context("specialized session disappeared")?;
             self.specialized.push_back(entry);
         } else {
-            let session = self.build_specialized_session(&dimensions)?;
+            let session = match self.build_specialized_session(&dimensions, prefer_cpu) {
+                Ok(session) => session,
+                Err(error) => {
+                    tracing::warn!(%error, "could not load specialized accelerator session");
+                    record_cpu_route(
+                        &mut self.cpu_shapes,
+                        &mut self.finite_guard,
+                        dimensions,
+                        "accelerator session load failed; original optimized CPU selected".into(),
+                    );
+                    if self.options.diagnostics.is_none() {
+                        return Ok(run_borrowed(&mut self.prototype, &values)?);
+                    }
+                    return run_cpu(original_cpu(&mut self.cpu_fallback), &values);
+                }
+            };
             if self.specialized.len() == MAX_SHAPES {
                 self.specialized.pop_front();
             }
@@ -466,27 +662,27 @@ impl Graph {
         } else {
             original_cpu(&mut self.cpu_fallback)
         };
-        guarded_run(
+        let result = guarded_run(
             candidate,
             cpu,
             &values,
             dimensions,
             &mut self.cpu_shapes,
             &mut self.finite_guard,
-        )
+            false,
+        );
+        if prefer_cpu && result.is_ok() && self.finite_guard.last_device == Some(Device::Ane) {
+            self.finite_guard.last_device = Some(Device::Cpu);
+            self.finite_guard.cpu_routed_calls += 1;
+        }
+        result
     }
     fn dimensions<const N: usize>(&self, values: &SessionInputs<'_, '_, N>) -> Result<Dimensions> {
         let mut dimensions = BTreeMap::new();
-        for (index, input) in self.prototype.inputs().iter().enumerate() {
-            let value = match values {
-                SessionInputs::ValueMap(entries) => entries
-                    .iter()
-                    .find(|(name, _)| name.as_ref() == input.name())
-                    .map(|(_, value)| value),
-                SessionInputs::ValueArray(entries) => entries.get(index),
-                SessionInputs::ValueSlice(entries) => entries.get(index),
-            }
-            .with_context(|| format!("missing graph input {}", input.name()))?;
+        let inputs = self.prototype.inputs();
+        for (index, input) in inputs.iter().enumerate() {
+            let value = input_value(values, inputs, index)
+                .with_context(|| format!("missing graph input {}", input.name()))?;
             let ValueType::Tensor {
                 shape,
                 dimension_symbols,

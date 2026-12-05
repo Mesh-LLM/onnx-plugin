@@ -9,7 +9,7 @@ mod math;
 mod orientation;
 mod recognition;
 
-use std::path::Path;
+use std::{borrow::Cow, path::Path};
 
 use crate::execution::Graph as Session;
 use anyhow::{Context, Result, bail};
@@ -18,7 +18,7 @@ use serde::Serialize;
 
 use crate::execution::SessionOptions;
 
-use self::detection::detect_lines;
+use self::detection::{detect_lines, detect_prepared, prepare_detector_input};
 use self::layout::{Block, assemble};
 use self::orientation::orient;
 use self::recognition::Recognizers;
@@ -60,6 +60,7 @@ pub struct Engine {
     order: Option<Session>,
     orientation: Option<Session>,
     det_long_side: usize,
+    parallel_preprocess: bool,
     math: Option<math::MathReader>,
 }
 
@@ -111,6 +112,7 @@ impl Engine {
             order,
             orientation,
             det_long_side,
+            parallel_preprocess: options.cpu_threads > 1,
             math,
         })
     }
@@ -130,9 +132,24 @@ impl Engine {
         if image.width() == 0 || image.height() == 0 {
             bail!("document page is empty");
         }
-        let upright = orient(self.orientation.as_mut(), image)?;
+        let orientation = self.orientation.as_mut();
+        let long_side = self.det_long_side;
+        let (upright, prepared) = if self.parallel_preprocess && orientation.is_some() {
+            let (upright, prepared) = rayon::join(
+                || orient(orientation, image),
+                || prepare_detector_input(image, long_side),
+            );
+            (upright?, Some(prepared))
+        } else {
+            (orient(orientation, image)?, None)
+        };
         let image = &upright.image;
-        let boxes = detect_lines(&mut self.detector, image, self.det_long_side)?;
+        let boxes = match prepared {
+            Some(input) if matches!(image, Cow::Borrowed(_)) => {
+                detect_prepared(&mut self.detector, input?)?
+            }
+            _ => detect_lines(&mut self.detector, image, long_side)?,
+        };
         let mut lines = self.recognizers.recognize_lines(image, &boxes)?;
         if let Some(math) = self.math.as_mut() {
             math.recognize(image, &mut lines)?;

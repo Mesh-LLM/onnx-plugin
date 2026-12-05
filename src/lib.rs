@@ -2,6 +2,7 @@
 
 pub mod adapters;
 pub mod execution;
+mod inference_pool;
 pub mod ocr;
 mod pdf;
 mod recipes;
