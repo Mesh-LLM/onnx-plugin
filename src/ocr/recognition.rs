@@ -1,20 +1,26 @@
 //! Indra line crop preparation, script routing, and CTC recognition.
 
-use std::{collections::BTreeMap, path::Path};
+use std::{
+    collections::BTreeMap,
+    path::{Path, PathBuf},
+};
 
+use crate::adapters::pixels::{inverted_padded_gray, resize_gray_triangle};
 use crate::execution::Graph as Session;
 use anyhow::{Context, Result, bail};
-use image::{GrayImage, imageops::FilterType};
+use image::GrayImage;
 use ort::{inputs, value::Tensor};
 use unicode_normalization::UnicodeNormalization;
 
 use super::Line;
 use crate::execution::SessionOptions;
+use crate::inference_pool::{InferencePool, balance_jobs};
 
 const PAD_X: f32 = 0.3;
 const PAD_Y: f32 = 0.2;
 const MIN_CONF: f32 = 0.5;
 const ROUTE_SURE: f32 = 0.95;
+const RECOGNITION_OUTPUTS: &[&str] = &["ids", "conf", "lengths"];
 
 struct Vocab {
     chars: Vec<String>,
@@ -56,6 +62,19 @@ impl Vocab {
 }
 
 pub struct Recognizers {
+    primary: RecognitionWorker,
+    parallel: Option<ParallelRecognition>,
+}
+
+struct ParallelRecognition {
+    pool: InferencePool,
+    workers: Vec<RecognitionWorker>,
+    directory: PathBuf,
+    metadata: serde_json::Value,
+    options: SessionOptions,
+}
+
+struct RecognitionWorker {
     base: Session,
     vocab: Vocab,
     script: Option<Session>,
@@ -71,10 +90,78 @@ impl Recognizers {
         metadata: &serde_json::Value,
         options: &SessionOptions,
     ) -> Result<Self> {
-        let base = recognizer_session(options, &model_dir.join("rec.onnx"))?;
+        let parallel = InferencePool::for_independent_calls(options).map(|(pool, options)| {
+            ParallelRecognition {
+                pool,
+                workers: Vec::new(),
+                directory: model_dir.to_owned(),
+                metadata: metadata.clone(),
+                options,
+            }
+        });
+        let primary_options = parallel.as_ref().map_or(options, |pool| &pool.options);
+        Ok(Self {
+            primary: RecognitionWorker::load(model_dir, metadata, primary_options)?,
+            parallel,
+        })
+    }
+
+    pub fn recognize_lines(&mut self, page: &GrayImage, boxes: &[[f32; 4]]) -> Result<Vec<Line>> {
+        let Some(parallel) = self.parallel.as_mut() else {
+            return self.primary.recognize_lines(page, boxes);
+        };
+        let workers = parallel.pool.workers().min(boxes.len());
+        if workers <= 1 {
+            return self.primary.recognize_lines(page, boxes);
+        }
+        if let Err(error) = parallel.prepare_workers(workers - 1) {
+            tracing::warn!(%error, "could not prepare recognition workers");
+            self.parallel = None;
+            return self.primary.recognize_lines(page, boxes);
+        }
+        let costs = boxes
+            .iter()
+            .map(|&[left, top, right, bottom]| (right - left).max(1.0) / (bottom - top).max(1.0))
+            .collect::<Vec<_>>();
+        let batches = balance_jobs(&costs, workers);
+        let jobs = std::iter::once(&mut self.primary)
+            .chain(parallel.workers[..workers - 1].iter_mut())
+            .zip(batches)
+            .collect();
+        let batches = parallel.pool.try_map(jobs, |(worker, indices)| {
+            let assigned = indices
+                .iter()
+                .map(|&index| boxes[index])
+                .collect::<Vec<_>>();
+            let lines = worker.recognize_lines(page, &assigned)?;
+            Ok::<_, anyhow::Error>(indices.into_iter().zip(lines))
+        })?;
+        let mut lines = batches.into_iter().flatten().collect::<Vec<_>>();
+        lines.sort_unstable_by_key(|(index, _)| *index);
+        Ok(lines.into_iter().map(|(_, line)| line).collect())
+    }
+}
+
+impl ParallelRecognition {
+    fn prepare_workers(&mut self, additional_workers: usize) -> Result<()> {
+        while self.workers.len() < additional_workers {
+            let worker = RecognitionWorker::load(&self.directory, &self.metadata, &self.options)?;
+            self.workers.push(worker);
+        }
+        Ok(())
+    }
+}
+
+impl RecognitionWorker {
+    fn load(
+        model_dir: &Path,
+        metadata: &serde_json::Value,
+        options: &SessionOptions,
+    ) -> Result<Self> {
+        let base = options.load_for_outputs(&model_dir.join("rec.onnx"), RECOGNITION_OUTPUTS)?;
         let vocab = Vocab::from_meta(metadata, "vocab")?;
         let script = if model_dir.join("script.onnx").is_file() {
-            Some(super::cpu_session(options, &model_dir.join("script.onnx"))?)
+            Some(options.load(&model_dir.join("script.onnx"))?)
         } else {
             None
         };
@@ -95,7 +182,7 @@ impl Recognizers {
                     groups.insert(
                         name.to_owned(),
                         (
-                            recognizer_session(options, &path)?,
+                            options.load_for_outputs(&path, RECOGNITION_OUTPUTS)?,
                             Vocab::from_meta(metadata, &format!("vocab_{name}"))?,
                         ),
                     );
@@ -115,29 +202,28 @@ impl Recognizers {
         })
     }
 
-    pub fn recognize_lines(&mut self, page: &GrayImage, boxes: &[[f32; 4]]) -> Result<Vec<Line>> {
+    fn recognize_lines(&mut self, page: &GrayImage, boxes: &[[f32; 4]]) -> Result<Vec<Line>> {
         let mut lines = Vec::with_capacity(boxes.len());
         for bbox in boxes {
             let band = crop_line(page, *bbox, self.height, 1)?;
-            let tall = if self.window == 1 {
-                band.clone()
-            } else {
-                crop_line(page, *bbox, self.height, self.window)?
-            };
             let (group, sure) = self.classify(&band)?;
-            let mut best = if group == "base" || !sure {
-                self.read_base(&tall)?
+            let uses_base = group == "base" || !sure || !self.groups.contains_key(&group);
+            let mut best = if uses_base {
+                if self.window == 1 {
+                    self.read_base(&band)?
+                } else {
+                    let contextual = crop_line(page, *bbox, self.height, self.window)?;
+                    self.read_base(&contextual)?
+                }
             } else {
                 (String::new(), -1.0)
             };
-            if group != "base" {
-                if let Some((session, vocab)) = self.groups.get_mut(&group) {
-                    let candidate = read_line(session, &band, vocab)?;
-                    if candidate.1 > best.1 {
-                        best = candidate;
-                    }
-                } else if best.1 < 0.0 {
-                    best = self.read_base(&tall)?;
+            if group != "base"
+                && let Some((session, vocab)) = self.groups.get_mut(&group)
+            {
+                let candidate = read_line(session, &band, vocab)?;
+                if candidate.1 > best.1 {
+                    best = candidate;
                 }
             }
             lines.push(Line {
@@ -216,12 +302,7 @@ pub(super) fn line_inputs(crop: &GrayImage) -> Result<(Tensor<f32>, Tensor<i64>)
     let width = crop.width() as usize;
     let height = crop.height() as usize;
     let padded_width = width.div_ceil(8) * 8;
-    let mut data = vec![0.0_f32; height * padded_width];
-    for y in 0..height {
-        for x in 0..width {
-            data[y * padded_width + x] = 1.0 - crop.get_pixel(x as u32, y as u32)[0] as f32 / 255.0;
-        }
-    }
+    let data = inverted_padded_gray(crop, padded_width, height);
     let image = Tensor::from_array(([1, 1, height, padded_width], data))?;
     let widths = Tensor::from_array(([1], vec![width as i64]))?;
     Ok((image, widths))
@@ -260,40 +341,9 @@ pub(super) fn crop_line(
     let target_width = ((crop_width as f32 * target_height as f32 / crop_height as f32).round()
         as usize)
         .clamp(8, 4096);
-    Ok(image::imageops::resize(
+    Ok(resize_gray_triangle(
         &crop,
         target_width as u32,
         target_height as u32,
-        FilterType::Triangle,
     ))
-}
-
-// This is Indra policy; the shared execution backend has no filename rules.
-fn recognizer_session(options: &SessionOptions, path: &Path) -> Result<Session> {
-    #[cfg(all(feature = "coreml", target_os = "macos"))]
-    {
-        use crate::execution::{CoreMlFormat, Device, GraphOptions};
-        let precision = if options.device == Device::Ane {
-            super::prepare::Precision::Fp16
-        } else {
-            super::prepare::Precision::Fp32
-        };
-        let prepared = super::prepare::prepare(path, precision)?;
-        options.load_with_options(
-            &prepared,
-            GraphOptions {
-                format: CoreMlFormat::MlProgram,
-                specialize_shapes: true,
-                memory_pattern: false,
-            },
-        )
-    }
-    #[cfg(not(all(feature = "coreml", target_os = "macos")))]
-    options.load_with_options(
-        path,
-        crate::execution::GraphOptions {
-            memory_pattern: false,
-            ..Default::default()
-        },
-    )
 }

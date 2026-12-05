@@ -1,7 +1,12 @@
 //! Complete native task timers. File reads, image decoding and JSON snapshots are excluded.
 //! Whisper WAV decoding and feature extraction are included.
 
-use std::{path::PathBuf, sync::atomic::AtomicBool, time::Instant};
+use std::{
+    io::{self, BufRead, Write},
+    path::PathBuf,
+    sync::atomic::AtomicBool,
+    time::Instant,
+};
 
 use anyhow::{Context, Result, ensure};
 use clap::{Parser, ValueEnum};
@@ -11,6 +16,7 @@ use mesh_onnx::{
     execution::{Device, SessionOptions},
     ocr::{self, Page},
 };
+use serde::Deserialize;
 use serde_json::{Value, json};
 
 #[derive(Clone, Copy, Debug, ValueEnum)]
@@ -39,8 +45,12 @@ struct Args {
     warmups: usize,
     #[arg(long, default_value_t = 5)]
     iterations: usize,
-    #[arg(long)]
-    output: PathBuf,
+    #[arg(long, required_unless_present = "whisper_stdio")]
+    output: Option<PathBuf>,
+    /// Keep a Whisper adapter resident for interleaved comparisons. Read one
+    /// JSON request per line and write one completed response per line.
+    #[arg(long, conflicts_with_all = ["output", "ready_file", "diagnostics"])]
+    whisper_stdio: bool,
     /// Profiling only: these timings are excluded from comparisons.
     #[arg(long)]
     diagnostics: Option<PathBuf>,
@@ -48,6 +58,40 @@ struct Args {
     ready_file: Option<PathBuf>,
     #[arg(long, requires = "ready_file")]
     start_file: Option<PathBuf>,
+}
+
+#[derive(Deserialize)]
+struct WhisperRequest {
+    audio: PathBuf,
+    language: String,
+    max_output_tokens: usize,
+}
+
+fn whisper_stdio(engine: &mut adapters::Engine, load_ms: f64) -> Result<()> {
+    let mut output = io::stdout().lock();
+    serde_json::to_writer(&mut output, &json!({"load_ms": load_ms}))?;
+    writeln!(output)?;
+    output.flush()?;
+    let cancel = AtomicBool::new(false);
+    for line in io::stdin().lock().lines() {
+        let request: WhisperRequest = serde_json::from_str(&line?)?;
+        let audio = std::fs::read(&request.audio)?;
+        let start = Instant::now();
+        let content = engine.transcribe_wav(
+            &audio,
+            &request.language,
+            request.max_output_tokens,
+            &cancel,
+        )?;
+        let milliseconds = start.elapsed().as_secs_f64() * 1000.0;
+        serde_json::to_writer(
+            &mut output,
+            &json!({"milliseconds": milliseconds, "content": content}),
+        )?;
+        writeln!(output)?;
+        output.flush()?;
+    }
+    Ok(())
 }
 
 enum Engine {
@@ -70,6 +114,7 @@ impl Output {
                 "lines":page.lines.iter().map(|line| &line.text).collect::<Vec<_>>(),
                 "block_kinds":page.blocks.iter().map(|block|block.label).collect::<Vec<_>>(),
                 "rotation":page.rotation,"vertical":page.vertical,
+                "page":page,
             }),
             Self::Clip(scores) => json!({"scores":scores}),
             Self::Whisper(result) => json!(result),
@@ -79,9 +124,14 @@ impl Output {
 
     fn finite(&self) -> bool {
         match self {
-            Self::Ocr(page) => page.lines.iter().all(|line| {
-                line.confidence.is_finite() && line.bbox.iter().all(|value| value.is_finite())
-            }),
+            Self::Ocr(page) => {
+                page.lines.iter().all(|line| {
+                    line.confidence.is_finite() && line.bbox.iter().all(|value| value.is_finite())
+                }) && page
+                    .blocks
+                    .iter()
+                    .all(|block| block.bbox.iter().all(|value| value.is_finite()))
+            }
             Self::Clip(scores) => scores.iter().all(|score| score.score.is_finite()),
             Self::Whisper(_) => true,
             Self::Depth(map) => map.values.iter().all(|value| value.is_finite()),
@@ -123,18 +173,27 @@ fn peak_rss_bytes() -> Option<u64> {
 fn main() -> Result<()> {
     let args = Args::parse();
     ensure!(args.iterations > 0, "iterations must be positive");
+    ensure!(
+        !args.whisper_stdio || matches!(args.task, Task::Whisper),
+        "whisper-stdio requires task whisper"
+    );
     tracing_subscriber::fmt()
-        .with_env_filter(if args.diagnostics.is_some() {
-            "info"
-        } else {
-            "warn"
-        })
+        .with_env_filter(
+            tracing_subscriber::EnvFilter::try_from_default_env().unwrap_or_else(|_| {
+                if args.diagnostics.is_some() {
+                    "info"
+                } else {
+                    "warn"
+                }
+                .into()
+            }),
+        )
         .with_ansi(false)
         .with_writer(std::io::stderr)
         .init();
     let image: DynamicImage = image::open(&args.image).context("read benchmark image")?;
     let grayscale = image.to_luma8();
-    let audio = if matches!(args.task, Task::Whisper) {
+    let audio = if matches!(args.task, Task::Whisper) && !args.whisper_stdio {
         std::fs::read(&args.audio).context("read benchmark audio")?
     } else {
         Vec::new()
@@ -144,6 +203,14 @@ fn main() -> Result<()> {
         device: args.device,
         diagnostics: args.diagnostics.clone(),
     };
+    options.validate()?;
+    #[cfg(feature = "coreml-cpu-control")]
+    let coreml_policy = options.coreml_control_info()?;
+    #[cfg(not(feature = "coreml-cpu-control"))]
+    let coreml_policy = json!({"coreml_cpu_only_control":false,"feature_enabled":false,
+        "frontend_device":args.device,"resolved_policy_device":args.device,
+        "compute_units":if args.device == Device::Ane {Some("CPUAndNeuralEngine")} else {None},
+        "cache_namespace":"default","gpu_enabled":false,"scope":"Configured policy only; actual provider coverage and ANE placement require independent evidence"});
     if let Some(directory) = &args.diagnostics {
         std::fs::create_dir(directory).context("diagnostics requires a fresh directory")?;
     }
@@ -167,6 +234,11 @@ fn main() -> Result<()> {
         )?),
     };
     let load_ms = start.elapsed().as_secs_f64() * 1000.0;
+    if args.whisper_stdio
+        && let Engine::Other(engine) = &mut engine
+    {
+        return whisper_stdio(engine, load_ms);
+    }
     let cancel = AtomicBool::new(false);
     let labels = [
         "a scanned document",
@@ -234,6 +306,9 @@ fn main() -> Result<()> {
     let task = format!("{:?}", args.task).to_lowercase();
     let report = json!({
         "task":task,"device":args.device,"cpu_threads":args.cpu_threads,
+        "coreml_cpu_only_control":coreml_policy["coreml_cpu_only_control"],
+        "engine_policy":if coreml_policy["coreml_cpu_only_control"] == true {"generic_prepared_coreml_cpu_only_control"} else if args.device == Device::Ane && matches!(args.task, Task::Whisper) {"default_ane_sequence_with_original_graph_fallback"} else if args.device == Device::Ane {"ordinary_public_coreml"} else {"original_ort_cpu"},
+        "coreml_policy":coreml_policy,
         "diagnostic":args.diagnostics.is_some(),"load_ms":load_ms,
         "warmup_ms":warmup_ms,"samples_ms":samples_ms,"content":reference,
         "changed_outputs":changed_outputs,"repeat_content_exact":repeat_content_exact,
@@ -241,15 +316,19 @@ fn main() -> Result<()> {
         "peak_rss_bytes":peak_rss_bytes(),
         "memory_limits":"Process high-water RSS includes model, runtime, input and benchmark snapshot allocations; unavailable on unsupported platforms.",
         "runtime":ort::info(),
+        "inputs":{"image":args.image,"audio":args.audio,"model_dir":args.model_dir},
         "timer":"engine-timed complete native task; file reads, image decoding, session loading and JSON snapshots excluded; Whisper WAV decoding and feature extraction included",
         "workload":match args.task {
-            Task::Indra=>"one scan.png OCR page, math disabled",
-            Task::Clip=>"scan.png image embedding plus four text labels and complete cosine ranking; no embedding/result reuse",
-            Task::Whisper=>"speech.wav complete English transcription; request-local KV cache; max_output_tokens=128",
-            Task::Depth=>"scan.png native-resolution relative depth map",
+            Task::Indra=>"one decoded image OCR page, math disabled",
+            Task::Clip=>"one decoded image embedding plus four text labels and complete cosine ranking; no embedding/result reuse",
+            Task::Whisper=>"complete English WAV transcription; request-local KV cache; max_output_tokens=128",
+            Task::Depth=>"one decoded image native-resolution relative depth map",
         },
     });
-    std::fs::write(args.output, serde_json::to_vec_pretty(&report)?)?;
+    std::fs::write(
+        args.output.context("missing benchmark output path")?,
+        serde_json::to_vec_pretty(&report)?,
+    )?;
     eprintln!("{task} {:?}: load {load_ms:.1} ms", args.device);
     Ok(())
 }

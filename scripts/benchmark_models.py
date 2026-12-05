@@ -14,6 +14,7 @@ import statistics
 import subprocess
 import time
 import wave
+from benchmark_zero_touch import ane_policy_errors, cpu_only_control
 
 TASKS = ("indra", "clip", "whisper", "depth")
 
@@ -94,6 +95,8 @@ def run_cell(args, task, device, label, diagnostic=False):
             print(f"{task}/{label}: NOT RUN: {error}", flush=True)
             return failure
     result["status"] = "measured"
+    result["configuration_errors"] = ane_policy_errors(result, device, env)
+    result["configuration_valid"] = not result["configuration_errors"]
     print(f"{task}/{label}: load {result['load_ms']:.1f} ms; median {statistics.median(result['samples_ms']):.1f} ms", flush=True)
     return result
 
@@ -131,6 +134,10 @@ def summarize_task(args, task, records, diagnostic):
     result = {"task": task, "quality_exact": exact, "quality_comparisons": quality_rows,
               "status": "measured" if all(len(usable[d]) == args.rounds for d in usable) else "INCOMPLETE",
               "configurations": {}, "diagnostics": diagnostic}
+    policy_errors = [error for row in usable["ane"] for error in
+                     (row.get("configuration_errors") or ane_policy_errors(row, "ane"))]
+    result["ane_policy_valid"] = not policy_errors
+    result["ane_policy_errors"] = policy_errors
     for device, rows in usable.items():
         if not rows:
             result["configurations"][device] = {"status": "NOT RUN"}
@@ -139,6 +146,7 @@ def summarize_task(args, task, records, diagnostic):
         samples = [sample for row in rows for sample in row["samples_ms"]]
         rss = [row["peak_rss_bytes"] for row in rows if row.get("peak_rss_bytes") is not None]
         result["configurations"][device] = {
+            "cpu_only_control": any(cpu_only_control(row) for row in rows) or (device == "ane" and bool(policy_errors)),
             "cpu_threads": rows[0]["cpu_threads"],
             "completed_rounds": len(rows), "round_medians_ms": medians,
             "median_ms": statistics.median(medians), "pooled_p95_ms": percentile(samples, 0.95),
@@ -163,9 +171,10 @@ def summarize_task(args, task, records, diagnostic):
             ratios.append(statistics.median(cpu[i] for i in indices) / statistics.median(ane[i] for i in indices))
         ratios.sort()
         ci = [ratios[249], ratios[9749]]
-        result.update({"cpu_over_ane_ratio": statistics.median(cpu) / statistics.median(ane),
-                       "paired_round_bootstrap_ci95": ci,
-                       "timing_verdict": "improved" if ci[0] > 1.02 else "regressed" if ci[1] < 1 / 1.02 else "inconclusive",
+        result.update({"cpu_over_ane_ratio": statistics.median(cpu) / statistics.median(ane) if not policy_errors else None,
+                       "diagnostic_cpu_over_candidate_ratio": statistics.median(cpu) / statistics.median(ane),
+                       "paired_round_bootstrap_ci95": ci if not policy_errors else [],
+                       "timing_verdict": "UNQUALIFIED CPUOnly control" if policy_errors else "improved" if ci[0] > 1.02 else "regressed" if ci[1] < 1 / 1.02 else "inconclusive",
                        "quality_verdict": "PASS (exact declared outputs)" if exact else "FAIL (output differences; timings retained)",
                        "speed_claim": "UNPROVEN until quality and separate ANE hardware/placement evidence qualify this configuration"})
     return result
@@ -201,7 +210,7 @@ def main():
     if args.cache_dir is None:
         args.cache_dir = args.out / "cache"
     sources = [Path("Cargo.toml"), Path("Cargo.lock"), *Path("src").rglob("*.rs"),
-               *Path("examples").glob("*.rs"), Path(__file__), Path("scripts/fetch_benchmark_models.py")]
+               *Path("examples").glob("*.rs"), Path(__file__), Path("scripts/fetch_benchmark_models.py"), Path("scripts/benchmark_zero_touch.py")]
     plan = {"created_utc": datetime.now(timezone.utc).isoformat(), "tasks": args.tasks,
             "order": [["cpu", "ane"] if i % 2 == 0 else ["ane", "cpu"] for i in range(args.rounds)],
             "rounds": args.rounds, "warmups": args.warmups, "iterations": args.iterations,
@@ -253,6 +262,8 @@ def main():
         raise RuntimeError("source or binary changed during measurement; records retained but unqualified")
     if any(row["status"] != "measured" for row in results.values()):
         raise RuntimeError("some configurations could not run; see retained error records")
+    if any(not row["ane_policy_valid"] for row in results.values()):
+        raise RuntimeError("CPUOnly controls cannot qualify as ANE; all timings and outputs retained")
 
 
 if __name__ == "__main__":

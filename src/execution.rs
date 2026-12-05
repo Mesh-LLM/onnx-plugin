@@ -7,18 +7,87 @@ use clap::ValueEnum;
 use ort::session::Session;
 use serde::{Deserialize, Serialize};
 
+mod cpu;
+#[doc(hidden)]
+pub use cpu::cpu_session_builder;
 mod graph;
 pub use graph::{ExecutionInfo, Graph};
 #[cfg(all(feature = "coreml", target_os = "macos"))]
+mod attention;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
 pub(crate) mod cache;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+#[doc(hidden)]
+pub mod compact_attention;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+mod compact_cache;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+#[doc(hidden)]
+pub mod compact_decoder;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+#[doc(hidden)]
+pub mod coreml_program;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+#[doc(hidden)]
+pub mod direct_ane;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+mod layer_norm;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+mod long_attention;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+mod normalize;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+#[doc(hidden)]
+pub mod packed_sequence;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+mod precision;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+mod safety;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+mod skip_layer_norm;
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+#[doc(hidden)]
+pub mod temporal_attention;
+
+/// Resolved generic compiler policy. This does not establish hardware placement.
+#[derive(Clone, Debug, Deserialize, Serialize)]
+pub struct PreparationInfo {
+    #[serde(default)]
+    pub source_graph_bytes: usize,
+    pub normalized_nodes: usize,
+    pub transformed_nodes: usize,
+    pub inserted_casts: usize,
+    pub precision: String,
+    pub shape_specialization: bool,
+    pub coreml_candidate: bool,
+    pub retry_safe: bool,
+    pub outputs_checkable: bool,
+    pub reasons: Vec<String>,
+}
+impl Default for PreparationInfo {
+    fn default() -> Self {
+        Self {
+            source_graph_bytes: 0,
+            normalized_nodes: 0,
+            transformed_nodes: 0,
+            inserted_casts: 0,
+            precision: "original".into(),
+            shape_specialization: false,
+            coreml_candidate: false,
+            retry_safe: false,
+            outputs_checkable: false,
+            reasons: Vec::new(),
+        }
+    }
+}
 
 /// Core ML representation. NeuralNetwork permits Core ML's internal mixed precision;
 /// MLProgram retains the precision encoded by the ONNX graph.
 #[derive(Clone, Copy, Debug, Default, Serialize, Hash)]
 #[serde(rename_all = "snake_case")]
 pub enum CoreMlFormat {
-    #[default]
     NeuralNetwork,
+    #[default]
     MlProgram,
 }
 
@@ -35,8 +104,8 @@ pub struct GraphOptions {
 impl Default for GraphOptions {
     fn default() -> Self {
         Self {
-            format: CoreMlFormat::NeuralNetwork,
-            specialize_shapes: false,
+            format: CoreMlFormat::MlProgram,
+            specialize_shapes: true,
             memory_pattern: true,
         }
     }
@@ -88,10 +157,30 @@ impl SessionOptions {
     }
 
     pub fn validate(&self) -> Result<()> {
+        coreml_cpu_control_requested()?;
         if !(1..=256).contains(&self.cpu_threads) {
             bail!("cpu_threads must be between 1 and 256");
         }
         self.device.validate()
+    }
+
+    pub(super) fn coreml_cpu_only_control(&self) -> Result<bool> {
+        Ok(coreml_cpu_control_requested()? && self.device == Device::Ane)
+    }
+
+    /// Benchmark-only configured policy. This does not prove provider coverage.
+    #[cfg(feature = "coreml-cpu-control")]
+    pub fn coreml_control_info(&self) -> Result<serde_json::Value> {
+        let cpu_only = self.coreml_cpu_only_control()?;
+        Ok(serde_json::json!({
+            "coreml_cpu_only_control":cpu_only,"frontend_device":self.device,
+            "feature_enabled":true,
+            "compute_units":if self.device == Device::Ane {Some(if cpu_only {"CPUOnly"} else {"CPUAndNeuralEngine"})} else {None},
+            "resolved_policy_device":if cpu_only {Device::Cpu} else {self.device},
+            "cache_namespace":if cpu_only {"cpu-only-control"} else {"default"},
+            "gpu_enabled":false,
+            "scope":"Configured policy only; CPUOnly excludes ANE/GPU, ORT CPU fallback remains enabled, and provider partition coverage requires separate diagnostics"
+        }))
     }
 
     /// Load any ONNX graph with CPU or best-effort CPU+ANE execution.
@@ -102,7 +191,22 @@ impl SessionOptions {
     }
 
     pub fn load_with_options(&self, path: &Path, graph: GraphOptions) -> Result<Graph> {
-        Graph::load(self, path, graph)
+        Graph::load(self, path, graph, &[], false)
+    }
+
+    /// A private consumer that reads outputs by name may declare the subset it
+    /// needs. The compiler may eliminate work exclusive to other outputs.
+    pub(crate) fn load_for_outputs(
+        &self,
+        path: &Path,
+        outputs: &'static [&'static str],
+    ) -> Result<Graph> {
+        Graph::load(self, path, GraphOptions::default(), outputs, false)
+    }
+
+    #[cfg(all(feature = "coreml", target_os = "macos", target_arch = "aarch64"))]
+    pub(crate) fn load_coreml_cpu_fallback(&self, path: &Path) -> Result<Graph> {
+        Graph::load(self, path, GraphOptions::default(), &[], true)
     }
 
     fn build_session(
@@ -112,11 +216,29 @@ impl SessionOptions {
         graph: GraphOptions,
         cache_identity: Option<&str>,
     ) -> Result<Session> {
+        self.build_session_in(path, dimensions, graph, cache_identity, None, false)
+    }
+
+    fn build_session_in(
+        &self,
+        path: &Path,
+        dimensions: &[(String, i64)],
+        graph: GraphOptions,
+        cache_identity: Option<&str>,
+        provider_cache: Option<&Path>,
+        prefer_coreml_cpu: bool,
+    ) -> Result<Session> {
         self.validate()?;
         if !path.is_file() {
             bail!("model asset missing: {}", path.display());
         }
-        let mut builder = Session::builder()?
+        let builder = match self.device {
+            Device::Cpu => cpu_session_builder()?,
+            Device::Ane => Session::builder()?
+                .with_no_environment_execution_providers()
+                .map_err(ort::Error::<()>::from)?,
+        };
+        let mut builder = builder
             .with_intra_threads(self.cpu_threads)
             .map_err(ort::Error::<()>::from)?
             .with_memory_pattern(graph.memory_pattern)
@@ -141,18 +263,18 @@ impl SessionOptions {
         }
         #[cfg(all(feature = "coreml", target_os = "macos"))]
         if self.device == Device::Ane {
-            use ort::ep::{
-                CoreML,
-                coreml::{ComputeUnits, ModelFormat},
-            };
+            use ort::ep::{CoreML, coreml::ModelFormat};
             let format = match graph.format {
                 CoreMlFormat::NeuralNetwork => ModelFormat::NeuralNetwork,
                 CoreMlFormat::MlProgram => ModelFormat::MLProgram,
             };
+            let cpu_only_control = self.coreml_cpu_only_control()? || prefer_coreml_cpu;
             let mut coreml = CoreML::default()
                 .with_model_format(format)
-                .with_compute_units(ComputeUnits::CPUAndNeuralEngine);
-            let cache = if let Some(directory) = &self.diagnostics {
+                .with_compute_units(coreml_compute_units(cpu_only_control));
+            let cache = if let Some(cache) = provider_cache {
+                cache.to_owned()
+            } else if let Some(directory) = &self.diagnostics {
                 directory.join("models").join(profile_stem(
                     path,
                     dimensions,
@@ -168,6 +290,7 @@ impl SessionOptions {
                         dimensions,
                     ))?))
             };
+            let cache = coreml_control_cache(cache, cpu_only_control);
             std::fs::create_dir_all(&cache)?;
             let cache_lock = std::fs::OpenOptions::new()
                 .create(true)
@@ -181,19 +304,71 @@ impl SessionOptions {
                 .with_model_cache_dir(cache.to_str().context("Core ML cache path must be UTF-8")?);
             let provider = coreml.build().error_on_failure();
             builder = builder
+                // ORT workers have no work during synchronous Core ML calls.
+                // Sleeping avoids competing with CPU fallback and Core ML's
+                // own CPU work between small accelerator partitions.
+                .with_intra_op_spinning(false)
+                .map_err(ort::Error::<()>::from)?
                 .with_optimization_level(ort::session::builder::GraphOptimizationLevel::Level1)
                 .map_err(ort::Error::<()>::from)?
                 .with_execution_providers([provider])
                 .map_err(ort::Error::<()>::from)?;
-            return builder
-                .commit_from_file(path)
-                .with_context(|| format!("load specialized ONNX graph {} on ANE", path.display()));
+            let label = if cpu_only_control {
+                "Core ML CPUOnly"
+            } else {
+                "ANE"
+            };
+            return builder.commit_from_file(path).with_context(|| {
+                format!("load specialized ONNX graph {} on {label}", path.display())
+            });
         }
         #[cfg(not(all(feature = "coreml", target_os = "macos")))]
-        let _ = (graph, cache_identity);
+        let _ = (graph, cache_identity, provider_cache, prefer_coreml_cpu);
         builder
             .commit_from_file(path)
             .with_context(|| format!("load ONNX graph {} on {:?}", path.display(), self.device))
+    }
+}
+
+fn parse_coreml_cpu_control(
+    value: Option<&std::ffi::OsStr>,
+    feature_enabled: bool,
+) -> Result<bool> {
+    match value {
+        None => Ok(false),
+        Some(value) if value == "0" => Ok(false),
+        Some(value) if value == "1" && feature_enabled => Ok(true),
+        Some(value) if value == "1" => {
+            bail!("ONNX_COREML_CPU_ONLY_CONTROL requires benchmark feature coreml-cpu-control")
+        }
+        Some(_) => {
+            bail!("ONNX_COREML_CPU_ONLY_CONTROL accepts only 0 or 1; unset it for default policy")
+        }
+    }
+}
+
+fn coreml_cpu_control_requested() -> Result<bool> {
+    parse_coreml_cpu_control(
+        std::env::var_os("ONNX_COREML_CPU_ONLY_CONTROL").as_deref(),
+        cfg!(feature = "coreml-cpu-control"),
+    )
+}
+
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+fn coreml_compute_units(cpu_only_control: bool) -> ort::ep::coreml::ComputeUnits {
+    if cpu_only_control {
+        ort::ep::coreml::ComputeUnits::CPUOnly
+    } else {
+        ort::ep::coreml::ComputeUnits::CPUAndNeuralEngine
+    }
+}
+
+#[cfg(all(feature = "coreml", target_os = "macos"))]
+fn coreml_control_cache(cache: PathBuf, cpu_only_control: bool) -> PathBuf {
+    if cpu_only_control {
+        cache.join("cpu-only-control")
+    } else {
+        cache
     }
 }
 
@@ -232,5 +407,40 @@ mod tests {
             cfg!(all(feature = "coreml", target_os = "macos"))
         );
         assert!(serde_json::from_str::<Device>("\"gpu\"").is_err());
+    }
+
+    #[test]
+    fn cpu_only_control_requires_exact_feature_gated_opt_in() {
+        use std::ffi::OsStr;
+        for feature in [false, true] {
+            assert!(!parse_coreml_cpu_control(None, feature).unwrap());
+            assert!(!parse_coreml_cpu_control(Some(OsStr::new("0")), feature).unwrap());
+            for invalid in ["", "true", "2"] {
+                assert!(parse_coreml_cpu_control(Some(OsStr::new(invalid)), feature).is_err());
+            }
+        }
+        assert!(parse_coreml_cpu_control(Some(OsStr::new("1")), true).unwrap());
+        assert!(parse_coreml_cpu_control(Some(OsStr::new("1")), false).is_err());
+    }
+
+    #[cfg(all(feature = "coreml", target_os = "macos"))]
+    #[test]
+    fn cpu_only_provider_cache_does_not_change_default_or_share_compiled_artifacts() {
+        use ort::ep::coreml::ComputeUnits;
+        assert_eq!(
+            coreml_compute_units(false),
+            ComputeUnits::CPUAndNeuralEngine
+        );
+        assert_eq!(coreml_compute_units(true), ComputeUnits::CPUOnly);
+        for cache in [
+            PathBuf::from("cache/model/runtime/shape"),
+            PathBuf::from("diagnostics/models/model-shape"),
+        ] {
+            assert_eq!(coreml_control_cache(cache.clone(), false), cache);
+            assert_eq!(
+                coreml_control_cache(cache.clone(), true),
+                cache.join("cpu-only-control")
+            );
+        }
     }
 }

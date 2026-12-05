@@ -1,23 +1,26 @@
 //! Indra page orientation classifier and quarter-turn correction.
 
+use std::borrow::Cow;
+
+use crate::adapters::pixels::{inverted_padded_gray, resize_gray_triangle};
 use crate::execution::Graph as Session;
 use anyhow::{Context, Result};
-use image::{GrayImage, imageops::FilterType};
+use image::GrayImage;
 use ort::{inputs, value::Tensor};
 
 const SIDE: usize = 768;
 const TURN_THRESHOLD: f32 = 0.95;
 
-pub struct UprightPage {
-    pub image: GrayImage,
+pub struct UprightPage<'a> {
+    pub image: Cow<'a, GrayImage>,
     pub rotation: u16,
     pub vertical: bool,
 }
 
-pub fn orient(session: Option<&mut Session>, image: &GrayImage) -> Result<UprightPage> {
+pub fn orient<'a>(session: Option<&mut Session>, image: &'a GrayImage) -> Result<UprightPage<'a>> {
     let Some(session) = session else {
         return Ok(UprightPage {
-            image: image.clone(),
+            image: Cow::Borrowed(image),
             rotation: 0,
             vertical: false,
         });
@@ -25,13 +28,8 @@ pub fn orient(session: Option<&mut Session>, image: &GrayImage) -> Result<Uprigh
     let scale = SIDE as f32 / image.width().max(image.height()) as f32;
     let width = ((image.width() as f32 * scale).round() as u32).max(1);
     let height = ((image.height() as f32 * scale).round() as u32).max(1);
-    let resized = image::imageops::resize(image, width, height, FilterType::Triangle);
-    let mut data = vec![0.0_f32; SIDE * SIDE];
-    for y in 0..height as usize {
-        for x in 0..width as usize {
-            data[y * SIDE + x] = 1.0 - resized.get_pixel(x as u32, y as u32)[0] as f32 / 255.0;
-        }
-    }
+    let resized = resize_gray_triangle(image, width, height);
+    let data = inverted_padded_gray(&resized, SIDE, SIDE);
     let input = Tensor::from_array(([1, 1, SIDE, SIDE], data))?;
     let outputs = session.run(inputs!["x" => input])?;
     let (_, probabilities) = outputs["p"].try_extract_tensor::<f32>()?;
@@ -46,11 +44,11 @@ pub fn orient(session: Option<&mut Session>, image: &GrayImage) -> Result<Uprigh
         0
     };
     let (image, rotation, vertical) = match class {
-        1 => (image::imageops::rotate90(image), 90, false),
-        2 => (image::imageops::rotate180(image), 180, false),
-        3 => (image::imageops::rotate270(image), 270, false),
-        4 => (image::imageops::rotate270(image), 0, true),
-        _ => (image.clone(), 0, false),
+        1 => (Cow::Owned(image::imageops::rotate90(image)), 90, false),
+        2 => (Cow::Owned(image::imageops::rotate180(image)), 180, false),
+        3 => (Cow::Owned(image::imageops::rotate270(image)), 270, false),
+        4 => (Cow::Owned(image::imageops::rotate270(image)), 0, true),
+        _ => (Cow::Borrowed(image), 0, false),
     };
     Ok(UprightPage {
         image,

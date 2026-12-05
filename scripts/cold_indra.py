@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
+from benchmark_zero_touch import ane_policy_errors
 
 
 def main():
@@ -39,7 +40,10 @@ def main():
             result = json.loads(output.read_text())
             if reference is None:
                 reference = result["content"]
+            policy_errors = ane_policy_errors(result, device, env)
             row = {"device": device, "threads": threads, "mode": mode,
+                   "ane_policy_errors":policy_errors,"ane_policy_valid":not policy_errors,
+                   "candidate_policy":"CPUOnly control (not ANE)" if policy_errors else device,
                    "load_ms": result["load_ms"], "first_page_ms": result["samples_ms"][0],
                    "load_plus_first_page_ms": result["load_ms"] + result["samples_ms"][0],
                    "following_pages_ms": result["samples_ms"][1:], "three_page_process_wall_ms": wall_ms,
@@ -55,6 +59,8 @@ def main():
     (args.out / "summary.json").write_text(json.dumps(report, indent=2) + "\n")
     if not all(row["quality_exact"] for row in rows):
         raise RuntimeError("quality differed; all timings retained")
+    if any(row["ane_policy_errors"] for row in rows):
+        raise RuntimeError("CPUOnly control is ineligible for ANE performance; all cold timings retained")
 
 
 if __name__ == "__main__":

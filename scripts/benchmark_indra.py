@@ -5,11 +5,13 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 import hashlib
 import json
+import os
 from pathlib import Path
 import platform
 import random
 import statistics
 import subprocess
+from benchmark_zero_touch import ane_policy_errors
 
 
 def digest(path):
@@ -35,6 +37,7 @@ def run_cell(args, device, label, diagnostic=False):
     result = json.loads(output.read_text())
     if result["diagnostic"] != diagnostic or result["device"] != device or result["threads"] != threads:
         raise RuntimeError("resolved configuration differs from benchmark plan")
+    result["ane_policy_errors"] = ane_policy_errors(result, device, os.environ)
     print(f"{label}: load {result['load_ms']:.1f} ms; median {statistics.median(result['samples_ms']):.1f} ms", flush=True)
     return result
 
@@ -118,7 +121,7 @@ def main():
         "source_commit": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         "source_diff_sha256": hashlib.sha256(subprocess.check_output(["git", "diff", "HEAD"])).hexdigest(),
         "source_files_sha256": {str(path): digest(path) for path in sorted([
-            Path("Cargo.toml"), Path("Cargo.lock"), *Path("src").rglob("*.rs"),
+            Path("Cargo.toml"), Path("Cargo.lock"), Path("scripts/benchmark_zero_touch.py"), *Path("src").rglob("*.rs"),
             *Path("examples").rglob("*.rs"), Path("scripts/benchmark_indra.py"), Path("scripts/coreml_placement.swift")])},
     }
     write(args.out / "plan.json", plan)  # Register before measuring.
@@ -127,9 +130,11 @@ def main():
     warmups = {"cpu": [], "ane": []}
     reference = None
     quality = True
+    policy_errors = []
     for index, devices in enumerate(plan["order"]):
         for device in devices:
             result = run_cell(args, device, f"r{index + 1}-{device}")
+            policy_errors.extend(result["ane_policy_errors"])
             if reference is None:
                 reference = result["content"]
             quality &= result["content"] == reference and result.get("repeat_content_exact", True) and result.get("finite_outputs", True)
@@ -147,8 +152,14 @@ def main():
     cpu_placement = set(cpu_providers) == {"CPUExecutionProvider"}
     write(args.out / "cpu-placement.json", {"provider_events": dict(cpu_providers), "cpu_only": cpu_placement})
     diagnostic = run_cell(args, "ane", "ane-diagnostic", diagnostic=True)
+    policy_errors.extend(diagnostic["ane_policy_errors"])
     quality &= diagnostic["content"] == reference and diagnostic.get("repeat_content_exact", True) and diagnostic.get("finite_outputs", True)
     proof = placement(args)
+    proof['ane_policy_valid'] = not policy_errors
+    proof['ane_policy_errors'] = policy_errors
+    if policy_errors:
+        proof['diagnostic_original_placement_pass'] = proof['placement_pass']
+        proof['placement_pass'] = False
     write(args.out / "placement-summary.json", proof)
     rng = random.Random(0)
     bootstrap = []
@@ -157,19 +168,22 @@ def main():
         bootstrap.append(statistics.median(rounds["cpu"][i] for i in indices) / statistics.median(rounds["ane"][i] for i in indices))
     bootstrap.sort()
     ci = [bootstrap[249], bootstrap[9749]]
-    eligible = quality and cpu_placement and proof["placement_pass"]
+    eligible = quality and cpu_placement and proof["placement_pass"] and not policy_errors
     timing_verdict = "improved" if ci[0] > 1.02 else "regressed" if ci[1] < 1 / 1.02 else "inconclusive"
     result = {"quality_exact": quality, "cpu_only": cpu_placement, "placement_pass": proof["placement_pass"], "round_medians_ms": rounds, "load_ms": loads, "warmup_ms": warmups,
               "median_ms": {device: statistics.median(values) for device, values in rounds.items()},
-              "cpu_over_ane_ratio": statistics.median(rounds["cpu"]) / statistics.median(rounds["ane"]),
-              "paired_round_bootstrap_ci95": ci,
-              "timing_verdict": timing_verdict,
+              "cpu_over_ane_ratio": statistics.median(rounds["cpu"]) / statistics.median(rounds["ane"]) if not policy_errors else None,
+              "diagnostic_cpu_over_candidate_ratio": statistics.median(rounds["cpu"]) / statistics.median(rounds["ane"]),
+              "ane_policy_valid":not policy_errors,"ane_policy_errors":policy_errors,
+              "candidate_policy":"CPUOnly control (not ANE)" if policy_errors else "ANE requested",
+              "paired_round_bootstrap_ci95": ci if not policy_errors else [],
+              "timing_verdict": timing_verdict if not policy_errors else "UNQUALIFIED CPUOnly control",
               "speed_verdict": timing_verdict if eligible else "unqualified",
               "timer": plan["timer"], "runtime": diagnostic["runtime"],
               "limits": ["single scanned Korean/English page; math disabled", "native engine timing, not HTTP or client timing", "local desktop background load and clocks are uncontrolled", "cold process loading can reuse OS/Core ML compiler caches", "ANE internal precision may differ from CPU FP32"]}
     write(args.out / "summary.json", result)
     print(json.dumps(result, indent=2))
-    if not quality or not cpu_placement or not proof["placement_pass"]:
+    if not quality or not cpu_placement or not proof["placement_pass"] or policy_errors:
         raise RuntimeError("quality or ANE placement proof failed; timings are diagnostic only")
 
 

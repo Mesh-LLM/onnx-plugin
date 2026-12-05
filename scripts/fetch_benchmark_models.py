@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fetch only the pinned FP32 recipe files for the four native benchmark tasks."""
+"""Fetch pinned FP32 task bundles and optional zero-touch held-out models."""
 import argparse
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
@@ -19,7 +19,12 @@ MODELS = {
         "preprocessor_config.json", "tokenizer_config.json", "generation_config.json"]),
     "depth": ("onnx-community/depth-anything-v2-small-ONNX", "c3b67641fd837b2368757101311e5d21e511441e", [
         "onnx/model.onnx", "onnx/model.onnx_data", "config.json", "preprocessor_config.json"]),
+    "mobilenet": ("onnxmodelzoo/mobilenetv2-12", "23a2a25eaaa6fcd61865414c8a1acf13dda66b7a", [
+        "mobilenetv2-12.onnx"]),
+    "minilm": ("Xenova/all-MiniLM-L6-v2", "751bff37182d3f1213fa05d7196b954e230abad9", [
+        "onnx/model.onnx", "tokenizer.json", "config.json", "tokenizer_config.json"]),
 }
+DEFAULT_TASKS = ("indra", "clip", "whisper", "depth")
 
 
 def digest(path):
@@ -67,7 +72,7 @@ def fetch_model(root, task, workers):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--tasks", nargs="+", choices=MODELS, default=list(MODELS))
+    parser.add_argument("--tasks", nargs="+", choices=MODELS, default=list(DEFAULT_TASKS))
     parser.add_argument("--workers", type=int, default=2)
     args = parser.parse_args()
     if not 1 <= args.workers <= 8:

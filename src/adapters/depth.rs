@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use crate::execution::{Graph as Session, GraphOptions, SessionOptions};
+use crate::execution::{Graph as Session, SessionOptions};
 use anyhow::{Context, Result, bail};
 use image::{DynamicImage, GrayImage, imageops::FilterType};
 use ort::value::Tensor;
@@ -94,13 +94,7 @@ impl Depth {
             );
         }
         Ok(Self {
-            session: options.load_with_options(
-                &path,
-                GraphOptions {
-                    specialize_shapes: true,
-                    ..Default::default()
-                },
-            )?,
+            session: options.load(&path)?,
             processor: Processor::load(directory)?,
         })
     }
@@ -115,8 +109,7 @@ impl Depth {
             checked_pixels(image.width(), image.height())?;
         }
         let (width, height) = self.processor.network_size(image.width(), image.height())?;
-        let resized =
-            image::imageops::resize(&image.to_rgb8(), width, height, FilterType::CatmullRom);
+        let resized = pixels::resize_rgb(image, width, height, FilterType::CatmullRom);
         let pixels = pixels::normalized_chw(&resized, self.processor.mean, self.processor.std);
         let inputs = ort::inputs!["pixel_values" => Tensor::from_array(([1, 3, height as usize, width as usize], pixels))?];
         let outputs = self.session.run(inputs)?;

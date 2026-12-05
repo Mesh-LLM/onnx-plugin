@@ -1,35 +1,58 @@
 //! Indra LineNet input and four-connected component decoding.
 
+use crate::adapters::pixels::{inverted_padded_gray, resize_gray_triangle};
 use crate::execution::Graph as Session;
 use anyhow::{Context, Result};
-use image::{GrayImage, imageops::FilterType};
+use image::GrayImage;
 use ort::{inputs, value::Tensor};
 
 const STRIDE: f32 = 2.0;
+
+pub(super) struct DetectorInput {
+    pixels: Tensor<f32>,
+    width: usize,
+    height: usize,
+    scale: f32,
+}
+
+pub(super) fn prepare_detector_input(page: &GrayImage, long_side: usize) -> Result<DetectorInput> {
+    let height = page.height() as usize;
+    let width = page.width() as usize;
+    let scale = long_side as f32 / height.max(width) as f32;
+    let resized_width = ((width as f32 * scale).round() as u32).max(1);
+    let resized_height = ((height as f32 * scale).round() as u32).max(1);
+    let resized = resize_gray_triangle(page, resized_width, resized_height);
+    let padded_width = (resized_width as usize).div_ceil(32) * 32;
+    let padded_height = (resized_height as usize).div_ceil(32) * 32;
+    let data = inverted_padded_gray(&resized, padded_width, padded_height);
+    let pixels = Tensor::from_array(([1, 1, padded_height, padded_width], data))?;
+    Ok(DetectorInput {
+        pixels,
+        width,
+        height,
+        scale,
+    })
+}
 
 pub fn detect_lines(
     session: &mut Session,
     page: &GrayImage,
     long_side: usize,
 ) -> Result<Vec<[f32; 4]>> {
-    let height = page.height() as usize;
-    let width = page.width() as usize;
-    let scale = long_side as f32 / height.max(width) as f32;
-    let resized_width = ((width as f32 * scale).round() as u32).max(1);
-    let resized_height = ((height as f32 * scale).round() as u32).max(1);
-    let resized =
-        image::imageops::resize(page, resized_width, resized_height, FilterType::Triangle);
-    let padded_width = (resized_width as usize).div_ceil(32) * 32;
-    let padded_height = (resized_height as usize).div_ceil(32) * 32;
-    let mut data = vec![0.0_f32; padded_width * padded_height];
-    for y in 0..resized_height as usize {
-        for x in 0..resized_width as usize {
-            data[y * padded_width + x] =
-                1.0 - resized.get_pixel(x as u32, y as u32)[0] as f32 / 255.0;
-        }
-    }
-    let input = Tensor::from_array(([1, 1, padded_height, padded_width], data))?;
-    let outputs = session.run(inputs!["x" => input])?;
+    detect_prepared(session, prepare_detector_input(page, long_side)?)
+}
+
+pub(super) fn detect_prepared(
+    session: &mut Session,
+    input: DetectorInput,
+) -> Result<Vec<[f32; 4]>> {
+    let DetectorInput {
+        pixels,
+        width,
+        height,
+        scale,
+    } = input;
+    let outputs = session.run(inputs!["x" => pixels])?;
     let (shape, logits) = outputs["out"].try_extract_tensor::<f32>()?;
     let out_height = usize::try_from(shape[2]).context("invalid detector height")?;
     let out_width = usize::try_from(shape[3]).context("invalid detector width")?;

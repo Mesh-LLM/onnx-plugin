@@ -82,8 +82,20 @@ fn model(external: bool) -> ModelProto {
                     ..Default::default()
                 },
                 NodeProto {
-                    op_type: "Sin".into(),
+                    op_type: "Relu".into(),
                     input: vec!["features".into()],
+                    output: vec!["activated".into()],
+                    ..Default::default()
+                },
+                NodeProto {
+                    op_type: "Conv".into(),
+                    input: vec!["activated".into(), "kernel".into()],
+                    output: vec!["projected".into()],
+                    ..Default::default()
+                },
+                NodeProto {
+                    op_type: "Sin".into(),
+                    input: vec!["projected".into()],
                     output: vec!["scores".into()],
                     ..Default::default()
                 },
@@ -109,7 +121,7 @@ fn check(graph: &mut mesh_onnx::execution::Graph, batch: usize) {
     assert_eq!(shape.as_ref(), [batch as i64, 4, 16, 16]);
     assert!(
         data.iter()
-            .all(|x| x.is_finite() && (*x - 0.125_f32.sin()).abs() < 0.001)
+            .all(|x| x.is_finite() && (*x - 0.0625_f32.sin()).abs() < 0.001)
     );
 }
 #[test]
@@ -122,6 +134,66 @@ fn cpu_accepts_unrelated_rec_filename_external_weights_and_batches() {
     assert_eq!(graph.outputs()[0].name(), "scores");
     check(&mut graph, 2);
     check(&mut graph, 3);
+}
+
+#[test]
+fn ane_request_resolves_integer_only_graph_to_original_optimized_cpu() {
+    let temp = tempfile::tempdir().unwrap();
+    let path = temp.path().join("arbitrary_postprocessor.onnx");
+    let integer_info = |name| {
+        let mut info = tensor_info(name);
+        if let Some(type_proto::Value::TensorType(tensor)) =
+            info.type_.as_mut().unwrap().value.as_mut()
+        {
+            tensor.elem_type = 7;
+            tensor.shape.as_mut().unwrap().dim = vec![Dimension {
+                value: Some(dimension::Value::DimValue(2)),
+                ..Default::default()
+            }];
+        }
+        info
+    };
+    let source = ModelProto {
+        ir_version: 8,
+        opset_import: vec![OperatorSetIdProto {
+            version: 17,
+            ..Default::default()
+        }],
+        graph: MessageField::some(GraphProto {
+            input: vec![integer_info("ids")],
+            output: vec![integer_info("result")],
+            node: vec![NodeProto {
+                op_type: "Identity".into(),
+                input: vec!["ids".into()],
+                output: vec!["result".into()],
+                ..Default::default()
+            }],
+            ..Default::default()
+        }),
+        ..Default::default()
+    }
+    .write_to_bytes()
+    .unwrap();
+    std::fs::write(&path, &source).unwrap();
+    let mut graph = SessionOptions {
+        device: Device::Ane,
+        ..SessionOptions::cpu(2)
+    }
+    .load(&path)
+    .unwrap();
+    let info = graph.execution_info();
+    assert_eq!(info.requested_device, Device::Ane);
+    assert_eq!(info.resolved_device, Device::Cpu);
+    assert_eq!(info.hardware_placement, "cpu");
+    assert!(!info.graph_options.specialize_shapes);
+    let values = graph
+        .run(ort::inputs!["ids" => Tensor::from_array(([2], vec![42_i64,7])).unwrap()])
+        .unwrap();
+    assert_eq!(
+        values["result"].try_extract_tensor::<i64>().unwrap().1,
+        [42, 7]
+    );
+    assert_eq!(std::fs::read(path).unwrap(), source);
 }
 #[test]
 #[ignore = "requires local Core ML/ANE; CPU fallback and partition execution are checked explicitly"]

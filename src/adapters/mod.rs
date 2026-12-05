@@ -2,7 +2,7 @@
 
 pub mod clip;
 pub mod depth;
-mod pixels;
+pub(crate) mod pixels;
 pub mod whisper;
 
 use std::path::{Path, PathBuf};
@@ -15,6 +15,7 @@ use serde::{Deserialize, Serialize};
 
 pub use clip::LabelScore;
 pub use depth::{DepthMap, OutputResolution};
+pub use pixels::resize_rgb;
 pub use whisper::Transcription;
 
 #[derive(Debug)]

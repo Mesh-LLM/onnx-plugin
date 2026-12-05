@@ -1,0 +1,81 @@
+// Wire-compatible subset of Apple's public Model.proto and MIL.proto.
+// Source: https://github.com/apple/coremltools/tree/9.0/mlmodel/format
+// Copyright (c) 2017, 2019, Apple Inc. All rights reserved.
+// SPDX-License-Identifier: BSD-3-Clause
+// See docs/coreml-schema-license.txt for the redistribution notice.
+// Fields outside the rewrite are preserved by rust-protobuf as unknown fields.
+syntax = "proto3";
+
+package mesh_onnx.coreml_wire;
+
+message Model {
+  int32 specification_version = 1;
+  bytes description = 2;
+  Program ml_program = 502;
+}
+
+message Program { map<string, Function> functions = 2; }
+
+message Function {
+  repeated NamedValue inputs = 1;
+  string opset = 2;
+  map<string, Block> block_specializations = 3;
+}
+
+message Block {
+  repeated NamedValue inputs = 1;
+  repeated string outputs = 2;
+  repeated Operation operations = 3;
+}
+
+message Operation {
+  string kind = 1;
+  map<string, Argument> inputs = 2;
+  repeated NamedValue outputs = 3;
+  repeated Block blocks = 4;
+  map<string, Value> attributes = 5;
+}
+
+message Argument { repeated Binding arguments = 1; }
+
+message Binding {
+  oneof source {
+    string name = 1;
+    Value value = 2;
+  }
+}
+
+message NamedValue {
+  string name = 1;
+  ValueType type = 2;
+}
+
+message ValueType { TensorType tensor_type = 1; }
+
+message TensorType {
+  int32 data_type = 1;
+  int64 rank = 2;
+  repeated Dimension dimensions = 3;
+}
+
+message Dimension { ConstantDimension constant = 1; }
+message ConstantDimension { uint64 size = 1; }
+
+message Value {
+  ValueType type = 2;
+  ImmediateValue immediate_value = 3;
+}
+
+message ImmediateValue { TensorValue tensor = 1; }
+
+message TensorValue {
+  oneof value {
+    Floats floats = 1;
+    Strings strings = 4;
+    Bytes bytes = 7;
+  }
+}
+
+message Floats { repeated float values = 1; }
+message Strings { repeated string values = 1; }
+message Bytes { bytes values = 1; }

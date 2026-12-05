@@ -80,10 +80,10 @@ impl MathReader {
                 .collect::<Result<Vec<_>>>()?,
         );
         Ok(Self {
-            classifier: super::cpu_session(options, &directory.join("mathcls.onnx"))?,
-            encoder: super::cpu_session(options, &directory.join("math_enc.onnx"))?,
-            initial: super::cpu_session(options, &directory.join("math_dec_init.onnx"))?,
-            decoder: super::cpu_session(options, &directory.join("math_dec_step.onnx"))?,
+            classifier: options.load(&directory.join("mathcls.onnx"))?,
+            encoder: options.load(&directory.join("math_enc.onnx"))?,
+            initial: options.load(&directory.join("math_dec_init.onnx"))?,
+            decoder: options.load(&directory.join("math_dec_step.onnx"))?,
             height,
             classifier_height,
             max_tokens,
