@@ -227,8 +227,8 @@ impl Graph {
         force_coreml_cpu: bool,
     ) -> Result<Self> {
         options.validate()?;
-        let coreml_cpu_only_control =
-            options.coreml_cpu_only_control()? || (force_coreml_cpu && options.device == Device::Ane);
+        let coreml_cpu_only_control = options.coreml_cpu_only_control()?
+            || (force_coreml_cpu && options.device == Device::Ane);
         #[cfg(all(feature = "coreml", target_os = "macos"))]
         let (path, original_path, cache_identity, preparation, attention_candidate) =
             if options.device == Device::Ane {

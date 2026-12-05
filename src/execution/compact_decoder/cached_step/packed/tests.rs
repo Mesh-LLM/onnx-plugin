@@ -158,7 +158,7 @@ fn rust_assembled_loop_replays_registered_tokens() -> Result<()> {
             .prepare(&temporal.manifest, &features)
             .context("fixture has no eligible compact features")?;
         let bias = &prepared.log_multiplicity;
-        let logits = read(&root.join(&outputs[spec.logits]), u16::from_le_bytes)?;
+        let logits = read(&root.join(outputs[spec.logits]), u16::from_le_bytes)?;
         let first = profile
             .start_allowed
             .iter()
@@ -202,7 +202,7 @@ fn rust_assembled_loop_replays_registered_tokens() -> Result<()> {
             past_length: past as i32,
             eos: profile.packed.eos,
             allowed: &mask,
-            attention_bias: &bias,
+            attention_bias: bias,
             cache: &cache,
         };
         let expected = profile.packed.expected[1..]
@@ -247,7 +247,7 @@ fn rust_assembled_loop_replays_registered_tokens() -> Result<()> {
             i32_words(&position),
             i32_words(&eos),
             i32_words(&mask),
-            f32_words(&bias),
+            f32_words(bias),
         ];
         reference_input.extend(cache.iter().copied());
         let mut pairs = Vec::new();

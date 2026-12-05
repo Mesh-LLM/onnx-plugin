@@ -145,13 +145,18 @@ impl Whisper {
             )?;
             let reference = if verified {
                 service::Worker::for_cpu_review(
-                    encoder_path.clone(), decoder_path.clone(), contract.clone(),
+                    encoder_path.clone(),
+                    decoder_path.clone(),
+                    contract.clone(),
                 )?
             } else {
                 None
             };
             let native = service::Worker::for_execution(
-                options, encoder_path.clone(), decoder_path.clone(), contract,
+                options,
+                encoder_path.clone(),
+                decoder_path.clone(),
+                contract,
             )?;
             (native, reference)
         } else {
@@ -216,7 +221,14 @@ impl Whisper {
             } else {
                 0
             };
-            match worker.run(features, &prefix, automatic, max_output_tokens, minimum_completion, cancel)? {
+            match worker.run(
+                features,
+                &prefix,
+                automatic,
+                max_output_tokens,
+                minimum_completion,
+                cancel,
+            )? {
                 service::Outcome::Tokens(result) => {
                     let detected = match result.selected {
                         Some(token) => self.generation.language_name(token)?.to_owned(),
@@ -251,8 +263,17 @@ impl Whisper {
             && candidate.len() < max_output_tokens
         {
             let prefix = self.generation.prefix(detected)?;
-            match worker.run(features.clone(), &prefix, false, max_output_tokens, 0, cancel)? {
-                service::Outcome::Tokens(result) if result.tokens.len() < max_output_tokens => Some(result.tokens),
+            match worker.run(
+                features.clone(),
+                &prefix,
+                false,
+                max_output_tokens,
+                0,
+                cancel,
+            )? {
+                service::Outcome::Tokens(result) if result.tokens.len() < max_output_tokens => {
+                    Some(result.tokens)
+                }
                 _ => None,
             }
         } else {

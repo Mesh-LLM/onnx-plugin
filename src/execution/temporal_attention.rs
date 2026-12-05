@@ -161,8 +161,11 @@ impl PositionalSums {
             );
             table
                 .raw_data
-                .chunks_exact(4)
-                .map(|item| f32::from_le_bytes([item[0], item[1], item[2], item[3]]))
+                .as_chunks::<4>()
+                .0
+                .iter()
+                .copied()
+                .map(f32::from_le_bytes)
                 .collect()
         };
         anyhow::ensure!(

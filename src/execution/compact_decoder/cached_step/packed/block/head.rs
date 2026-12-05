@@ -221,9 +221,11 @@ impl Head {
                     let other =
                         writer.emit(&tensor("bool", &shape), "logical_not", &[("x", &chosen)]);
                     let valid = binary(writer, "bool", &shape, "logical_and", &finite, &other);
-                    runner_up_slots.push(self.matching_coordinate(
-                        writer, batch, &shape, &product, &second, &tile.ids, &valid,
-                    ));
+                    runner_up_slots.push(
+                        self.matching_coordinate(
+                            writer, &shape, &product, &second, &tile.ids, &valid,
+                        ),
+                    );
                     let shift = binary(writer, "fp16", &shape, "sub", &clean, &best);
                     let exp = writer.emit(&tensor("fp16", &shape), "exp", &[("x", &shift)]);
                     let exp = select(writer, &shape, &finite, &exp, &zero);
@@ -262,8 +264,8 @@ impl Head {
                 );
                 let eligible = select(writer, &shape, &chosen, &runner_up, &slots);
                 let valid = binary(writer, "bool", &shape, "greater_equal", &eligible, &zero);
-                let page = self
-                    .matching_coordinate(writer, batch, &shape, &others, &second, pages, &valid);
+                let page =
+                    self.matching_coordinate(writer, &shape, &others, &second, pages, &valid);
                 let picked = binary(writer, "bool", &shape, "equal", pages, &page);
                 let candidates = select(writer, &shape, &picked, &eligible, &self.invalid);
                 let slot = self.reduce(writer, batch, &candidates);
@@ -292,8 +294,7 @@ impl Head {
     fn matching_coordinate(
         &self,
         writer: &mut Writer,
-        batch: usize,
-        shape: &[usize],
+        shape: &[usize; 2],
         scores: &str,
         peak: &str,
         ids: &str,
@@ -302,7 +303,7 @@ impl Head {
         let equal = binary(writer, "bool", shape, "equal", scores, peak);
         let tied = binary(writer, "bool", shape, "logical_and", valid, &equal);
         let ids = select(writer, shape, &tied, ids, &self.invalid);
-        self.reduce(writer, batch, &ids)
+        self.reduce(writer, shape[0], &ids)
     }
 
     fn reduce(&self, writer: &mut Writer, batch: usize, input: &str) -> String {

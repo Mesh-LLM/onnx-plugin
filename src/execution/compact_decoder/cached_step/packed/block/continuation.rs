@@ -64,6 +64,15 @@ impl BranchPolicy<'_> {
     }
 }
 
+pub(crate) struct ContinuationContract<'a> {
+    pub decoder: &'a Candidate,
+    pub token_input: &'a str,
+    pub logits: &'a str,
+    pub cache_ports: &'a [CachePort],
+    pub allowed_mask: &'a [i32],
+    pub eos: i32,
+}
+
 pub(crate) struct Continuation {
     program: Program,
     banks: Vec<Bank>,
@@ -87,16 +96,19 @@ pub(crate) struct Continuation {
 impl Continuation {
     pub(crate) fn compile(
         backend: &direct_ane::Backend,
-        decoder: &Candidate,
-        token_input: &str,
-        logits: &str,
-        cache_ports: &[CachePort],
-        allowed_mask: &[i32],
-        eos: i32,
+        contract: ContinuationContract<'_>,
         steps: NonZeroUsize,
         score_branch: bool,
         scratch: &Path,
     ) -> Result<Self> {
+        let ContinuationContract {
+            decoder,
+            token_input,
+            logits,
+            cache_ports,
+            allowed_mask,
+            eos,
+        } = contract;
         let allowed = allowed_mask
             .iter()
             .enumerate()
@@ -266,7 +278,7 @@ impl Continuation {
                 .filter(|_| !branch_attempted && self.projection.is_some());
             let capture =
                 branch_policy.map_or(CaptureActivations::None, CaptureActivations::Candidate);
-            self.decode_block(cursor, token, remaining, eos, cancel, capture, &mut block)?;
+            self.decode_block(cursor, token, remaining, cancel, capture, &mut block)?;
             let cached = block.len();
             let pivot =
                 if let Some(policy) = branch_policy.filter(|_| !self.branch_hidden.is_empty()) {
@@ -370,11 +382,11 @@ impl Continuation {
         cursor: usize,
         token: usize,
         remaining: usize,
-        eos: usize,
         cancel: &AtomicBool,
         capture: CaptureActivations<'_>,
         block: &mut Vec<Choice>,
     ) -> Result<()> {
+        let eos = usize::try_from(self.eos)?;
         ensure!(!cancel.load(Ordering::Relaxed), "inference cancelled");
         block.clear();
         let steps = self.positions.len();
@@ -496,7 +508,6 @@ impl Continuation {
                 cursor,
                 token,
                 remaining,
-                eos,
                 cancel,
                 CaptureActivations::ScoreBranch,
                 choices,

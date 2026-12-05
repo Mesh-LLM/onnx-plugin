@@ -45,8 +45,11 @@ fn main() -> anyhow::Result<()> {
             "invalid feature tensor bytes"
         );
         let values: Vec<_> = bytes
-            .chunks_exact(4)
-            .map(|row| f32::from_le_bytes([row[0], row[1], row[2], row[3]]))
+            .as_chunks::<4>()
+            .0
+            .iter()
+            .copied()
+            .map(f32::from_le_bytes)
             .collect();
         let sums = PositionalSums::from_onnx(&source, &candidate.manifest)?;
         let inputs = sums

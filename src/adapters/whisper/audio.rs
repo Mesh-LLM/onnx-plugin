@@ -443,7 +443,7 @@ fn log_mel_with_pool(
         }
         let floor = frames.iter().flatten().copied().fold(silence, f32::max) - 8.0;
         let mut output = vec![(silence.max(floor) + 4.0) / 4.0; MELS * FRAMES];
-        for (mel, band) in output.chunks_exact_mut(FRAMES).enumerate() {
+        for (mel, band) in output.as_chunks_mut::<FRAMES>().0.iter_mut().enumerate() {
             for (target, frame) in band.iter_mut().zip(&frames) {
                 *target = (frame[mel].max(floor) + 4.0) / 4.0;
             }

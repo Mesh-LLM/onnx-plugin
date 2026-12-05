@@ -273,8 +273,16 @@ impl Compiled {
         let verified = spec.verified_policy.and_then(|(ranges, eos, steps)| {
             let allowed = super::service::mask(ranges, body.vocabulary);
             match packed::block::Continuation::compile(
-                backend, &step, spec.prefix.token_input, spec.prefix.logits,
-                decoder.cache_ports(), &allowed, eos, steps, spec.branch_scores, scratch,
+                backend,
+                packed::block::ContinuationContract {
+                    decoder: &step,
+                    token_input: spec.prefix.token_input,
+                    logits: spec.prefix.logits,
+                    cache_ports: decoder.cache_ports(),
+                    allowed_mask: &allowed,
+                    eos,
+                },
+                steps, spec.branch_scores, scratch,
             ) {
                 Ok(continuation) => Some(continuation),
                 Err(error) => {

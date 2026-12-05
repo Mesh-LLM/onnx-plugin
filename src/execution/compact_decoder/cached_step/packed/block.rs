@@ -20,7 +20,7 @@ mod continuation;
 mod head;
 mod weights;
 #[cfg(target_arch = "aarch64")]
-pub(crate) use continuation::{BranchPolicy, Continuation};
+pub(crate) use continuation::{BranchPolicy, Continuation, ContinuationContract};
 // Every tile and slot index must be exactly representable on an FP16 port.
 pub(in crate::execution::compact_decoder::cached_step) const PAGE: usize = 2048;
 

@@ -8,6 +8,8 @@ use std::{ops::Range, sync::atomic::AtomicBool};
 
 const COMPARISON_TOKENS: usize = 3;
 
+type VerifiedPrefix = (DecodeState, i64, String, Vec<u32>);
+
 pub(super) fn resume_greedy(
     decoder: &mut Session,
     generation: &Generation,
@@ -16,7 +18,7 @@ pub(super) fn resume_greedy(
     candidate: &[u32],
     candidate_language: &str,
     cancel: &AtomicBool,
-) -> Result<Option<(DecodeState, i64, String, Vec<u32>)>> {
+) -> Result<Option<VerifiedPrefix>> {
     let prompt = generation.prefix(candidate_language)?;
     if candidate.is_empty() || candidate.len() + prompt.len() > generation.max_positions {
         return Ok(None);
