@@ -520,7 +520,7 @@ fn fixed_capacity_cached_step_preserves_visible_attention() -> Result<()> {
                 assert_eq!(shape, next_shape, "{case} {position} {name}");
                 assert!(old == next, "{case} {position} {name}");
             }
-            let block_offset = index % BLOCK_STEPS.get();
+            let block_offset = index % BLOCK_STEPS;
             let prefix = position - block_offset;
             let append_width = capacity + BLOCK_STEPS.get();
             let mut append_inputs = BTreeMap::new();
