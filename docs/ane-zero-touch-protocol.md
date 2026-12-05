@@ -57,7 +57,7 @@ protocol version and an explanation, while retaining all v1 outcomes.
 | `minilm` | Held out | `Xenova/all-MiniLM-L6-v2`, `onnx/model.onnx` and pinned tokenizer/config files | `751bff37182d3f1213fa05d7196b954e230abad9` | Text-only encoder, integer inputs, multiple sequence lengths and batches |
 
 The first four bundles are already checksummed in
-[the prior comparison](../benchmarks/generic-ane-m5-max/assets/).
+[the prior comparison](https://github.com/Mesh-LLM/onnx-plugin/tree/190d6c8afe6daadca2ce5608ab7f844f548c45c0/benchmarks/generic-ane-m5-max/assets).
 The two new ONNX file identities were read from publisher metadata on
 2026-11-29; verify downloaded bytes against them:
 

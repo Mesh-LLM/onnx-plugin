@@ -1,9 +1,0 @@
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
-     Running unittests src/lib.rs (/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv/target/debug/deps/mesh_onnx-f8756a0fafb16f52)
-
-running 2 tests
-test execution::graph::tests::empty_input_can_reuse_original_fallback_session_without_executing_the_candidate ... ok
-test execution::graph::tests::empty_input_routes_original_once_before_candidate_without_pinning_anonymous_shape ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 169 filtered out; finished in 0.02s
-

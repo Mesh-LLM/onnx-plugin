@@ -1,7 +1,0 @@
-{
-  "pid": 84841,
-  "driver": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv/run_hardware_after_pilot.py",
-  "driver_sha256": "dc9c99da2508cc8988457e2c2ab44aeda30b649638ee494db980796df88a82e4",
-  "screen_sha256": "141f7b9f82231551486fed72e3fd6f48c5148d105b444e4153841a40dec24ddd",
-  "shared_owner_sha256": "ddea0fb0d8dfdcda1747eba6448011245ff57d517f7acac84866e9d83972364b"
-}

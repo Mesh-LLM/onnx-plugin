@@ -220,11 +220,11 @@ activity. The zero-touch protocol specifies complete tasks, graph-only controls,
 held-out models, quality checks and balanced comparisons. A graph-only speedup
 cannot substitute for a complete-task result.
 
-The [current M5 Max report](../benchmarks/zero-touch-ane-m5-max-current/README.md)
+The [current M5 Max report](https://github.com/Mesh-LLM/onnx-plugin/blob/190d6c8afe6daadca2ce5608ab7f844f548c45c0/benchmarks/zero-touch-ane-m5-max-current/README.md)
 has the complete-request CPU controls, confirmed CLIP and Whisper milestone,
 matched hardware captures, and measured startup and fallback costs.
 
-The prior [four-model comparison](../benchmarks/generic-ane-m5-max/README.md) and
+The prior [four-model comparison](https://github.com/Mesh-LLM/onnx-plugin/blob/190d6c8afe6daadca2ce5608ab7f844f548c45c0/benchmarks/generic-ane-m5-max/README.md) and
 [Indra optimized comparison](../benchmarks/indra-ane-optimized-m5-max/README.md)
 are immutable historical evidence. They used a different policy, including
 custom Indra preparation; their speed and quality verdicts do not transfer to

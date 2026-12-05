@@ -1,9 +1,0 @@
-{
-  "os": "ProductName:\t\tmacOS\nProductVersion:\t\t27.2.1\nBuildVersion:\t\t26B131",
-  "rustc": "rustc 1.99.0 (b940084d7 2026-09-28) (Homebrew)",
-  "memory_bytes": 137438953472,
-  "runtime": "ORT Build Info: git-branch=rel-1.24.2, git-commit-id=058787c, build type=Release",
-  "benchmark_source_commit": "637bf0aad127e28adc48770a2626a11aac7ed4b8",
-  "benchmark_binary_sha256": "06237e0d9e01c90b88bd33422d93137f19bfbc6d85b1188bec7dc735fdebc20f",
-  "plugin_binary_sha256": "c5b3ec49c1692ad282ae8f336cd903443011b8d5ed0492c6caf2e51cf091461d"
-}

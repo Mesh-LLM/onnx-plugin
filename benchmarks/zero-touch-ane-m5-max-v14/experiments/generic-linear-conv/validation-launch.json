@@ -1,5 +1,0 @@
-{
-  "pid": 24014,
-  "source_sha256": "e225059bc1a74e5bf0867ea6f57c94f8a72b507cb558f10650621237e95bc639",
-  "driver": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv/validate_candidate.py"
-}

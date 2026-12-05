@@ -1,7 +1,0 @@
-{
-  "elapsed_seconds": 39.289180458000004,
-  "log": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/validation-attempt1/coreml-library.log",
-  "log_sha256": "7eeb5bfcd35b18d4451344a99c26e4d7c2bc479cb514ce98e29726fa5d9af9ca",
-  "returncode": 0,
-  "stage": "coreml-library"
-}

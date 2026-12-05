@@ -1,1 +1,0 @@
-The first full matrix used the same timed computation but described all file decoding as excluded. Whisper WAV decoding was actually included. The benchmark metadata was corrected and the complete six-round matrix rerun from source 637bf0a; its results are under comparison/. Both outcomes are retained.

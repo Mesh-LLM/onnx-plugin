@@ -1,6 +1,0 @@
-{
-  "pid": 83820,
-  "driver": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv-corridor/run_pilot.py",
-  "driver_sha256": "ddea0fb0d8dfdcda1747eba6448011245ff57d517f7acac84866e9d83972364b",
-  "pilot_source_sha256": "1c40d146a6d942a2c08013a0849dc951293bad8bb29a356807685fbe2faa838b"
-}

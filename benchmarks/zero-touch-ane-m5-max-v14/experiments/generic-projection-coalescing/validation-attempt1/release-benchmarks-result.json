@@ -1,7 +1,0 @@
-{
-  "elapsed_seconds": 16.251759915999997,
-  "log": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/validation-attempt1/release-benchmarks.log",
-  "log_sha256": "2592db5d3e7ebd54cac1201d66f73a17775e2f7b210caa3317797ec5d595f30f",
-  "returncode": 0,
-  "stage": "release-benchmarks"
-}

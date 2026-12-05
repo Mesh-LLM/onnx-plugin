@@ -1,8 +1,0 @@
-{
-  "pid": 19149,
-  "phase": "failed",
-  "terminal": true,
-  "utc": "2026-11-29T08:25:59.321615+00:00",
-  "error": "[Errno 2] No such file or directory: '/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/pilot-controller-state.json'",
-  "traceback": "Traceback (most recent call last):\n  File \"/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/run_hardware_after_pilot.py\", line 78, in <module>\n    main()\n  File \"/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/run_hardware_after_pilot.py\", line 34, in main\n    state = read(ROOT / 'pilot-controller-state.json')\n  File \"/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/run_hardware_after_pilot.py\", line 20, in read\n    return json.loads(path.read_text())\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/pathlib.py\", line 1256, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/pathlib.py\", line 1242, in open\n    return io.open(self, mode, buffering, encoding, errors, newline,\n  File \"/Applications/Xcode.app/Contents/Developer/Library/Frameworks/Python3.framework/Versions/3.9/lib/python3.9/pathlib.py\", line 1110, in _opener\n    return self._accessor.open(self, flags, mode)\nFileNotFoundError: [Errno 2] No such file or directory: '/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-projection-coalescing/pilot-controller-state.json'\n"
-}

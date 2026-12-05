@@ -1,7 +1,0 @@
-{
-  "elapsed_seconds": 3.3561688750000016,
-  "log": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv/validation-attempt1/clippy.log",
-  "log_sha256": "66acfb348fa6ae7def5b04365b912304faadfbceafbe6bccffe85670be1776eb",
-  "returncode": 101,
-  "stage": "clippy"
-}

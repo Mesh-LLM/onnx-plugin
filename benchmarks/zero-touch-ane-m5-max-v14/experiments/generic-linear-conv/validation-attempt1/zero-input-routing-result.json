@@ -1,7 +1,0 @@
-{
-  "elapsed_seconds": 0.25092237499999825,
-  "log": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv/validation-attempt1/zero-input-routing.log",
-  "log_sha256": "19dcf17336f1977dc155ff422e329f6637e444d0a32b671247fec91a6c6ba283",
-  "returncode": 101,
-  "stage": "zero-input-routing"
-}

@@ -1,7 +1,0 @@
-{
-  "elapsed_seconds": 23.223487374999998,
-  "log": "/Users/jdumay/code/onnx-plugin/build/zero-touch-ane/experiments/generic-linear-conv/validation-attempt2/release-benchmarks.log",
-  "log_sha256": "daf522afcc8bf1c545eb761885e58d466094113a337a3fcda4718495b906a6e2",
-  "returncode": 0,
-  "stage": "release-benchmarks"
-}

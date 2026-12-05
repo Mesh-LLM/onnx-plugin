@@ -48,7 +48,7 @@ The historical newer-package CPU-labelled benchmark rows remain ineligible as
 CPU-only references; the fix does not rewrite those measurements.
 
 The compact proof and exact Cargo/Rust hashes are in
-[validation.json](../benchmarks/ane-cpu-policy/validation.json). Raw local
+[validation.json](https://github.com/Mesh-LLM/onnx-plugin/blob/190d6c8afe6daadca2ce5608ab7f844f548c45c0/benchmarks/ane-cpu-policy/validation.json). Raw local
 evidence is under
 `build/zero-touch-ane/experiments/generic-explicit-cpu-policy/validation-attempt1`.
 

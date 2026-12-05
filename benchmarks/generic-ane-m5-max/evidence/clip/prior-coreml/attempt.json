@@ -1,5 +1,0 @@
-{
-  "cpu_prediction_intervals": 137,
-  "ane_capture": "NOT RUN: recorder timed out after240seconds while stopping an8second CoreMLtemplate capture; native inference completed.",
-  "reason_retry": "Use dedicated Neural Engine hardware instrument, without Core ML activity collection. Preserve original background-noisy CPU control and failed recording."
-}

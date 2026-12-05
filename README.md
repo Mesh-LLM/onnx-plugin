@@ -2,7 +2,7 @@
 
 Run Indra OCR, CLIP ViT-B/32 image/text similarity, Whisper Tiny transcription and Depth Anything V2 Small using native Rust and ONNX Runtime. Mesh owns model configuration and asset acquisition; the plugin owns preprocessing and inference, with independent on-demand loading and idle eviction.
 
-All adapters accept opt-in `device = "ane"` on Core ML enabled macOS builds; CPU remains the default. See the [shared backend guide](docs/ANE.md) and [four-model CPU/ANE results](benchmarks/generic-ane-m5-max/README.md).
+All adapters accept opt-in `device = "ane"` on Core ML enabled macOS builds; CPU remains the default. See the [shared backend guide](docs/ANE.md) and [four-model CPU/ANE results](https://github.com/Mesh-LLM/onnx-plugin/blob/190d6c8afe6daadca2ce5608ab7f844f548c45c0/benchmarks/generic-ane-m5-max/README.md).
 
 Start with the [model documentation](docs/README.md), including a configuration example and HTTP request for every supported model:
 

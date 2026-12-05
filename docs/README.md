@@ -43,4 +43,4 @@ Path rule, already in force for the four shipped tasks: an endpoint that has an 
 
 The cheapest useful step is the first row: text embeddings reuse an endpoint, a workload class and a response shape that already exist, and they are the half of retrieval the shipped four cannot do.
 
-See the [four-model CPU/ANE comparison](../benchmarks/generic-ane-m5-max/README.md) for key metrics, quality differences and hardware evidence.
+See the [four-model CPU/ANE comparison](https://github.com/Mesh-LLM/onnx-plugin/blob/190d6c8afe6daadca2ce5608ab7f844f548c45c0/benchmarks/generic-ane-m5-max/README.md) for key metrics, quality differences and hardware evidence.
